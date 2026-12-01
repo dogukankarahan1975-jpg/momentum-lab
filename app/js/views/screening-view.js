@@ -1,4 +1,4 @@
-import { getUniverse, loadScreen, reasonText, UNIVERSE_LABEL } from '../data.js';
+import { getUniverse, loadScreen, loadStatus, reasonText, screeningOutdated, UNIVERSE_LABEL } from '../data.js';
 import { fmtDate, fmtDateTime, fmtNum, fmtPct, fmtRankPct } from '../fmt.js';
 import { runScreening, STEP_DEFS, STEP_GROUPS } from '../screening.js';
 import { screenings, state } from '../state.js';
@@ -62,6 +62,13 @@ export async function render(root) {
   };
   btn.onclick = doRun;
   if (sessionStorage.getItem('autorun') === '1') { sessionStorage.removeItem('autorun'); doRun(); return; }
+  // Gibt es seit dem letzten Screening dieser Aktienliste neuere Kurse, startet das Screening von selbst –
+  // wer den Tab nach Wochen wieder öffnet, sieht sofort den aktuellen Stand statt des alten Ergebnisses.
+  try {
+    const st = await loadStatus(true);
+    const lastSame = history.find((h) => (h.uniKey || 'acwi') === getUniverse()) || null;
+    if (btn.isConnected && !btn.disabled && screeningOutdated(lastSame, st)) { doRun(); return; }
+  } catch { /* offline: das letzte Screening bleibt angezeigt */ }
   try { renderUniverse(root.querySelector('#universe'), await loadScreen()); } catch (e) {
     root.querySelector('#universe').innerHTML = String(note('warn', e.message));
   }

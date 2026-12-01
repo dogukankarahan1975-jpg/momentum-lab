@@ -33,7 +33,9 @@ export async function getJSON(name, { fresh = false, timeout = 20000, uni = univ
   const timer = setTimeout(() => ctrl.abort(), timeout);
   let res;
   try {
-    res = await fetch(url, { cache: fresh ? 'no-store' : 'default', signal: ctrl.signal });
+    // 'no-cache': der Browser fragt immer beim Server nach (unverändert = kurze 304-Antwort ohne Download).
+    // So kommt nie eine alte Kopie aus dem Browser-Zwischenspeicher, auch wenn die App lange nicht offen war.
+    res = await fetch(url, { cache: fresh ? 'no-store' : 'no-cache', signal: ctrl.signal });
   } catch (e) {
     throw new DataError(e.name === 'AbortError' ? `Zeitüberschreitung beim Laden von ${name}` : `Keine Verbindung (${name})`, 'netz');
   } finally { clearTimeout(timer); }
@@ -182,7 +184,24 @@ export async function loadSimulator(fresh = false) {
   memo.set('simulator', a);
   return a;
 }
-export function clearMemo() { memo.clear(); }
+/** Zwischengespeicherte Daten verwerfen; optional den gerade frisch geladenen Status behalten. */
+export function clearMemo(keepStatus = null) {
+  memo.clear();
+  if (keepStatus) memo.set('status', keepStatus);
+}
+
+/** Hat der Server einen anderen (neueren) Datenlauf als den bekannten? Vergleich über Erzeugungszeit und Datenstand. */
+export function dataChanged(known, current) {
+  if (!known || !current) return false;
+  return (current.generated_at || '') !== (known.generated_at || '') || (current.asof || '') !== (known.asof || '');
+}
+
+/** Gibt es neuere Kurse als im letzten gespeicherten Screening dieser Aktienliste? (Datenstand = letzter Handelstag) */
+export function screeningOutdated(lastSnap, status) {
+  if (!status?.asof || status.overall === 'fehler') return false;
+  if (!lastSnap) return true;
+  return String(status.asof) > String(lastSnap.asof || '');
+}
 
 /* Aktualität: Kalendertage zwischen Datenstand (letzter Handelstag) und heute.
    <= 3 Tage: aktuell (Wochenende) · 4–6: leicht veraltet · 7–10: veraltet (keine Empfehlung als aktuell) · > 10: zu alt (Abbruch) */
