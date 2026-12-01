@@ -1,5 +1,17 @@
 # Änderungen
 
+## Pipeline 0.9.14 – 01.12.2026
+- App lädt neue Daten von selbst: Kommt die App aus dem Hintergrund zurück (iOS hält sie oft tagelang im Speicher) und alle 15 Minuten, solange sie offen ist, wird status.json frisch geladen. Gibt es einen neueren Datenlauf, werden Kopfzeile, Übersicht, Screening, Top 10, Depot und Signale neu aufgebaut; in Eingabemasken (Rechner, Einstellungen, Simulator, Position) erscheint stattdessen die Leiste „Neue Daten – tippen zum Anzeigen“, damit keine Eingabe verloren geht.
+- Screening-Tab startet das Screening von selbst, wenn es neuere Kurse gibt als beim letzten Screening dieser Aktienliste (nicht bei einem fehlerhaften Datenlauf).
+- Daten werden immer beim Server nachgefragt (Cache-Modus „no-cache“: unverändert = kurze 304-Antwort), nie eine alte Kopie aus dem Browser-Zwischenspeicher.
+- Text im Ablauf korrigiert: Statt „fertig gegen 23:45 Uhr“ steht jetzt die gemessene Zeit (GitHub startet den Lauf um 23:17 Uhr geplant, tatsächlich 0:03–0:22 Uhr; fertig meist bis 2 Uhr, einmal im Monat und nach Updates wegen des Backtests 1–2 Stunden später).
+- Tests: Erkennen neuer Daten, automatisches Screening nur bei neueren Kursen.
+
+## Pipeline 0.9.13 – 28.11.2026
+- Order-Protokoll („Jede Order nachvollziehen“): Monate ohne Screening-Termin standen dort als „keine Aktie auf der Liste“. Jetzt steht „kein Screening-Termin, Geld bleibt bis zum nächsten Termin auf dem Konto“. Ein Termin ohne Geld (z. B. nach Ende der Monatsbudgets) heißt jetzt „kein Geld zum Anlegen“.
+- „Gewinner halten“ kauft immer die Nr. 1, unabhängig von der Einstellung für freie Plätze (falls es keinen Kandidaten gibt: Nr. 1 der Rangliste).
+- Neuer Test: monatlich = jeden Monat genau ein Kauf der Nr. 1.
+
 ## Pipeline 0.9.12 – 28.11.2026
 - Simulator-Kacheln zeigen jetzt groß das Ergebnis „heute alles verkauft“: Auszahlung nach Gebühren, Spread und Steuern, selbst eingezahlt, Gewinn nach allem (= Auszahlung − eingezahlt) und deine Rendite pro Jahr nach allem (Zinsfuß auf deine Einzahlungen). Gilt für alle Strategien und den ETF.
 - Depotwert ohne Verkauf, Buchgewinn und Rendite ohne Verkauf stehen nur noch im Kleingedruckten. Die ETF-Kursrendite ist als „Zum Vergleich“ gekennzeichnet, die Kalenderjahr-Renditen als zeitgewichtete Leistung der Strategie (unabhängig von deinen Einzahlungen).

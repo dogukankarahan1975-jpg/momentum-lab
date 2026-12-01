@@ -74,7 +74,7 @@ export async function runScreening({ positions, txs, plans, settings, onStep }) 
       stop(I.data, `Der Datenstand (${fmtDate(screen.asof)}) ist ${fr.label}. Das Screening wurde abgebrochen, damit keine veralteten Empfehlungen entstehen.`);
       return { error: 'Daten zu alt', steps };
     }
-    set(I.data, fr.level === 'aktuell' ? 'ok' : 'warn', `Schlusskurse vom ${fmtDate(screen.asof)} (${fr.label}), berechnet vom nächtlichen Datenlauf am ${fmtDateTime(screen.generated_at)}. Die App lädt dieses fertige Ergebnis; neue Kurse kommen werktags nach US-Börsenschluss (fertig gegen 23:45 Uhr deutscher Zeit).${screen.demo ? ' DEMO-DATEN' : ''}`);
+    set(I.data, fr.level === 'aktuell' ? 'ok' : 'warn', `Schlusskurse vom ${fmtDate(screen.asof)} (${fr.label}), berechnet vom nächtlichen Datenlauf am ${fmtDateTime(screen.generated_at)}. Die App lädt immer das neueste fertige Ergebnis. Der Datenlauf rechnet automatisch jede Nacht von Montag bis Freitag nach US-Börsenschluss, fertig meist zwischen 0 und 2 Uhr deutscher Zeit (GitHub startet geplante Läufe oft bis zu einer Stunde später). Einmal im Monat und nach App-Updates wird zusätzlich der Backtest neu gerechnet, dann dauert es 1–2 Stunden länger.${fr.level === 'aktuell' ? '' : ' Neuere Kurse kommen mit dem nächsten Lauf; die App lädt sie dann von selbst.'}${screen.demo ? ' DEMO-DATEN' : ''}`);
 
     const u = screen.universe;
     set(I.universe, u.source?.startsWith('iShares') || screen.demo ? 'ok' : 'warn',

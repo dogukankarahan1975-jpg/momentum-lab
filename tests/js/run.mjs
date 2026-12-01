@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { computePosition, planDates, planOverview, reconstructHistory, replay, estimateSaleTax } from '../../app/js/depot.js';
 import { evaluateHolding } from '../../app/js/signals.js';
 import { addMonths, parseDec } from '../../app/js/fmt.js';
-import { freshness } from '../../app/js/data.js';
+import { freshness, dataChanged, screeningOutdated, clearMemo, cachedStatus } from '../../app/js/data.js';
 import { validateBackup } from '../../app/js/store.js';
 import { parseStage2 } from '../../app/js/data.js';
 import { fmtSignal, stage2Usable } from '../../app/js/stage2.js';
@@ -134,6 +134,28 @@ test('Signal: Datenproblem => nie automatisch VERKAUF', () => {
   assert.ok(r.criteria[0].value.includes('Kurse veraltet'));
 });
 test('Signal: keine Daten => KEINE BEWERTUNG', () => assert.equal(ev(null).signal, 'KEINE BEWERTUNG'));
+test('Neue Daten erkennen: anderer Datenlauf oder neuerer Datenstand', () => {
+  const a = { generated_at: '2026-11-28T14:04:00Z', asof: '2026-11-27' };
+  assert.equal(dataChanged(a, { ...a }), false);
+  assert.equal(dataChanged(a, { generated_at: '2026-12-01T01:30:00Z', asof: '2026-11-30' }), true);
+  assert.equal(dataChanged(a, { generated_at: '2026-11-29T08:00:00Z', asof: '2026-11-27' }), true);   // Samstagslauf, gleicher Kurs-Tag
+  assert.equal(dataChanged(null, a), false);    // nichts bekannt (App-Start): kein „neu“
+  assert.equal(dataChanged(a, null), false);    // offline
+  clearMemo(a);
+  assert.equal(cachedStatus(), a);              // frisch geladener Status bleibt nach dem Verwerfen erhalten
+  clearMemo();
+  assert.equal(cachedStatus(), null);
+});
+
+test('Screening startet von selbst nur bei neueren Kursen als im letzten Screening', () => {
+  const st = { asof: '2026-11-30', overall: 'ok' };
+  assert.equal(screeningOutdated({ asof: '2026-11-27' }, st), true);
+  assert.equal(screeningOutdated({ asof: '2026-11-30' }, st), false);
+  assert.equal(screeningOutdated(null, st), true);                                   // noch nie gescreent
+  assert.equal(screeningOutdated({ asof: '2026-11-27' }, { ...st, overall: 'fehler' }), false);   // Fehlerlauf: nicht automatisch
+  assert.equal(screeningOutdated({ asof: '2026-11-27' }, null), false);              // offline
+});
+
 test('Signal: alte Daten => KEINE BEWERTUNG', () => assert.equal(ev({}, { fresh: { ok: false, abort: false, level: 'veraltet', label: '8 Tage alt' } }).signal, 'KEINE BEWERTUNG'));
 test('Signal: Datenlauf fehlerhaft => KEINE BEWERTUNG', () => assert.equal(ev({}, { globalStatus: 'fehler' }).signal, 'KEINE BEWERTUNG'));
 test('Rang allein ist kein Verkaufsgrund (Rang 15 % im Halteband)', () => assert.equal(ev({ pct: 0.15, rank: 180 }).signal, 'HALTEN'));
@@ -487,6 +509,19 @@ test('Simulator: Gewinner halten – nur Nr. 1 kaufen, nie verkaufen, kein Start
   const months = r.months.length;
   near(r.contrib, months * simOpts.budget * 1, 1e-6);
   assert.ok(buys.every((l, j) => j === 0 || l.k - buys[j - 1].k === 3));
+});
+
+test('Simulator: Gewinner halten monatlich – jeden Monat ein Kauf der Nr. 1, Termine im Protokoll markiert', () => {
+  const d = simData();
+  for (const rest of ['top', 'cash', 'etf']) {
+    const r = simRun(d, 'hold1', { ...simOpts, freq: 'monthly', rest });
+    const buys = r.log.filter((l) => l.type === 'Kauf');
+    assert.equal(buys.length, r.months.length);          // jeder Monat = Screening = genau ein Kauf
+    assert.ok(r.months.every((m) => m.screen && m.n === 1));
+  }
+  const q = simRun(d, 'hold1', { ...simOpts, freq: 'quarterly' });
+  assert.ok(q.months.some((m) => !m.screen));             // Zwischenmonate: kein Termin (nicht „keine Aktie“)
+  assert.ok(q.months.filter((m) => m.screen).every((m) => m.n === 1));
 });
 
 test('Simulator: Schlussrechnung geht auf (Wert − Verkaufskosten − Steuer = nach Steuern)', () => {
