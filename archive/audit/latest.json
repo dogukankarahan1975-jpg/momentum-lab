@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01T00:22Z",
+ "generated": "2026-12-01T01:32Z",
  "universes": {
   "acwi": {
    "simulator": {
@@ -14,13 +14,13 @@
       "issues": [],
       "buys": 215,
       "sells": 61,
-      "final": 23059,
+      "final": 25351,
       "contrib": 21500,
       "taxes": 801,
       "dividends": 411,
-      "irr": 3.9,
+      "irr": 9.2,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1top5",
@@ -29,13 +29,13 @@
       "issues": [],
       "buys": 75,
       "sells": 42,
-      "final": 22451,
+      "final": 24501,
       "contrib": 21500,
       "taxes": 0,
       "dividends": 374,
-      "irr": 2.4,
+      "irr": 7.2,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1top5",
@@ -44,13 +44,13 @@
       "issues": [],
       "buys": 75,
       "sells": 70,
-      "final": 31417,
+      "final": 34796,
       "contrib": 21500,
       "taxes": 8558,
       "dividends": 222,
-      "irr": 21.8,
+      "irr": 27.8,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1top5",
@@ -59,13 +59,13 @@
       "issues": [],
       "buys": 215,
       "sells": 210,
-      "final": 27667,
+      "final": 30787,
       "contrib": 21500,
       "taxes": 5003,
       "dividends": 291,
-      "irr": 14.2,
+      "irr": 20.5,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1top5",
@@ -74,13 +74,13 @@
       "issues": [],
       "buys": 75,
       "sells": 42,
-      "final": 24784,
+      "final": 26867,
       "contrib": 22000,
       "taxes": 0,
       "dividends": 961,
-      "irr": 4,
+      "irr": 6.7,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1top10",
@@ -89,13 +89,13 @@
       "issues": [],
       "buys": 430,
       "sells": 128,
-      "final": 21942,
+      "final": 24206,
       "contrib": 21500,
       "taxes": 537,
       "dividends": 432,
-      "irr": 1.1,
+      "irr": 6.6,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1top10",
@@ -104,13 +104,13 @@
       "issues": [],
       "buys": 150,
       "sells": 79,
-      "final": 20919,
+      "final": 22865,
       "contrib": 21500,
       "taxes": 26,
       "dividends": 433,
-      "irr": -1.5,
+      "irr": 3.4,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1top10",
@@ -119,13 +119,13 @@
       "issues": [],
       "buys": 150,
       "sells": 140,
-      "final": 28997,
+      "final": 31898,
       "contrib": 21500,
       "taxes": 6464,
       "dividends": 324,
-      "irr": 17,
+      "irr": 22.6,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1top10",
@@ -134,13 +134,13 @@
       "issues": [],
       "buys": 430,
       "sells": 420,
-      "final": 27797,
+      "final": 30734,
       "contrib": 21500,
       "taxes": 4256,
       "dividends": 343,
-      "irr": 14.5,
+      "irr": 20.3,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1top10",
@@ -149,13 +149,13 @@
       "issues": [],
       "buys": 150,
       "sells": 79,
-      "final": 24147,
+      "final": 26321,
       "contrib": 22000,
       "taxes": 538,
       "dividends": 980,
-      "irr": 3.1,
+      "irr": 6,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1min4",
@@ -164,13 +164,13 @@
       "issues": [],
       "buys": 501,
       "sells": 146,
-      "final": 22175,
+      "final": 24498,
       "contrib": 21500,
       "taxes": 459,
       "dividends": 462,
-      "irr": 1.7,
+      "irr": 7.2,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1min4",
@@ -179,13 +179,13 @@
       "issues": [],
       "buys": 174,
       "sells": 92,
-      "final": 20426,
+      "final": 22319,
       "contrib": 21500,
       "taxes": 0,
       "dividends": 455,
-      "irr": -2.8,
+      "irr": 2.1,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1min4",
@@ -194,13 +194,13 @@
       "issues": [],
       "buys": 174,
       "sells": 162,
-      "final": 29765,
+      "final": 32752,
       "contrib": 21500,
       "taxes": 7286,
       "dividends": 322,
-      "irr": 18.5,
+      "irr": 24.2,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1min4",
@@ -209,13 +209,13 @@
       "issues": [],
       "buys": 501,
       "sells": 489,
-      "final": 28322,
+      "final": 30805,
       "contrib": 21500,
       "taxes": 4146,
       "dividends": 355,
-      "irr": 15.6,
+      "irr": 20.5,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s1min4",
@@ -224,13 +224,13 @@
       "issues": [],
       "buys": 174,
       "sells": 92,
-      "final": 23279,
+      "final": 25380,
       "contrib": 22000,
       "taxes": 42,
       "dividends": 1027,
-      "irr": 1.9,
+      "irr": 4.8,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s2top5",
@@ -239,13 +239,13 @@
       "issues": [],
       "buys": 215,
       "sells": 69,
-      "final": 24113,
+      "final": 26472,
       "contrib": 21500,
       "taxes": 605,
       "dividends": 479,
-      "irr": 6.4,
+      "irr": 11.6,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s2top5",
@@ -254,13 +254,13 @@
       "issues": [],
       "buys": 75,
       "sells": 40,
-      "final": 23805,
+      "final": 26070,
       "contrib": 21500,
       "taxes": 132,
       "dividends": 461,
-      "irr": 5.7,
+      "irr": 10.8,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s2top5",
@@ -269,13 +269,13 @@
       "issues": [],
       "buys": 75,
       "sells": 70,
-      "final": 35897,
+      "final": 39325,
       "contrib": 21500,
       "taxes": 8121,
       "dividends": 394,
-      "irr": 29.9,
+      "irr": 35.4,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s2top5",
@@ -284,13 +284,13 @@
       "issues": [],
       "buys": 215,
       "sells": 210,
-      "final": 35345,
+      "final": 39204,
       "contrib": 21500,
       "taxes": 8054,
       "dividends": 409,
-      "irr": 28.9,
+      "irr": 35.2,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "s2top5",
@@ -299,13 +299,13 @@
       "issues": [],
       "buys": 75,
       "sells": 40,
-      "final": 30316,
+      "final": 33106,
       "contrib": 22000,
       "taxes": 1284,
       "dividends": 1254,
-      "irr": 11,
+      "irr": 14.2,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "hold1",
@@ -314,13 +314,13 @@
       "issues": [],
       "buys": 43,
       "sells": 0,
-      "final": 16417,
+      "final": 17146,
       "contrib": 21500,
       "taxes": 0,
       "dividends": 668,
-      "irr": -14.4,
+      "irr": -12.1,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "hold1",
@@ -329,13 +329,13 @@
       "issues": [],
       "buys": 15,
       "sells": 0,
-      "final": 16364,
+      "final": 17002,
       "contrib": 21500,
       "taxes": 0,
       "dividends": 686,
-      "irr": -14.5,
+      "irr": -12.5,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "hold1",
@@ -344,13 +344,13 @@
       "issues": [],
       "buys": 15,
       "sells": 0,
-      "final": 16364,
+      "final": 17002,
       "contrib": 21500,
       "taxes": 0,
       "dividends": 686,
-      "irr": -14.5,
+      "irr": -12.5,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "hold1",
@@ -359,13 +359,13 @@
       "issues": [],
       "buys": 43,
       "sells": 0,
-      "final": 16417,
+      "final": 17146,
       "contrib": 21500,
       "taxes": 0,
       "dividends": 668,
-      "irr": -14.4,
+      "irr": -12.1,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "hold1",
@@ -374,13 +374,13 @@
       "issues": [],
       "buys": 9,
       "sells": 0,
-      "final": 10494,
+      "final": 10711,
       "contrib": 12000,
       "taxes": 0,
       "dividends": 657,
-      "irr": -5,
+      "irr": -4.3,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "world",
@@ -395,7 +395,7 @@
       "dividends": 0,
       "irr": 15.1,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "world",
@@ -410,7 +410,7 @@
       "dividends": 0,
       "irr": 15.1,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "world",
@@ -425,7 +425,7 @@
       "dividends": 0,
       "irr": 15.1,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "world",
@@ -440,7 +440,7 @@
       "dividends": 0,
       "irr": 15.1,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "world",
@@ -455,7 +455,7 @@
       "dividends": 0,
       "irr": 16.1,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "sp500",
@@ -468,9 +468,9 @@
       "contrib": 21500,
       "taxes": 0,
       "dividends": 0,
-      "irr": 15.7,
+      "irr": 15.6,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "sp500",
@@ -483,9 +483,9 @@
       "contrib": 21500,
       "taxes": 0,
       "dividends": 0,
-      "irr": 15.7,
+      "irr": 15.6,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "sp500",
@@ -498,9 +498,9 @@
       "contrib": 21500,
       "taxes": 0,
       "dividends": 0,
-      "irr": 15.7,
+      "irr": 15.6,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "sp500",
@@ -513,9 +513,9 @@
       "contrib": 21500,
       "taxes": 0,
       "dividends": 0,
-      "irr": 15.7,
+      "irr": 15.6,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      },
      {
       "strategy": "sp500",
@@ -528,9 +528,9 @@
       "contrib": 22000,
       "taxes": 0,
       "dividends": 0,
-      "irr": 17.3,
+      "irr": 17.2,
       "start": "2023-05-01",
-      "end": "2026-11-27"
+      "end": "2026-11-30"
      }
     ]
    },
@@ -711,14 +711,14 @@
       "setting": "monatlich, Verkaufssignal",
       "ok": true,
       "issues": [],
-      "buys": 640,
-      "sells": 216,
-      "final": 162841,
-      "contrib": 64000,
-      "taxes": 23595,
-      "dividends": 6641,
-      "irr": 16.6,
-      "start": "2016-04-01",
+      "buys": 680,
+      "sells": 231,
+      "final": 181974,
+      "contrib": 68000,
+      "taxes": 27779,
+      "dividends": 7737,
+      "irr": 16.4,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -726,14 +726,14 @@
       "setting": "vierteljährlich, Verkaufssignal",
       "ok": true,
       "issues": [],
-      "buys": 215,
-      "sells": 137,
-      "final": 180572,
-      "contrib": 64000,
-      "taxes": 34235,
-      "dividends": 6266,
-      "irr": 18.4,
-      "start": "2016-04-01",
+      "buys": 230,
+      "sells": 149,
+      "final": 203767,
+      "contrib": 68000,
+      "taxes": 40405,
+      "dividends": 7413,
+      "irr": 18.2,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -741,14 +741,14 @@
       "setting": "vierteljährlich, fest 3 Monate",
       "ok": true,
       "issues": [],
-      "buys": 215,
-      "sells": 210,
-      "final": 150943,
-      "contrib": 64000,
-      "taxes": 59517,
-      "dividends": 4941,
-      "irr": 15.3,
-      "start": "2016-04-01",
+      "buys": 230,
+      "sells": 225,
+      "final": 167316,
+      "contrib": 68000,
+      "taxes": 67259,
+      "dividends": 5819,
+      "irr": 15,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -756,14 +756,14 @@
       "setting": "monatlich, fest 1 Monat",
       "ok": true,
       "issues": [],
-      "buys": 640,
-      "sells": 635,
-      "final": 113926,
-      "contrib": 64000,
-      "taxes": 20186,
-      "dividends": 3724,
-      "irr": 10.4,
-      "start": "2016-04-01",
+      "buys": 680,
+      "sells": 675,
+      "final": 121451,
+      "contrib": 68000,
+      "taxes": 21600,
+      "dividends": 4204,
+      "irr": 9.8,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -771,14 +771,14 @@
       "setting": "Startkapital + 24 Monate Budget",
       "ok": true,
       "issues": [],
-      "buys": 205,
-      "sells": 134,
-      "final": 114295,
+      "buys": 220,
+      "sells": 146,
+      "final": 121765,
       "contrib": 22000,
-      "taxes": 27347,
-      "dividends": 5389,
-      "irr": 17.6,
-      "start": "2016-04-01",
+      "taxes": 29759,
+      "dividends": 5869,
+      "irr": 17.1,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -786,14 +786,14 @@
       "setting": "monatlich, Verkaufssignal",
       "ok": true,
       "issues": [],
-      "buys": 1280,
-      "sells": 389,
-      "final": 138210,
-      "contrib": 64000,
-      "taxes": 23026,
-      "dividends": 6496,
-      "irr": 13.8,
-      "start": "2016-04-01",
+      "buys": 1360,
+      "sells": 422,
+      "final": 152411,
+      "contrib": 68000,
+      "taxes": 26351,
+      "dividends": 7837,
+      "irr": 13.5,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -801,14 +801,14 @@
       "setting": "vierteljährlich, Verkaufssignal",
       "ok": true,
       "issues": [],
-      "buys": 430,
-      "sells": 253,
-      "final": 139721,
-      "contrib": 64000,
-      "taxes": 27596,
-      "dividends": 6222,
-      "irr": 13.9,
-      "start": "2016-04-01",
+      "buys": 460,
+      "sells": 273,
+      "final": 152255,
+      "contrib": 68000,
+      "taxes": 30783,
+      "dividends": 7529,
+      "irr": 13.5,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -816,74 +816,74 @@
       "setting": "vierteljährlich, fest 3 Monate",
       "ok": true,
       "issues": [],
-      "buys": 430,
-      "sells": 420,
-      "final": 136190,
-      "contrib": 64000,
-      "taxes": 41356,
-      "dividends": 5584,
-      "irr": 13.5,
-      "start": "2016-04-01",
-      "end": "2026-11-30"
-     },
-     {
-      "strategy": "s1top10",
-      "setting": "monatlich, fest 1 Monat",
-      "ok": true,
-      "issues": [],
-      "buys": 1280,
-      "sells": 1270,
-      "final": 106649,
-      "contrib": 64000,
-      "taxes": 16395,
-      "dividends": 4087,
-      "irr": 9.2,
-      "start": "2016-04-01",
-      "end": "2026-11-30"
-     },
-     {
-      "strategy": "s1top10",
-      "setting": "Startkapital + 24 Monate Budget",
-      "ok": true,
-      "issues": [],
-      "buys": 420,
-      "sells": 252,
-      "final": 79834,
-      "contrib": 22000,
-      "taxes": 19688,
-      "dividends": 5072,
-      "irr": 13.5,
-      "start": "2016-04-01",
-      "end": "2026-11-30"
-     },
-     {
-      "strategy": "s1min4",
-      "setting": "monatlich, Verkaufssignal",
-      "ok": true,
-      "issues": [],
-      "buys": 405,
-      "sells": 117,
-      "final": 139024,
-      "contrib": 64000,
-      "taxes": 20864,
-      "dividends": 5114,
-      "irr": 13.9,
-      "start": "2016-04-01",
-      "end": "2026-11-30"
-     },
-     {
-      "strategy": "s1min4",
-      "setting": "vierteljährlich, Verkaufssignal",
-      "ok": true,
-      "issues": [],
-      "buys": 149,
-      "sells": 76,
-      "final": 206186,
-      "contrib": 64000,
-      "taxes": 52568,
+      "buys": 460,
+      "sells": 450,
+      "final": 149500,
+      "contrib": 68000,
+      "taxes": 46337,
       "dividends": 6762,
-      "irr": 20.6,
-      "start": "2016-04-01",
+      "irr": 13.2,
+      "start": "2015-08-03",
+      "end": "2026-11-30"
+     },
+     {
+      "strategy": "s1top10",
+      "setting": "monatlich, fest 1 Monat",
+      "ok": true,
+      "issues": [],
+      "buys": 1360,
+      "sells": 1350,
+      "final": 114633,
+      "contrib": 68000,
+      "taxes": 17948,
+      "dividends": 4618,
+      "irr": 8.9,
+      "start": "2015-08-03",
+      "end": "2026-11-30"
+     },
+     {
+      "strategy": "s1top10",
+      "setting": "Startkapital + 24 Monate Budget",
+      "ok": true,
+      "issues": [],
+      "buys": 450,
+      "sells": 272,
+      "final": 81926,
+      "contrib": 22000,
+      "taxes": 20477,
+      "dividends": 5697,
+      "irr": 12.9,
+      "start": "2015-08-03",
+      "end": "2026-11-30"
+     },
+     {
+      "strategy": "s1min4",
+      "setting": "monatlich, Verkaufssignal",
+      "ok": true,
+      "issues": [],
+      "buys": 417,
+      "sells": 125,
+      "final": 161044,
+      "contrib": 68000,
+      "taxes": 26218,
+      "dividends": 6301,
+      "irr": 14.4,
+      "start": "2015-08-03",
+      "end": "2026-11-30"
+     },
+     {
+      "strategy": "s1min4",
+      "setting": "vierteljährlich, Verkaufssignal",
+      "ok": true,
+      "issues": [],
+      "buys": 152,
+      "sells": 79,
+      "final": 240559,
+      "contrib": 68000,
+      "taxes": 64027,
+      "dividends": 8139,
+      "irr": 20.8,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -891,14 +891,14 @@
       "setting": "vierteljährlich, fest 3 Monate",
       "ok": true,
       "issues": [],
-      "buys": 149,
-      "sells": 138,
-      "final": 241837,
-      "contrib": 64000,
-      "taxes": 93100,
-      "dividends": 5730,
-      "irr": 23.4,
-      "start": "2016-04-01",
+      "buys": 152,
+      "sells": 141,
+      "final": 273158,
+      "contrib": 68000,
+      "taxes": 107098,
+      "dividends": 6720,
+      "irr": 22.8,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -906,14 +906,14 @@
       "setting": "monatlich, fest 1 Monat",
       "ok": true,
       "issues": [],
-      "buys": 405,
-      "sells": 394,
-      "final": 202298,
-      "contrib": 64000,
-      "taxes": 51923,
-      "dividends": 4066,
-      "irr": 20.3,
-      "start": "2016-04-01",
+      "buys": 417,
+      "sells": 406,
+      "final": 218778,
+      "contrib": 68000,
+      "taxes": 56692,
+      "dividends": 4560,
+      "irr": 19.3,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -922,13 +922,13 @@
       "ok": true,
       "issues": [],
       "buys": 123,
-      "sells": 64,
-      "final": 156283,
+      "sells": 65,
+      "final": 176949,
       "contrib": 22000,
-      "taxes": 48981,
-      "dividends": 6316,
+      "taxes": 56601,
+      "dividends": 7089,
       "irr": 21.2,
-      "start": "2016-04-01",
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -936,14 +936,14 @@
       "setting": "monatlich, Verkaufssignal",
       "ok": true,
       "issues": [],
-      "buys": 640,
-      "sells": 229,
-      "final": 131388,
-      "contrib": 64000,
-      "taxes": 25124,
-      "dividends": 5780,
-      "irr": 12.9,
-      "start": "2016-04-01",
+      "buys": 680,
+      "sells": 251,
+      "final": 139894,
+      "contrib": 68000,
+      "taxes": 27023,
+      "dividends": 6736,
+      "irr": 12.1,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -951,14 +951,14 @@
       "setting": "vierteljährlich, Verkaufssignal",
       "ok": true,
       "issues": [],
-      "buys": 215,
-      "sells": 137,
-      "final": 131394,
-      "contrib": 64000,
-      "taxes": 31666,
-      "dividends": 5387,
-      "irr": 12.9,
-      "start": "2016-04-01",
+      "buys": 230,
+      "sells": 150,
+      "final": 143999,
+      "contrib": 68000,
+      "taxes": 35459,
+      "dividends": 6178,
+      "irr": 12.6,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -966,14 +966,14 @@
       "setting": "vierteljährlich, fest 3 Monate",
       "ok": true,
       "issues": [],
-      "buys": 215,
-      "sells": 210,
-      "final": 100766,
-      "contrib": 64000,
-      "taxes": 23461,
-      "dividends": 4801,
-      "irr": 8.2,
-      "start": "2016-04-01",
+      "buys": 230,
+      "sells": 225,
+      "final": 108217,
+      "contrib": 68000,
+      "taxes": 25597,
+      "dividends": 5669,
+      "irr": 7.9,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -981,14 +981,14 @@
       "setting": "monatlich, fest 1 Monat",
       "ok": true,
       "issues": [],
-      "buys": 640,
-      "sells": 635,
-      "final": 97344,
-      "contrib": 64000,
-      "taxes": 13720,
-      "dividends": 3445,
-      "irr": 7.6,
-      "start": "2016-04-01",
+      "buys": 680,
+      "sells": 675,
+      "final": 105451,
+      "contrib": 68000,
+      "taxes": 15121,
+      "dividends": 3989,
+      "irr": 7.5,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -996,14 +996,14 @@
       "setting": "Startkapital + 24 Monate Budget",
       "ok": true,
       "issues": [],
-      "buys": 205,
-      "sells": 136,
-      "final": 76997,
+      "buys": 215,
+      "sells": 146,
+      "final": 77365,
       "contrib": 22000,
-      "taxes": 23214,
-      "dividends": 4572,
-      "irr": 13.1,
-      "start": "2016-04-01",
+      "taxes": 23247,
+      "dividends": 4711,
+      "irr": 12.3,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1011,14 +1011,14 @@
       "setting": "monatlich, Verkaufssignal",
       "ok": true,
       "issues": [],
-      "buys": 128,
-      "sells": 3,
-      "final": 429025,
-      "contrib": 64000,
-      "taxes": 157,
-      "dividends": 4914,
-      "irr": 33.2,
-      "start": "2016-04-01",
+      "buys": 136,
+      "sells": 4,
+      "final": 445193,
+      "contrib": 68000,
+      "taxes": 171,
+      "dividends": 5462,
+      "irr": 30.6,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1026,14 +1026,14 @@
       "setting": "vierteljährlich, Verkaufssignal",
       "ok": true,
       "issues": [],
-      "buys": 43,
-      "sells": 2,
-      "final": 431006,
-      "contrib": 64000,
-      "taxes": 237,
-      "dividends": 5132,
-      "irr": 33.3,
-      "start": "2016-04-01",
+      "buys": 46,
+      "sells": 3,
+      "final": 446275,
+      "contrib": 68000,
+      "taxes": 251,
+      "dividends": 5590,
+      "irr": 30.6,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1041,14 +1041,14 @@
       "setting": "vierteljährlich, fest 3 Monate",
       "ok": true,
       "issues": [],
-      "buys": 43,
-      "sells": 2,
-      "final": 431006,
-      "contrib": 64000,
-      "taxes": 237,
-      "dividends": 5132,
-      "irr": 33.3,
-      "start": "2016-04-01",
+      "buys": 46,
+      "sells": 3,
+      "final": 446275,
+      "contrib": 68000,
+      "taxes": 251,
+      "dividends": 5590,
+      "irr": 30.6,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1056,14 +1056,14 @@
       "setting": "monatlich, fest 1 Monat",
       "ok": true,
       "issues": [],
-      "buys": 128,
-      "sells": 3,
-      "final": 429025,
-      "contrib": 64000,
-      "taxes": 157,
-      "dividends": 4914,
-      "irr": 33.2,
-      "start": "2016-04-01",
+      "buys": 136,
+      "sells": 4,
+      "final": 445193,
+      "contrib": 68000,
+      "taxes": 171,
+      "dividends": 5462,
+      "irr": 30.6,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1071,14 +1071,14 @@
       "setting": "Startkapital + 24 Monate Budget",
       "ok": true,
       "issues": [],
-      "buys": 9,
-      "sells": 0,
-      "final": 345946,
+      "buys": 10,
+      "sells": 1,
+      "final": 358591,
       "contrib": 12000,
-      "taxes": 0,
-      "dividends": 1701,
-      "irr": 41.1,
-      "start": "2016-04-01",
+      "taxes": 11,
+      "dividends": 2159,
+      "irr": 38.5,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1088,12 +1088,12 @@
       "issues": [],
       "buys": 0,
       "sells": 0,
-      "final": 131670,
-      "contrib": 64000,
-      "taxes": 68,
+      "final": 145427,
+      "contrib": 68000,
+      "taxes": 106,
       "dividends": 0,
-      "irr": 12.9,
-      "start": "2016-04-01",
+      "irr": 12.7,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1103,12 +1103,12 @@
       "issues": [],
       "buys": 0,
       "sells": 0,
-      "final": 131670,
-      "contrib": 64000,
-      "taxes": 68,
+      "final": 145427,
+      "contrib": 68000,
+      "taxes": 106,
       "dividends": 0,
-      "irr": 12.9,
-      "start": "2016-04-01",
+      "irr": 12.7,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1118,12 +1118,12 @@
       "issues": [],
       "buys": 0,
       "sells": 0,
-      "final": 131670,
-      "contrib": 64000,
-      "taxes": 68,
+      "final": 145427,
+      "contrib": 68000,
+      "taxes": 106,
       "dividends": 0,
-      "irr": 12.9,
-      "start": "2016-04-01",
+      "irr": 12.7,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1133,12 +1133,12 @@
       "issues": [],
       "buys": 0,
       "sells": 0,
-      "final": 131670,
-      "contrib": 64000,
-      "taxes": 68,
+      "final": 145427,
+      "contrib": 68000,
+      "taxes": 106,
       "dividends": 0,
-      "irr": 12.9,
-      "start": "2016-04-01",
+      "irr": 12.7,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1148,12 +1148,12 @@
       "issues": [],
       "buys": 0,
       "sells": 0,
-      "final": 72410,
+      "final": 71408,
       "contrib": 22000,
       "taxes": 0,
       "dividends": 0,
-      "irr": 12.4,
-      "start": "2016-04-01",
+      "irr": 11.5,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1163,12 +1163,12 @@
       "issues": [],
       "buys": 0,
       "sells": 0,
-      "final": 145405,
-      "contrib": 64000,
-      "taxes": 115,
+      "final": 162305,
+      "contrib": 68000,
+      "taxes": 170,
       "dividends": 0,
-      "irr": 14.6,
-      "start": "2016-04-01",
+      "irr": 14.5,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1178,12 +1178,12 @@
       "issues": [],
       "buys": 0,
       "sells": 0,
-      "final": 145405,
-      "contrib": 64000,
-      "taxes": 115,
+      "final": 162305,
+      "contrib": 68000,
+      "taxes": 170,
       "dividends": 0,
-      "irr": 14.6,
-      "start": "2016-04-01",
+      "irr": 14.5,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1193,12 +1193,12 @@
       "issues": [],
       "buys": 0,
       "sells": 0,
-      "final": 145405,
-      "contrib": 64000,
-      "taxes": 115,
+      "final": 162305,
+      "contrib": 68000,
+      "taxes": 170,
       "dividends": 0,
-      "irr": 14.6,
-      "start": "2016-04-01",
+      "irr": 14.5,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1208,12 +1208,12 @@
       "issues": [],
       "buys": 0,
       "sells": 0,
-      "final": 145405,
-      "contrib": 64000,
-      "taxes": 115,
+      "final": 162305,
+      "contrib": 68000,
+      "taxes": 170,
       "dividends": 0,
-      "irr": 14.6,
-      "start": "2016-04-01",
+      "irr": 14.5,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      },
      {
@@ -1223,17 +1223,23 @@
       "issues": [],
       "buys": 0,
       "sells": 0,
-      "final": 86380,
+      "final": 87807,
       "contrib": 22000,
       "taxes": 0,
       "dividends": 0,
-      "irr": 14.4,
-      "start": "2016-04-01",
+      "irr": 13.6,
+      "start": "2015-08-03",
       "end": "2026-11-30"
      }
     ]
    },
    "anomalies": [
+    {
+     "symbol": "SIVB",
+     "name": "SIVB",
+     "date": "2023-04-03",
+     "return": -0.997
+    },
     {
      "symbol": "APA",
      "name": "APA Corporation",
@@ -1247,9 +1253,9 @@
      "return": -0.823
     }
    ],
-   "coverage_from": "2016-03",
+   "coverage_from": "2015-07",
    "coverage_gap": {
-    "month": "2016-02",
+    "month": "2015-06",
     "share": 0.848,
     "needed": 0.85,
     "by_reason_pct": {
@@ -1259,165 +1265,165 @@
      {
       "name": "ADS",
       "symbol": "ADS",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum"
      },
      {
       "name": "ADT",
       "symbol": "ADT",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 01/2018)"
+     },
+     {
+      "name": "ALTR",
+      "symbol": "ALTR",
+      "weight_pct": 0.2,
+      "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 11/2017)"
      },
      {
       "name": "APC",
       "symbol": "APC",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 02/2026)"
      },
      {
       "name": "ARNC",
       "symbol": "ARNC",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 04/2020)"
+     },
+     {
+      "name": "ATI",
+      "symbol": "ATI",
+      "weight_pct": 0.2,
+      "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 01/2000)"
      },
      {
       "name": "AVB",
       "symbol": "AVB",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 08/2026)"
      },
      {
       "name": "BBBY",
       "symbol": "BBBY",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 07/2026)"
      },
      {
       "name": "BHGE",
       "symbol": "BHGE",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 07/2017)"
      },
      {
       "name": "BK",
       "symbol": "BK",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum"
      },
      {
       "name": "BLL",
       "symbol": "BLL",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
+      "why": "keine Kurse in diesem Zeitraum"
+     },
+     {
+      "name": "BRCM",
+      "symbol": "BRCM",
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum"
      },
      {
       "name": "CA",
       "symbol": "CA",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 12/2023)"
      },
      {
       "name": "CAM",
       "symbol": "CAM",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 10/2025)"
      },
      {
       "name": "CBS",
       "symbol": "CBS",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum"
      },
      {
       "name": "CCE",
       "symbol": "CCE",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum"
      },
      {
       "name": "COG",
       "symbol": "COG",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum"
-     },
-     {
-      "name": "CSRA",
-      "symbol": "CSRA",
-      "weight_pct": 0.198,
-      "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 08/2026)"
      },
      {
       "name": "CTL",
       "symbol": "CTL",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum"
      },
      {
       "name": "CVC",
       "symbol": "CVC",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 01/2016)"
      },
      {
       "name": "DISCA",
       "symbol": "DISCA",
-      "weight_pct": 0.198,
+      "weight_pct": 0.2,
       "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 04/2022)"
-     },
-     {
-      "name": "DNB",
-      "symbol": "DNB",
-      "weight_pct": 0.198,
-      "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 07/2020)"
-     },
-     {
-      "name": "DO",
-      "symbol": "DO",
-      "weight_pct": 0.198,
-      "why": "keine Kurse in diesem Zeitraum (Kurse erst ab 03/2022)"
      }
     ]
    },
    "coverage_by_year": {
-    "1996": 0.384,
-    "1997": 0.387,
-    "1998": 0.413,
-    "1999": 0.436,
-    "2000": 0.465,
-    "2001": 0.499,
-    "2002": 0.517,
-    "2003": 0.538,
-    "2004": 0.551,
-    "2005": 0.568,
-    "2006": 0.596,
-    "2007": 0.618,
-    "2008": 0.67,
-    "2009": 0.711,
-    "2010": 0.735,
-    "2011": 0.748,
-    "2012": 0.773,
-    "2013": 0.797,
-    "2014": 0.819,
-    "2015": 0.828,
-    "2016": 0.842,
-    "2017": 0.872,
-    "2018": 0.895,
-    "2019": 0.905,
-    "2020": 0.925,
-    "2021": 0.939,
-    "2022": 0.945,
-    "2023": 0.958,
-    "2024": 0.966,
+    "1996": 0.394,
+    "1997": 0.398,
+    "1998": 0.423,
+    "1999": 0.448,
+    "2000": 0.478,
+    "2001": 0.513,
+    "2002": 0.531,
+    "2003": 0.553,
+    "2004": 0.565,
+    "2005": 0.582,
+    "2006": 0.61,
+    "2007": 0.632,
+    "2008": 0.684,
+    "2009": 0.729,
+    "2010": 0.756,
+    "2011": 0.771,
+    "2012": 0.795,
+    "2013": 0.817,
+    "2014": 0.839,
+    "2015": 0.846,
+    "2016": 0.855,
+    "2017": 0.885,
+    "2018": 0.907,
+    "2019": 0.915,
+    "2020": 0.933,
+    "2021": 0.945,
+    "2022": 0.95,
+    "2023": 0.964,
+    "2024": 0.968,
     "2025": 0.976,
     "2026": 0.98
    },
    "validation": {
-    "checked": 704,
+    "checked": 717,
     "no_prices": 0,
     "mismatch": 0,
-    "ok": 704,
+    "ok": 717,
     "episodes": 1255,
-    "episodes_without_prices": 530
+    "episodes_without_prices": 517
    }
   }
  },
