@@ -2,7 +2,7 @@
  "asof": "2026-11-30",
  "methodology_version": "1.0.0",
  "params_hash": "9e9068d7afa0",
- "pipeline_version": "0.9.14",
+ "pipeline_version": "0.9.15",
  "status": "ok",
  "candidates": [
   "OKTA",
@@ -31,11 +31,15 @@
   "vol_shock_threshold": 0.35323,
   "vol_shock": true,
   "bear_state": false,
-  "breadth_above_ma200": 0.60931
+  "breadth_above_ma200": 0.60931,
+  "ew_above_ma200": true,
+  "ew_dist_ma200": 0.053327,
+  "ew_date": "2026-11-30",
+  "ew_stocks": 503
  },
  "universe": {
   "source": "iShares Core S&P 500 (Bestandsliste)",
-  "as_of": "Nov 27, 2026",
+  "as_of": "Nov 30, 2026",
   "size": 505,
   "priced": 503,
   "eligible": 494,
