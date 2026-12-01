@@ -2,7 +2,8 @@ import { cachedStatus, freshness, getUniverse, loadStatus, UNIVERSE_LABEL } from
 import { fmtDate, fmtDateTime } from '../fmt.js';
 import { latestScreening, state } from '../state.js';
 import { getSetting } from '../store.js';
-import { chevron, html, note, universeSwitch } from '../ui.js';
+import { chevron, html, note, raw, universeSwitch } from '../ui.js';
+import { ampelHTML } from '../ampel.js';
 import { wireUniverse } from '../main.js';
 
 export async function render(root) {
@@ -15,6 +16,8 @@ export async function render(root) {
   if (status?.demo) parts.push(html`<div class="demo-banner">DEMO-DATEN: Kurse und Unternehmen sind erfunden. Die App läuft noch nicht mit echten Daten.</div>`);
   parts.push(html`<h1>Übersicht</h1>
     <p class="lede">${status?.asof ? `Datenstand ${fmtDate(status.asof)}, ${fr.label}` : 'Noch keine Daten vom Datenlauf.'}</p>`);
+  // Marktphasen-Ampel auf einen Blick (Details: Screening-Ergebnis und Top 10)
+  if (status) parts.push(html`<a href="#/top10" style="color:inherit;text-decoration:none;display:block">${raw(ampelHTML(status.market, fr, null, { compact: true }))}</a>`);
   if (status?.overall === 'fehler') parts.push(note('error', `Der letzte Datenlauf ist fehlgeschlagen. ${status.messages?.filter((m) => m.level === 'fehler').map((m) => m.text).join(' ') || ''}`));
   else if (status && !fr.ok) parts.push(note('warn', `Die Daten sind ${fr.label}. Empfehlungen werden erst mit aktuellen Daten wieder erzeugt.`));
 

@@ -1,6 +1,7 @@
 import { fundamentals, riskFlags } from '../analysis.js';
 import { whySelected } from '../analysis.js';
-import { freshness, getUniverse, loadDetail, loadScreen, loadStage2, UNIVERSE_LABEL } from '../data.js';
+import { freshness, getUniverse, loadBacktest, loadDetail, loadScreen, loadStage2, UNIVERSE_LABEL } from '../data.js';
+import { ampelHTML } from '../ampel.js';
 import { computePortfolio } from '../depot.js';
 import { cls, fmtDate, fmtNum, fmtPct, fmtRankPct } from '../fmt.js';
 import { computeSignals } from '../screening.js';
@@ -19,6 +20,7 @@ export async function render(root, mode) {
   }
   let s2 = null;
   try { s2 = await loadStage2(); } catch { s2 = null; }
+  const bt = await loadBacktest().catch(() => null);
   const fr = freshness(screen.asof);
   if (mode) await setSetting('top10View', mode);
   const view = mode || (await getSetting('top10View', null)) || (s2 && s2.status !== 'fehler' ? 'final' : 'stage1');
@@ -27,6 +29,8 @@ export async function render(root, mode) {
   parts.push(html`<div class="seg" role="group" aria-label="Ansicht">
     <a class="seg-link" href="#/top10/final" aria-pressed="${view === 'final'}">Stage 2 Rangfolge</a>
     <a class="seg-link" href="#/top10/stage1" aria-pressed="${view !== 'final'}">Stage 1 (Momentum)</a></div>`);
+  // Marktphasen-Ampel über jeder Liste: fortfahren oder aussetzen? (METHODIK §6a)
+  parts.push(ampelHTML(screen.market, fr, bt));
   if (view === 'final') parts.push(...finalParts(screen, s2, fr));
   else parts.push(...(await stage1Parts(screen, s2, fr)));
   root.innerHTML = parts.join('');
@@ -77,8 +81,6 @@ async function stage1Parts(screen, s2, fr) {
     parts.push(empty('Keine Aktie erfüllt alle Kriterien', 'Das ist eine bewusste Entscheidung des Systems und kein Fehler. Die Liste wird nie mit schwachen Kandidaten aufgefüllt. Häufige Ursache: Im Markt fehlt positives Momentum.'));
     return parts;
   }
-  if (screen.market?.bear_state) parts.push(note('warn', 'Marktphase: Der Gesamtmarkt liegt über 24 Monate im Minus. Nach solchen Phasen kam es historisch öfter zu Momentum-Crashs, wenn der Markt plötzlich drehte (Daniel & Moskowitz 2016). Das betrifft alle Kandidaten.'));
-  if (screen.market?.vol_shock) parts.push(note('warn', 'Volatilitätsschock am Gesamtmarkt: MSCI würde jetzt ad hoc nur mit 6-Monats-Momentum neu gewichten.'));
   const hold = screen.params?.hold_max_pct ?? 0.2;
   const tp = screen.top_pick ? screen.bySymbol.get(screen.top_pick) : null;
   if (tp) {

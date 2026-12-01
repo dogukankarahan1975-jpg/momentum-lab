@@ -15,7 +15,7 @@ export const STRATEGIES = {
 
 export const DEFAULTS = {
   startYear: 2011, budget: 500, dyn: 2, feeBuy: 1, feeSell: 1, feeEtf: 0, spread: 0.2, spreadEtf: 0.1,
-  initial: 0, budgetMonths: null, hold: 'signal', rest: 'top', biasCorr: false, endYear: null, freq: 'monthly', shift: 0, budgetMode: 'reinvest', minScore: 4, strategies: ['world', 'sp500', 's1top5', 's1top10', 's2top5', 's1min4', 'hold1'],
+  initial: 0, budgetMonths: null, hold: 'signal', rest: 'top', biasCorr: false, endYear: null, freq: 'monthly', shift: 0, budgetMode: 'reinvest', minScore: 4, pause: false, strategies: ['world', 'sp500', 's1top5', 's1top10', 's2top5', 's1min4', 'hold1'],
 };
 
 export const HOLD_LABEL = {
@@ -43,8 +43,12 @@ export const allowance = (y) => (y >= 2023 ? 1000 : 801);
 const ETF_EXEMPT = 0.3;
 
 const yearOf = (iso) => Number(iso.slice(0, 4));
-const eur = (x) => `${x.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+// Ein gemeinsamer Formatierer: toLocaleString legt bei jedem Aufruf einen neuen an und war der größte Zeitfresser.
+const EUR_FMT = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const eur = (x) => `${EUR_FMT.format(x)} €`;
 const dmy = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
+const PCT1_FMT = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const pct1 = (x) => (Number.isFinite(x) ? ` ${PCT1_FMT.format(Math.abs(x) * 100)} %` : '');
 
 /** Wie oft gescreent (und gekauft) wird. Stichtage: erster Handelstag im Januar/April/Juli/Oktober usw. */
 export const FREQ_STEP = { monthly: 1, quarterly: 3, semiannual: 6, annual: 12 };
@@ -319,7 +323,10 @@ export function simulate(data, key, opts) {
       }
     } else {
       const screenNow = k === k0 || isScreenMonth(date, o.freq, o.shift);
-      const target = screenNow ? targetList(data, key, k, o.rest, o.minScore, exSet) : [];
+      // Marktphasen-Ampel (METHODIK §6a): Liegt der Markt am Screening-Termin unter seiner 200-Tage-Linie, wird
+      // ausgesetzt: alles verkaufen (außer „Gewinner halten“), nichts kaufen, Geld sammelt sich auf dem Konto.
+      const pauseNow = screenNow && !!o.pause && data.mkt?.[k] === 0;
+      const target = screenNow && !pauseNow ? targetList(data, key, k, o.rest, o.minScore, exSet) : [];
       const targetSyms = new Set(target.map((i) => data.syms[i]));
       // 1) Verkäufe
       const cashPreSell = b.cash;
@@ -331,6 +338,12 @@ export function simulate(data, key, opts) {
           const endK = data.ended?.[i];
           if (endK != null && k > endK && sellLots(b, data, i, px > 0 ? px : data.px[i][endK], o, k, year,
             `Kursdaten enden am ${dmy(data.points[endK])} (Übernahme/Delisting) – Verkauf zum letzten bekannten Kurs angenommen, tatsächlicher Ausgang unbekannt`)) {
+            b.yearly[year].sells.push(sym); m.sold.push(data.names[i]);
+          }
+          continue;
+        }
+        if (pauseNow) {
+          if (sellLots(b, data, i, px, o, k, year, `Ampel rot: Markt${pct1(data.mkt_dist?.[k])} unter seiner 200-Tage-Linie – Momentum ausgesetzt, alles verkauft`)) {
             b.yearly[year].sells.push(sym); m.sold.push(data.names[i]);
           }
           continue;
@@ -377,10 +390,13 @@ export function simulate(data, key, opts) {
       // 2) Anlagebetrag: fest = nur Monatsbudget(s) seit dem letzten Screening; mit Erlösen = alles verfügbare Geld.
       //    Zwischen zwei Screening-Terminen wird nichts gekauft: Budget und Erlöse sammeln sich auf dem Konto.
       b.pendingBudget = (b.pendingBudget || 0) + budget;
+      // Erlöse aus dem Ausstieg bei roter Ampel werden nach der Pause wieder angelegt (auch bei „nur festes Budget“)
+      if (pauseNow) b.pendingBudget += Math.max(0, b.cash - cashPreSell);
       const avail = Math.max(0, b.cash);
-      const invest = !screenNow ? 0 : o.budgetMode === 'fixed' && paying && !st.never ? Math.min(b.pendingBudget, avail) : avail;
-      if (screenNow) b.pendingBudget = 0;
+      const invest = !screenNow || pauseNow ? 0 : o.budgetMode === 'fixed' && paying && !st.never ? Math.min(b.pendingBudget, avail) : avail;
+      if (screenNow && !pauseNow) b.pendingBudget = 0;
       m.screen = screenNow;
+      m.paused = pauseNow;
       const slots = st.n || target.length;
       m.invest = invest; m.n = target.length;
       if (slots > 0 && invest > 0) {
@@ -492,7 +508,8 @@ export function irr(flows, k0, kEnd, finalValue, data) {
   if (!(finalValue > 0) || !flows.length) return null;
   const t = (k) => (Date.parse(data.points[k]) - Date.parse(data.points[k0])) / (365.25 * 864e5);
   const T = t(kEnd);
-  const npv = (r) => flows.reduce((s, [k, cf]) => s + cf * Math.pow(1 + r, T - t(k)), 0) + finalValue;
+  const dt = flows.map(([k, cf]) => [T - t(k), cf]);   // Zeitabstände einmal rechnen statt in jeder Iteration
+  const npv = (r) => dt.reduce((s, [d, cf]) => s + cf * Math.pow(1 + r, d), 0) + finalValue;
   let lo = -0.99, hi = 2;
   if (npv(lo) * npv(hi) > 0) return null;
   for (let it = 0; it < 120; it++) {
@@ -515,4 +532,54 @@ export function monthList(data, k) {
       cand: cand.has(i), s2rank: p >= 0 ? p + 1 : null, s2score: p >= 0 ? s2sc[p] ?? null : null, s2top: p >= 0 && p < 5,
     };
   });
+}
+
+/** Alle Haltedauern des Simulators (Reihenfolge wie im Auswahlfeld). */
+export const HOLD_KEYS = ['signal', '1', '1be', '3', '3be', '6', '6be', '12', '12be'];
+export const HOLD_SHORT = {
+  signal: 'bis Verkaufssignal', 1: '1 Monat halten', '1be': '1 Monat, im Minus warten', 3: '3 Monate halten',
+  '3be': '3 Monate, im Minus warten', 6: '6 Monate halten', '6be': '6 Monate, im Minus warten', 12: '12 Monate halten',
+  '12be': '12 Monate, im Minus warten',
+};
+
+/**
+ * Rangliste aller Kombinationen aus Screening-Häufigkeit und Haltedauer (optional ohne/mit Ampel-Pause) für eine
+ * Strategie, mit allen übrigen Einstellungen unverändert. Sortiert nach Rendite p. a. nach allem (irrAfter = der fette
+ * Wert auf der Kachel). Gewertet wird mit den Standard-Startmonaten (Januar, Januar/Juli, Jan/Apr/Jul/Okt); min/max
+ * zeigen die Spanne über alle möglichen Startmonate (Timing-Glück). Gibt zwischendurch die Kontrolle ab, damit die
+ * App bedienbar bleibt; token.aborted = true bricht ab (Ergebnis null).
+ */
+export async function rankCombos(data, key, opts, { pauses = [false], onProgress = null, token = null } = {}) {
+  const st = STRATEGIES[key];
+  if (!st || st.kind === 'etf') return [];
+  const holds = st.never ? ['signal'] : HOLD_KEYS;
+  const jobs = [];
+  for (const pause of pauses) for (const freq of Object.keys(FREQ_STEP)) for (const hold of holds) jobs.push({ freq, hold, pause });
+  const total = jobs.reduce((a, j) => a + FREQ_STEP[j.freq], 0);
+  let done = 0;
+  let last = Date.now();
+  const rows = [];
+  for (const j of jobs) {
+    let main = null;
+    const vals = [];
+    for (let sh = 0; sh < FREQ_STEP[j.freq]; sh++) {
+      if (token?.aborted) return null;
+      const r = simulate(data, key, { ...opts, freq: j.freq, hold: j.hold, pause: j.pause, shift: sh });
+      if (sh === 0) main = r;
+      if (Number.isFinite(r.irrAfter)) vals.push(r.irrAfter);
+      done += 1;
+      if (Date.now() - last > 40) {
+        onProgress?.(done, total);
+        await new Promise((res) => setTimeout(res, 0));
+        last = Date.now();
+      }
+    }
+    rows.push({
+      ...j, irrAfter: main.irrAfter, afterTax: main.afterTax, contrib: main.contrib, gain: main.afterTax - main.contrib,
+      maxDD: main.maxDD, trades: main.trades, min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null, n: vals.length,
+    });
+  }
+  if (token?.aborted) return null;
+  onProgress?.(total, total);
+  return rows.sort((a, b) => (Number.isFinite(b.irrAfter) ? b.irrAfter : -Infinity) - (Number.isFinite(a.irrAfter) ? a.irrAfter : -Infinity));
 }
