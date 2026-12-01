@@ -633,6 +633,15 @@ def run(args) -> int:
 
     # 7) Markt
     regime = market_regime(bench_frames, fx, f.loc[elig[elig].index, "above_ma200"] if elig.any() else pd.Series(dtype=float))
+    # Marktphasen-Ampel (METHODIK §6a): alle Aktien der Liste gleich gewichtet gegen ihre 200-Tage-Linie –
+    # dieselbe Reihe wie im Backtest (Variante „Markt-Trendfilter“) und im Simulator
+    try:
+        ew_m, ew_ma = core.ew_market(panel.adj[uni_syms])
+        tr = core.trend_at(ew_m, ew_ma, asof)
+        regime.update({"ew_above_ma200": tr["above"], "ew_dist_ma200": r5(tr["dist"]), "ew_date": iso(tr["date"]),
+                       "ew_stocks": len(uni_syms)})
+    except Exception as exc:  # noqa: BLE001 – ohne Marktphase zeigt die App „keine Bewertung“
+        log(f"Marktphase (gleichgewichtet) nicht berechenbar: {exc}")
     if regime.get("bear_state"):
         msg("warnung", "Marktphase: 24-Monats-Rendite des Marktes negativ – historisch erhöhtes Risiko für Momentum-Crashs.")
     if regime.get("vol_shock"):
@@ -796,6 +805,9 @@ def run(args) -> int:
         "candidates": len(cands), "top_pick": top_pick, "methodology_version": METHODOLOGY_VERSION,
         "pipeline_version": PIPELINE_VERSION, "runtime_s": round(time.time() - t0, 1),
         "backtest_available": bool(bt_res and bt_res.get("available")),
+        # Marktphasen-Ampel für die Übersicht (klein, damit dort nicht die ganze Liste geladen werden muss)
+        "market": {k: regime.get(k) for k in ("ew_above_ma200", "ew_dist_ma200", "ew_date", "ew_stocks",
+                                              "bear_state", "ret_24m", "vol_shock")},
         "stage2": {"version": (s2 or {}).get("stage2_version"), "status": (s2 or {}).get("status"),
                    "top5": (s2 or {}).get("buy", []),
                    "scored": sum(1 for r in (s2 or {}).get("ranking", []) if (r.get("stage2") or {}).get("score") is not None),

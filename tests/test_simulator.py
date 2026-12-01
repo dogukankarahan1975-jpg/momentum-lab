@@ -51,6 +51,14 @@ def test_sim_data_shapes_and_no_lookahead():
     assert all(p > s for s, p in zip(d["signal_dates"], d["points"]))
     assert d["bench"]["msci_world"]["px"][0] is None      # World erst ab 2005
     assert d["bench"]["sp500"]["px"][0] is not None
+    # Marktphase je Stichtag: gleiche Reihe wie die Backtest-Variante „Markt-Trendfilter“ (market_bull)
+    assert len(d["mkt"]) == K and len(d["mkt_dist"]) == K
+    for k, sd in enumerate(d["signal_dates"]):
+        sig = ctx.signals[pd.Timestamp(sd)]
+        if d["mkt"][k] is not None:
+            assert bool(d["mkt"][k]) == sig["market_bull"]
+            assert (d["mkt_dist"][k] >= 0) == bool(d["mkt"][k])
+    assert 0 in d["mkt"] and 1 in d["mkt"]               # Einbruch 2008/09 → Phasen unter der Linie
     json.dumps(d, allow_nan=False)
 
 

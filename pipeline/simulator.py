@@ -215,6 +215,13 @@ def build_sim_data(ctx, meta: pd.DataFrame, bench_eur: dict, asof: pd.Timestamp,
                 div[str(j)] = pts
     except Exception as exc:  # noqa: BLE001
         log(f"[simulator] Dividenden nicht ermittelbar: {exc}")
+    # Marktphase je Stichtag (Ampel, METHODIK §6a): 1 = Markt über seiner 200-Tage-Linie, 0 = darunter (aussetzen),
+    # None = Linie noch nicht berechenbar. Gleiche Reihe wie die Backtest-Variante „Markt-Trendfilter“.
+    mkt, mkt_dist = [], []
+    for d in dates:
+        tr = core.trend_at(ctx.market, ctx.market_ma, d)
+        mkt.append(None if tr["above"] is None else int(tr["above"]))
+        mkt_dist.append(None if tr["dist"] is None else round(float(tr["dist"]), 4))
     for k, d in enumerate(dates):
         top, order, cand, s2_order, s2_score, world_used = raw_lists[k]
         idx = {s: syms[s] for s in top}
@@ -272,6 +279,7 @@ def build_sim_data(ctx, meta: pd.DataFrame, bench_eur: dict, asof: pd.Timestamp,
         "px": [[_round(x) for x in px[s].values] for s in sym_list],
         "div": div,
         "rank": ranks, "cand": cands, "cand_z": zs, "rank_z": zr, "hold": holds, "s2": s2, "s2_score": s2sc, "s2_version": "2.0.0",
+        "mkt": mkt, "mkt_dist": mkt_dist,
         "s2_world": [bool(x[5]) for x in raw_lists],
         "bench": bench_out,
         "ended": ended,

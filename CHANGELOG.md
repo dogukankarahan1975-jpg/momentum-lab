@@ -1,5 +1,13 @@
 # Änderungen
 
+## Pipeline 0.9.15 – 01.12.2026
+- Neu: **Marktphasen-Ampel** „FORTFAHREN / AUSSETZEN“ über dem Screening-Ergebnis, über der Top-10-Liste und auf der Übersicht. Regel (METHODIK §6a): alle Aktien der Liste gleich gewichtet gegen ihre 200-Tage-Linie; darunter = aussetzen. Quellen: Daniel & Moskowitz (2016), Cooper, Gutierrez & Hameed (2004), Faber (2007). Die Belege aus dem eigenen Backtest (Variante „Markt-Trendfilter“) liest die App live aus backtest.json. Bärenmarkt- und Volatilitätsschock-Hinweis stehen jetzt in der Ampel unter „Weitere Hinweise“.
+- Pipeline: gemeinsamer Marktproxy `core.ew_market` für Backtest, Live-Screening (screen.json/status.json `market.ew_*`) und Simulator (`mkt`, `mkt_dist` je Monat). Backtest-Ergebnisse unverändert (gleiche Rechnung, nur ausgelagert).
+- Simulator: Option **„Bei roter Ampel aussetzen“** (ab dem nächsten Datenlauf verfügbar).
+- Simulator: **„Beste Kombination finden“**: Rangliste aller Kombinationen aus Screening-Häufigkeit × Haltedauer (× ohne/mit Ampel-Pause) für eine Strategie, sortiert nach „Deine Rendite pro Jahr, nach allem“, mit Spanne über alle Startmonate; umschaltbar auf „Vorsichtig“ (sortiert nach dem schlechtesten Startmonat); Antippen übernimmt die Kombination.
+- Simulator rund 8× schneller (Euro-Texte mit wiederverwendetem Formatierer, Zinsfuß ohne wiederholte Datumsrechnung); Ergebnisse auf den Cent gleich (geprüft mit echten S&P-500-Daten).
+- Tests: Ampel-Pause von Hand gerechnet (420 € statt 409,17 €), Rangliste = Kachelwert, Marktproxy von Hand gerechnet (Python), Ampel-Zustände und Belege.
+
 ## Pipeline 0.9.14 – 01.12.2026
 - App lädt neue Daten von selbst: Kommt die App aus dem Hintergrund zurück (iOS hält sie oft tagelang im Speicher) und alle 15 Minuten, solange sie offen ist, wird status.json frisch geladen. Gibt es einen neueren Datenlauf, werden Kopfzeile, Übersicht, Screening, Top 10, Depot und Signale neu aufgebaut; in Eingabemasken (Rechner, Einstellungen, Simulator, Position) erscheint stattdessen die Leiste „Neue Daten – tippen zum Anzeigen“, damit keine Eingabe verloren geht.
 - Screening-Tab startet das Screening von selbst, wenn es neuere Kurse gibt als beim letzten Screening dieser Aktienliste (nicht bei einem fehlerhaften Datenlauf).
