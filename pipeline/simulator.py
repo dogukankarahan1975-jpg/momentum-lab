@@ -215,6 +215,8 @@ def build_sim_data(ctx, meta: pd.DataFrame, bench_eur: dict, asof: pd.Timestamp,
                 div[str(j)] = pts
     except Exception as exc:  # noqa: BLE001
         log(f"[simulator] Dividenden nicht ermittelbar: {exc}")
+    # Rote Phasen je Stichtag für den ETF-Wechsel im Simulator (METHODIK §7b)
+    states = core.market_states(ctx.market, ctx.market_ma, dates)
     for k, d in enumerate(dates):
         top, order, cand, s2_order, s2_score, world_used = raw_lists[k]
         idx = {s: syms[s] for s in top}
@@ -272,6 +274,7 @@ def build_sim_data(ctx, meta: pd.DataFrame, bench_eur: dict, asof: pd.Timestamp,
         "px": [[_round(x) for x in px[s].values] for s in sym_list],
         "div": div,
         "rank": ranks, "cand": cands, "cand_z": zs, "rank_z": zr, "hold": holds, "s2": s2, "s2_score": s2sc, "s2_version": "2.0.0",
+        "phase_ma": [x["ma"] for x in states], "phase_panic": [x["panic"] for x in states],
         "s2_world": [bool(x[5]) for x in raw_lists],
         "bench": bench_out,
         "ended": ended,

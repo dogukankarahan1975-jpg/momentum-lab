@@ -1,5 +1,10 @@
 # Änderungen
 
+## Pipeline 0.9.18 – 02.12.2026
+- Simulator: **„In roten Phasen: Geld in ETF“** (S&P 500 oder MSCI World). An Screening-Terminen in roter Phase wird nicht gescreent, Budget und Erlöse gehen in den ETF, der Bestand läuft aus. Auslöser wählbar: Markt unter 200-Tage-Linie oder Krisenlage nach Daniel & Moskowitz (24 Monate im Minus + hohe Schwankung). Wirkt auch in Rangliste und Robustheits-Tabelle.
+- Pipeline: rote Phasen je Monat im Simulator (`phase_ma`, `phase_panic`, `core.market_states`); langer Backtest weist für beide Auslöser die Momentum- und Marktrendite nach roten und grünen Monaten aus (`regimes.triggers`).
+- Tests: ETF-Wechsel von Hand gerechnet (405 €), Auslöser auf Kunstdaten.
+
 ## Pipeline 0.9.17 – 02.12.2026
 - Marktphasen-Ampel komplett entfernt (Wunsch des Eigentümers): Im Test mit echten S&P-500-Daten 2015–2026 brachte keine Variante einen verlässlichen Vorteil (alles verkaufen −2,5 bis −3,1 Prozentpunkte p. a.; übrige Varianten ±0). Entfernt: Ampel auf Übersicht, Top 10 und Screening, Simulator-Option und Varianten, Pipeline-Export der Marktphase, METHODIK §6a. Die Hinweise zu Bärenmarkt und Volatilitätsschock über der Top-10-Liste sind wieder wie vor 0.9.15.
 - Rangliste „Beste Kombination finden“ bleibt (ohne Ampel-Spalte).

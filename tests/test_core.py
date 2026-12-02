@@ -176,3 +176,18 @@ def test_month_end_dates_and_prev():
     me = core.month_end_dates(idx, pd.Timestamp("2023-01-01"), pd.Timestamp("2023-03-31"))
     assert [d.strftime("%Y-%m-%d") for d in me] == ["2023-01-31", "2023-02-28", "2023-03-31"]
     assert core.last_trading_day_of_prev_month(idx, pd.Timestamp("2023-04-14")) == pd.Timestamp("2023-03-31")
+
+
+def test_market_states_ma_and_panic():
+    """Rote Phasen (METHODIK §7b): ruhiger Anstieg = grün; danach Absturz mit starken Schwankungen, Markt unter dem
+    Stand von vor 24 Monaten → unter der 200-Tage-Linie UND Krisenlage. Vor 24 Monaten Historie: Krise unbekannt."""
+    idx = pd.bdate_range("2020-01-01", periods=900)
+    r = np.full(900, 0.0005)
+    r[800:] = np.where(np.arange(100) % 2 == 0, 0.02, -0.04)    # im Schnitt −1 % je Tag, starke Ausschläge
+    market = pd.Series(np.cumprod(1 + r), index=idx)
+    ma = market.rolling(200, min_periods=200).mean()
+    st = core.market_states(market, ma, [idx[300], idx[700], idx[899]])
+    assert st[0] == {"ma": 1, "panic": None}                     # weniger als 24 Monate Historie
+    assert st[1] == {"ma": 1, "panic": 0}                        # ruhiger Anstieg
+    assert st[2] == {"ma": 0, "panic": 1}                        # Absturz: unter Linie, 24 M im Minus, hohe Schwankung
+    assert market.iloc[899] < market.loc[:idx[899] - pd.DateOffset(months=24)].iloc[-1]

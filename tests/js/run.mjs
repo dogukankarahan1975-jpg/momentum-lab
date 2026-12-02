@@ -530,6 +530,25 @@ test('Simulator: Gewinner halten monatlich – jeden Monat ein Kauf der Nr. 1, T
   assert.ok(q.months.filter((m) => m.screen).every((m) => m.n === 1));
 });
 
+test('ETF-Wechsel in roten Phasen, von Hand gerechnet', () => {
+  // A: 100, 120, 90, 105, 105 · 100 € je Monat · rot im Feb. und März → dort 100 € in den ETF (World 10 €, S&P 20 €)
+  // Aktien: 1 + 100/105 Anteile × 105 = 205 € · ETF: 200 € · zusammen 405 €
+  const mk = (extra) => taxData([100, 120, 90, 105, 105], { cand: [[0], [0], [0], [0]], rank: [[0], [0], [0], [0]], cand_z: [[5], [5], [5], [5]], ...extra });
+  const opt = { ...taxOpts, initial: 0, budget: 100, hold: 'signal' };
+  const w = simRun(mk({ phase_ma: [1, 0, 0, 1] }), 's1min4', { ...opt, redEtf: 'world' });
+  near(w.final, 405, 1e-9);
+  near(w.etfValue, 200, 1e-9);
+  near(w.etfBasis, 200, 1e-9);
+  assert.deepEqual(w.months.map((m) => !!m.red), [false, true, true, false]);
+  assert.equal(w.log.filter((l) => l.type === 'Verkauf').length, 0);        // Bestand läuft nach seinen Regeln aus
+  const sp = simRun(mk({ phase_ma: [1, 0, 0, 1] }), 's1min4', { ...opt, redEtf: 'sp500' });
+  near(sp.etfValue, 200, 1e-9);                                                   // 10 Anteile × 20 €
+  near(simRun(mk({ phase_panic: [0, 1, 1, 0] }), 's1min4', { ...opt, redEtf: 'world', redRule: 'panic' }).final, 405, 1e-9);
+  // ohne Option oder ohne Phasen-Daten: normal (alle 4 Monate Aktie A)
+  near(simRun(mk({ phase_ma: [1, 0, 0, 1] }), 's1min4', opt).final, 105 * (1 + 100 / 120 + 100 / 90 + 100 / 105), 1e-9);
+  near(simRun(mk({}), 's1min4', { ...opt, redEtf: 'world' }).final, 105 * (1 + 100 / 120 + 100 / 90 + 100 / 105), 1e-9);
+});
+
 test('Robustheit: jeder Zeitraum ab 3 Jahren, Vorsprung = Strategie minus ETF (nach allem)', async () => {
   // 37 Monate ab Jan. 2010 (bis Jan. 2013) → 2010–2012, 2010–heute, 2011–heute (Startjahr bis drittes Kalenderjahr)
   const d = simData();

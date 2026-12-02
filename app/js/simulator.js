@@ -15,7 +15,7 @@ export const STRATEGIES = {
 
 export const DEFAULTS = {
   startYear: 2011, budget: 500, dyn: 2, feeBuy: 1, feeSell: 1, feeEtf: 0, spread: 0.2, spreadEtf: 0.1,
-  initial: 0, budgetMonths: null, hold: 'signal', rest: 'top', biasCorr: false, endYear: null, freq: 'monthly', shift: 0, budgetMode: 'reinvest', minScore: 4, strategies: ['world', 'sp500', 's1top5', 's1top10', 's2top5', 's1min4', 'hold1'],
+  initial: 0, budgetMonths: null, hold: 'signal', rest: 'top', biasCorr: false, endYear: null, freq: 'monthly', shift: 0, budgetMode: 'reinvest', minScore: 4, redEtf: '', redRule: 'ma', strategies: ['world', 'sp500', 's1top5', 's1top10', 's2top5', 's1min4', 'hold1'],
 };
 
 export const HOLD_LABEL = {
@@ -235,9 +235,15 @@ function stockValue(b, data, k, idx) {
   return v;
 }
 
-function etfPx(data, k) {
-  const s = data.bench?.msci_world?.px;
+/** ETF der Aktien-Strategien: MSCI World (Standard) oder – beim ETF-Wechsel in roten Phasen – der gewählte ETF. */
+function etfPx(data, k, o = null) {
+  const s = data.bench?.[o?.redEtf === 'sp500' ? 'sp500' : 'msci_world']?.px;
   return s ? s[k] : null;
+}
+
+/** Rote Phase am Stichtag k: 'ma' = Markt unter seiner 200-Tage-Linie, 'panic' = Krisenlage (Daniel & Moskowitz). */
+export function isRed(data, k, rule = 'ma') {
+  return rule === 'panic' ? data.phase_panic?.[k] === 1 : data.phase_ma?.[k] === 0;
 }
 
 /** Liste, die eine Strategie im Monat k kaufen würde. */
@@ -284,13 +290,13 @@ export function simulate(data, key, opts) {
   const series = [];
   const twr = [1];
   let prevVal = null, peak = 1, maxDD = 0;
-  const worldName = data.bench?.msci_world?.name || 'MSCI World ETF';
+  const worldName = data.bench?.[o.redEtf === 'sp500' ? 'sp500' : 'msci_world']?.name || 'MSCI World ETF';
   for (let k = k0; k < K; k++) {
     const date = data.points[k];
     const year = yearOf(date);
     const newYearRow = !b.yearly[year];
     if (newYearRow) b.yearly[year] = { contrib: 0, tax: 0, trades0: b.trades, value: 0, holdings: [], buys: [], sells: [] };
-    const pxE = st.kind === 'etf' ? data.bench?.[st.bench]?.px?.[k] : etfPx(data, k);
+    const pxE = st.kind === 'etf' ? data.bench?.[st.bench]?.px?.[k] : etfPx(data, k, o);
     b.monthTax = 0;
     if (k > k0 && st.kind !== 'etf') payDividends(b, data, k, yearOf(data.points[k - 1]), idx);  // Zahlung im Vormonat
     newYear(b, year, k, pxE);
@@ -321,7 +327,10 @@ export function simulate(data, key, opts) {
       }
     } else {
       const screenNow = k === k0 || isScreenMonth(date, o.freq, o.shift);
-      const target = screenNow ? targetList(data, key, k, o.rest, o.minScore, exSet) : [];
+      // ETF-Wechsel (METHODIK §7b): An einem Screening-Termin in roter Phase wird nicht gescreent; Budget und Erlöse
+      // fließen in den gewählten ETF (nie verkauft), die Aktien im Bestand laufen nach ihren Regeln aus.
+      const redNow = screenNow && !!o.redEtf && isRed(data, k, o.redRule);
+      const target = screenNow && !redNow ? targetList(data, key, k, o.rest, o.minScore, exSet) : [];
       const targetSyms = new Set(target.map((i) => data.syms[i]));
       // 1) Verkäufe
       const cashPreSell = b.cash;
@@ -383,9 +392,12 @@ export function simulate(data, key, opts) {
       const invest = !screenNow ? 0 : o.budgetMode === 'fixed' && paying && !st.never ? Math.min(b.pendingBudget, avail) : avail;
       if (screenNow) b.pendingBudget = 0;
       m.screen = screenNow;
+      m.red = redNow;
       const slots = st.n || target.length;
       m.invest = invest; m.n = target.length;
-      if (slots > 0 && invest > 0) {
+      if (redNow) {
+        if (invest > 1) buyEtf(b, invest, etfPx(data, k, o), o, k, { name: worldName, text: 'rote Phase', date });
+      } else if (slots > 0 && invest > 0) {
         const each = invest / slots;
         m.each = each;
         let used = 0;
@@ -395,9 +407,9 @@ export function simulate(data, key, opts) {
           }
         }
         const rest = invest - used * each;
-        if (rest > 1 && o.rest === 'etf' && st.list !== 'min') buyEtf(b, rest, etfPx(data, k), o, k, { name: worldName, text: `${slots - used} freie Plätze`, date });
+        if (rest > 1 && o.rest === 'etf' && st.list !== 'min') buyEtf(b, rest, etfPx(data, k, o), o, k, { name: worldName, text: `${slots - used} freie Plätze`, date });
       } else if (screenNow && invest > 1 && o.rest === 'etf' && st.list !== 'min') {
-        buyEtf(b, invest, etfPx(data, k), o, k, { name: worldName, text: 'kein Kandidat in diesem Monat', date });
+        buyEtf(b, invest, etfPx(data, k, o), o, k, { name: worldName, text: 'kein Kandidat in diesem Monat', date });
       }
     }
     m.tax = b.monthTax;
@@ -405,7 +417,7 @@ export function simulate(data, key, opts) {
     b.months.push(m);
     const v = st.kind === 'etf'
       ? b.cash + b.etfUnits * (data.bench?.[st.bench]?.px?.[k] || 0)
-      : b.cash + stockValue(b, data, k, idx) + b.etfUnits * (etfPx(data, k) || 0);
+      : b.cash + stockValue(b, data, k, idx) + b.etfUnits * (etfPx(data, k, o) || 0);
     if (prevVal !== null && prevVal > 0) {
       const r = (v - budget) / prevVal;
       const t = twr[twr.length - 1] * r;
@@ -427,7 +439,7 @@ export function simulate(data, key, opts) {
   }
   // Endbewertung am letzten Kurstag
   const kEnd = Math.max(kStop, k0);
-  const pxEtf = st.kind === 'etf' ? data.bench?.[st.bench]?.px?.[kEnd] : etfPx(data, kEnd);
+  const pxEtf = st.kind === 'etf' ? data.bench?.[st.bench]?.px?.[kEnd] : etfPx(data, kEnd, o);
   let stockVal = 0, unrealStock = 0;
   const open = [];
   for (const [sym, lots] of b.lots) {

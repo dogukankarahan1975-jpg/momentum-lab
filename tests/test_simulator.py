@@ -51,6 +51,8 @@ def test_sim_data_shapes_and_no_lookahead():
     assert all(p > s for s, p in zip(d["signal_dates"], d["points"]))
     assert d["bench"]["msci_world"]["px"][0] is None      # World erst ab 2005
     assert d["bench"]["sp500"]["px"][0] is not None
+    assert len(d["phase_ma"]) == K and len(d["phase_panic"]) == K
+    assert set(d["phase_ma"]) <= {0, 1, None} and set(d["phase_panic"]) <= {0, 1, None}
     json.dumps(d, allow_nan=False)
 
 
