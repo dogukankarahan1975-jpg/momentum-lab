@@ -15,7 +15,7 @@ export const STRATEGIES = {
 
 export const DEFAULTS = {
   startYear: 2011, budget: 500, dyn: 2, feeBuy: 1, feeSell: 1, feeEtf: 0, spread: 0.2, spreadEtf: 0.1,
-  initial: 0, budgetMonths: null, hold: 'signal', rest: 'top', biasCorr: false, endYear: null, freq: 'monthly', shift: 0, budgetMode: 'reinvest', minScore: 4, pause: false, strategies: ['world', 'sp500', 's1top5', 's1top10', 's2top5', 's1min4', 'hold1'],
+  initial: 0, budgetMonths: null, hold: 'signal', rest: 'top', biasCorr: false, endYear: null, freq: 'monthly', shift: 0, budgetMode: 'reinvest', minScore: 4, strategies: ['world', 'sp500', 's1top5', 's1top10', 's2top5', 's1min4', 'hold1'],
 };
 
 export const HOLD_LABEL = {
@@ -47,8 +47,6 @@ const yearOf = (iso) => Number(iso.slice(0, 4));
 const EUR_FMT = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const eur = (x) => `${EUR_FMT.format(x)} €`;
 const dmy = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
-const PCT1_FMT = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const pct1 = (x) => (Number.isFinite(x) ? ` ${PCT1_FMT.format(Math.abs(x) * 100)} %` : '');
 
 /** Wie oft gescreent (und gekauft) wird. Stichtage: erster Handelstag im Januar/April/Juli/Oktober usw. */
 export const FREQ_STEP = { monthly: 1, quarterly: 3, semiannual: 6, annual: 12 };
@@ -323,17 +321,7 @@ export function simulate(data, key, opts) {
       }
     } else {
       const screenNow = k === k0 || isScreenMonth(date, o.freq, o.shift);
-      // Marktphasen-Ampel (METHODIK §6a): Liegt der Markt am Screening-Termin unter seiner 200-Tage-Linie, wird
-      // ausgesetzt: alles verkaufen (außer „Gewinner halten“), nichts kaufen, Geld sammelt sich auf dem Konto.
-      // Varianten (pauseMode): 'sell' = alles verkaufen (Standard), 'hold' = nichts kaufen und nichts verkaufen,
-      // 'quarterly' = in roten Phasen nur im Jan/Apr/Jul/Okt handeln, 'bear' = wie 'sell', aber rot nur bei negativer
-      // 24-Monats-Rendite des Marktes (Daniel & Moskowitz 2016, data.mkt24)
-      const mode = o.pauseMode || 'sell';
-      const red = !!o.pause && (mode === 'bear' ? Number.isFinite(data.mkt24?.[k]) && data.mkt24[k] < 0 : data.mkt?.[k] === 0);
-      const quietNow = red && (mode === 'hold' || (mode === 'quarterly' && ![1, 4, 7, 10].includes(Number(date.slice(5, 7)))));
-      const pauseNow = screenNow && red && (mode === 'sell' || mode === 'bear');
-      const tradeNow = screenNow && !quietNow;
-      const target = tradeNow && !pauseNow ? targetList(data, key, k, o.rest, o.minScore, exSet) : [];
+      const target = screenNow ? targetList(data, key, k, o.rest, o.minScore, exSet) : [];
       const targetSyms = new Set(target.map((i) => data.syms[i]));
       // 1) Verkäufe
       const cashPreSell = b.cash;
@@ -345,13 +333,6 @@ export function simulate(data, key, opts) {
           const endK = data.ended?.[i];
           if (endK != null && k > endK && sellLots(b, data, i, px > 0 ? px : data.px[i][endK], o, k, year,
             `Kursdaten enden am ${dmy(data.points[endK])} (Übernahme/Delisting) – Verkauf zum letzten bekannten Kurs angenommen, tatsächlicher Ausgang unbekannt`)) {
-            b.yearly[year].sells.push(sym); m.sold.push(data.names[i]);
-          }
-          continue;
-        }
-        if (quietNow) continue;   // Variante „nichts tun“ bzw. „seltener handeln“: in roten Phasen nicht verkaufen
-        if (pauseNow) {
-          if (sellLots(b, data, i, px, o, k, year, `Ampel rot: Markt${pct1(data.mkt_dist?.[k])} unter seiner 200-Tage-Linie – Momentum ausgesetzt, alles verkauft`)) {
             b.yearly[year].sells.push(sym); m.sold.push(data.names[i]);
           }
           continue;
@@ -398,13 +379,10 @@ export function simulate(data, key, opts) {
       // 2) Anlagebetrag: fest = nur Monatsbudget(s) seit dem letzten Screening; mit Erlösen = alles verfügbare Geld.
       //    Zwischen zwei Screening-Terminen wird nichts gekauft: Budget und Erlöse sammeln sich auf dem Konto.
       b.pendingBudget = (b.pendingBudget || 0) + budget;
-      // Erlöse aus dem Ausstieg bei roter Ampel werden nach der Pause wieder angelegt (auch bei „nur festes Budget“)
-      if (pauseNow) b.pendingBudget += Math.max(0, b.cash - cashPreSell);
       const avail = Math.max(0, b.cash);
-      const invest = !tradeNow || pauseNow ? 0 : o.budgetMode === 'fixed' && paying && !st.never ? Math.min(b.pendingBudget, avail) : avail;
-      if (tradeNow && !pauseNow) b.pendingBudget = 0;
+      const invest = !screenNow ? 0 : o.budgetMode === 'fixed' && paying && !st.never ? Math.min(b.pendingBudget, avail) : avail;
+      if (screenNow) b.pendingBudget = 0;
       m.screen = screenNow;
-      m.paused = pauseNow || (screenNow && quietNow);
       const slots = st.n || target.length;
       m.invest = invest; m.n = target.length;
       if (slots > 0 && invest > 0) {
@@ -551,18 +529,18 @@ export const HOLD_SHORT = {
 };
 
 /**
- * Rangliste aller Kombinationen aus Screening-Häufigkeit und Haltedauer (optional ohne/mit Ampel-Pause) für eine
+ * Rangliste aller Kombinationen aus Screening-Häufigkeit und Haltedauer für eine
  * Strategie, mit allen übrigen Einstellungen unverändert. Sortiert nach Rendite p. a. nach allem (irrAfter = der fette
  * Wert auf der Kachel). Gewertet wird mit den Standard-Startmonaten (Januar, Januar/Juli, Jan/Apr/Jul/Okt); min/max
  * zeigen die Spanne über alle möglichen Startmonate (Timing-Glück). Gibt zwischendurch die Kontrolle ab, damit die
  * App bedienbar bleibt; token.aborted = true bricht ab (Ergebnis null).
  */
-export async function rankCombos(data, key, opts, { pauses = [false], onProgress = null, token = null } = {}) {
+export async function rankCombos(data, key, opts, { onProgress = null, token = null } = {}) {
   const st = STRATEGIES[key];
   if (!st || st.kind === 'etf') return [];
   const holds = st.never ? ['signal'] : HOLD_KEYS;
   const jobs = [];
-  for (const pause of pauses) for (const freq of Object.keys(FREQ_STEP)) for (const hold of holds) jobs.push({ freq, hold, pause });
+  for (const freq of Object.keys(FREQ_STEP)) for (const hold of holds) jobs.push({ freq, hold });
   const total = jobs.reduce((a, j) => a + FREQ_STEP[j.freq], 0);
   let done = 0;
   let last = Date.now();
@@ -572,7 +550,7 @@ export async function rankCombos(data, key, opts, { pauses = [false], onProgress
     const vals = [];
     for (let sh = 0; sh < FREQ_STEP[j.freq]; sh++) {
       if (token?.aborted) return null;
-      const r = simulate(data, key, { ...opts, freq: j.freq, hold: j.hold, pause: j.pause, shift: sh });
+      const r = simulate(data, key, { ...opts, freq: j.freq, hold: j.hold, shift: sh });
       if (sh === 0) main = r;
       if (Number.isFinite(r.irrAfter)) vals.push(r.irrAfter);
       done += 1;

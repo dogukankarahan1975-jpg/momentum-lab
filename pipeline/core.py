@@ -74,29 +74,6 @@ def prepare_panel(adj: pd.DataFrame, close: pd.DataFrame, volume: pd.DataFrame) 
     return Panel(adj, close, volume, weekly, logret, adjratio_jump, first_date)
 
 
-def ew_market(adj: pd.DataFrame, ma_days: int = 200) -> tuple[pd.Series, pd.Series]:
-    """Marktproxy für die Marktphasen-Ampel (METHODIK §6a): gleichgewichteter Durchschnitt der Tagesrenditen aller
-    Aktien mit Kursen (Landeswährung, unplausible Tagesrenditen ab ±50 % ausgelassen) als Indexreihe, dazu ihr
-    gleitender Durchschnitt über ``ma_days`` Handelstage. Live-Screening, Backtest und Simulator nutzen dieselbe Reihe."""
-    rets = adj.sort_index().pct_change(fill_method=None)
-    rets = rets.where(rets.abs() < 0.5)
-    market = (1 + rets.mean(axis=1).fillna(0)).cumprod()
-    return market, market.rolling(ma_days, min_periods=ma_days).mean()
-
-
-def trend_at(market: pd.Series, ma: pd.Series, d: pd.Timestamp) -> dict:
-    """Marktphase am Tag ``d`` (letzter Handelstag bis einschließlich d): über/unter der 200-Tage-Linie.
-    above = None, solange die Linie noch nicht berechenbar ist (weniger als 200 Handelstage)."""
-    m = market.loc[:d]
-    if not len(m):
-        return {"date": None, "above": None, "dist": None}
-    day = m.index[-1]
-    mv, av = float(m.iloc[-1]), float(ma.get(day, np.nan))
-    if not (np.isfinite(mv) and np.isfinite(av) and av > 0):
-        return {"date": day, "above": None, "dist": None}
-    return {"date": day, "above": bool(mv >= av), "dist": mv / av - 1}
-
-
 def price_at(df: pd.DataFrame, target: pd.Timestamp, window_days: int) -> pd.Series:
     """Letzter gültiger Wert je Spalte im Fenster (target - window, target]."""
     start = target - pd.Timedelta(days=window_days)

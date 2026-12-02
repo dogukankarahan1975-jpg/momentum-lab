@@ -104,22 +104,6 @@ Vor dem Backtest festgelegt. Grundidee: **Kaufen nur die Besten, halten solange 
 - Datenprobleme lösen nie automatisch VERKAUF aus, weil ein Datenfehler kein Verkaufsgrund ist. Ein echtes Ereignis wie eine Übernahme muss der Nutzer prüfen.
 - Die **200-Tage-Linie** ist in v1.0 nur ein Hinweis. Ob sie als Filter hilft, prüft der Backtest (Variante `app_top10_ma200`). Eine Übernahme in die Regeln wäre eine neue Methodik-Version.
 
-## 6a. Marktphasen-Ampel: fortfahren oder aussetzen (ab Pipeline 0.9.15)
-
-**Regel** (vorab festgelegt, nicht an die Daten angepasst): Marktproxy = gleichgewichteter Durchschnitt der Tagesrenditen aller Aktien der gewählten Liste (MSCI ACWI bzw. S&P 500; Landeswährungen; Tagesrenditen ab ±50 % ausgelassen) als Indexreihe, dazu ihr Durchschnitt über die letzten 200 Handelstage (200-Tage-Linie). Dieselbe Reihe nutzt der Backtest seit Beginn als Marktproxy (`core.ew_market`).
-
-| Ampel | Bedingung | Bedeutung |
-|---|---|---|
-| **FORTFAHREN** (grün) | Markt auf oder über seiner 200-Tage-Linie | Momentum-Strategie normal weiterführen |
-| **AUSSETZEN** (rot) | Markt unter seiner 200-Tage-Linie | keine neuen Momentum-Käufe, Momentum-Positionen verkaufen, Sparrate auf dem Konto sammeln, bis die Ampel wieder grün ist |
-| KEINE BEWERTUNG | Linie nicht berechenbar (< 200 Handelstage), Marktphase fehlt oder Daten veraltet | keine Aussage |
-
-- **Begründung:** Momentum-Crashs treten in „Panik-Phasen“ auf: nach Marktrückgängen und bei hoher Volatilität, zeitgleich mit plötzlichen Erholungen (Daniel & Moskowitz 2016). Momentum-Gewinne folgen fast nur auf steigende Märkte (Cooper, Gutierrez & Hameed 2004). Ein Trendfilter mit gleitendem Durchschnitt meidet solche Phasen weitgehend (Faber 2007; 200 Handelstage entsprechen etwa seinem 10-Monats-Durchschnitt).
-- **Geprüft:** Backtest-Variante `app_top10_regime` (App-Regeln Top 10 + Markt-Trendfilter). Stand 01.12.2026, 2003–2026, heutige Indexmitglieder: 19,7 % statt 15,8 % p. a., größter Verlust −62 % statt −78 %, 14 % der Zeit ausgesetzt; Finanzkrise −40 % statt −74 %; Preis: verpasste Erholungen (Corona-Erholung 2020: 0 % statt +81 %). Die App liest diese Zahlen jeweils aktuell aus `backtest.json`. Im Simulator mit damaliger Indexzusammensetzung prüfbar („Bei roter Ampel aussetzen“, §7a).
-- **Messzeitpunkt:** live täglich zum Datenstand (`market.ew_above_ma200`, `ew_dist_ma200` in screen.json und status.json); Backtest und Simulator nur an den Monatsenden bzw. Screening-Terminen.
-- **Nicht Teil der Ampel, nur Hinweis:** 24-Monats-Rendite des Marktes negativ (Bärenmarkt-Indikator nach Daniel & Moskowitz 2016, nicht separat getestet) und MSCI-Volatilitätsschock (getestet als `app_top10_volshock`: 17,0 % statt 15,8 % p. a., in den letzten 10 Jahren schlechter als ohne).
-- **Grenzen:** Ergebnis eines Zeitraums mit wenigen großen Krisen; der große Backtest nutzt heutige Indexmitglieder (Überlebenden-Effekt, betrifft beide Varianten); Trendfilter steigen oft zu spät aus und zu spät wieder ein; Verkäufe lösen Steuern aus; kein Schutz vor Abstürzen einzelner Aktien.
-
 ## 7. Backtest
 
 - Monatliche Signale am letzten Handelstag, Handel zum Schlusskurs des **nächsten** Handelstags (kein Look-ahead).
@@ -143,9 +127,7 @@ Die Pipeline stellt für jedes Monatsende seit Beginn der Kurshistorie das Stage
 
 Steuern (Privatanleger, ohne Kirchensteuer): 26,375 % Abgeltungsteuer + Soli. Aktiengewinne und -verluste je Jahr; Aktienverluste nur mit Aktiengewinnen verrechenbar und werden vorgetragen (Aktienverlusttopf). ETF: 30 % Teilfreistellung; Vorabpauschale ab 2018 = Wert am Jahresanfang × Basiszins (BMF) × 0,7, Käufe im Jahr anteilig (je voller Monat vor dem Kauf ein Zwölftel weniger), höchstens der Wertzuwachs; versteuert im Januar des Folgejahres, beim Verkauf angerechnet. ETF-Verluste (allgemeiner Topf) dürfen Aktiengewinne mindern. Sparer-Pauschbetrag 801 € bis 2022, 1.000 € ab 2023, gemeinsam für alles, je Strategie eigenständig. Steuer wird wie beim Broker sofort bei jedem Verkauf einbehalten; Verluste im selben Jahr führen zur Erstattung; nicht verrechnete Aktienverluste werden vorgetragen. Endwert nach Steuern = gedachter Verkauf am letzten Kurstag. Vereinfachungen: Dividenden der Aktien und Ausschüttungen der ETF werden über bereinigte Kurse wieder angelegt und nicht jährlich besteuert; vor 2018 (altes Investmentsteuerrecht) keine jährliche Besteuerung thesaurierter ETF-Erträge. Beides lässt die Ergebnisse leicht zu günstig aussehen.
 
-Ampel-Pause im Simulator (ab 0.9.15): Mit „Bei roter Ampel aussetzen“ wird an jedem Screening-Termin mit rotem Markt (§6a, Wert zum Monatsende) alles verkauft und nichts gekauft; Budget und Erlöse sammeln sich auf dem Konto (0 % Zins) und werden am nächsten grünen Termin angelegt, auch bei „nur festes Budget“. „Gewinner halten“ verkauft auch dann nicht, kauft aber nicht. ETF-Sparpläne sind nicht betroffen.
-
-Rangliste „Beste Kombination finden“ (ab 0.9.15): für eine Strategie alle Kombinationen aus Screening-Häufigkeit (monatlich, vierteljährlich, halbjährlich, jährlich) und Haltedauer (9 Varianten), sofern verfügbar jeweils ohne und mit Ampel-Pause; alle übrigen Einstellungen wie gewählt. Sortiert nach dem internen Zinsfuß nach Schlussverkauf, Kosten und Steuern (= fetter Wert der Kachel), gewertet mit den Standard-Startmonaten; zusätzlich die Spanne über alle Startmonate (Timing-Glück). Umschaltbar auf „Vorsichtig“: sortiert nach dem schlechtesten Startmonat (monatliches Screening hat keine Startmonat-Abhängigkeit). Vorsicht bei Mehrfachtests: Je mehr Kombinationen verglichen werden, desto eher ist die beste nur Zufall (Harvey, Liu & Zhu 2016).
+Rangliste „Beste Kombination finden“ (ab 0.9.15): für eine Strategie alle Kombinationen aus Screening-Häufigkeit (monatlich, vierteljährlich, halbjährlich, jährlich) und Haltedauer (9 Varianten); alle übrigen Einstellungen wie gewählt. Sortiert nach dem internen Zinsfuß nach Schlussverkauf, Kosten und Steuern (= fetter Wert der Kachel), gewertet mit den Standard-Startmonaten; zusätzlich die Spanne über alle Startmonate (Timing-Glück). Umschaltbar auf „Vorsichtig“: sortiert nach dem schlechtesten Startmonat (monatliches Screening hat keine Startmonat-Abhängigkeit). Vorsicht bei Mehrfachtests: Je mehr Kombinationen verglichen werden, desto eher ist die beste nur Zufall (Harvey, Liu & Zhu 2016).
 
 Historische Indexzusammensetzung (ab 0.8.0): In jedem Monat zählen nur die damaligen Indexmitglieder laut iShares-Bestandsliste zum jeweiligen Monatsende (ACWI ab 04/2008, World ab 02/2012). Ehemalige Mitglieder nur, wenn Yahoo-Kurse vorhanden sind und das Verhältnis Yahoo/iShares-Kurs über die Stichtage stabil ist (≥ 70 % der Monatsschritte mit < 8 % Abweichung; Sprünge nur bei Splits). Ehemalige Mitglieder ohne Kurse fehlen weiterhin (Rest-Verzerrung). Optionale Korrektur im Simulator: gemessener Vorsprung der gleichgewichteten Liste (ohne Kosten, monatlich neu gewichtet) vor dem echten Index-ETF im selben Zeitraum, als gleichmäßiger Abschlag p. a. auf alle Aktienkurse; nie negativ.
 
@@ -202,7 +184,6 @@ Kurse wie Stage 1. Analystendaten (Schätzungsänderungen, Überraschungen) aus 
 - Asness, C., Moskowitz, T., Pedersen, L. (2013): Value and Momentum Everywhere. *Journal of Finance* 68(3).
 - Barroso, P., Santa-Clara, P. (2015): Momentum Has Its Moments. *Journal of Financial Economics* 116(1).
 - Daniel, K., Moskowitz, T. (2016): Momentum Crashes. *Journal of Financial Economics* 122(2).
-- Cooper, M., Gutierrez, R., Hameed, A. (2004): Market States and Momentum. *Journal of Finance* 59(3).
 - Novy-Marx, R., Velikov, M. (2016): A Taxonomy of Anomalies and Their Trading Costs. *Review of Financial Studies* 29(1).
 - Harvey, C., Liu, Y., Zhu, H. (2016): … and the Cross-Section of Expected Returns. *Review of Financial Studies* 29(1).
 - Shumway, T. (1997): The Delisting Bias in CRSP Data. *Journal of Finance* 52(1).

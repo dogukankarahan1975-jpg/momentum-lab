@@ -1,5 +1,9 @@
 # Änderungen
 
+## Pipeline 0.9.17 – 02.12.2026
+- Marktphasen-Ampel komplett entfernt (Wunsch des Eigentümers): Im Test mit echten S&P-500-Daten 2015–2026 brachte keine Variante einen verlässlichen Vorteil (alles verkaufen −2,5 bis −3,1 Prozentpunkte p. a.; übrige Varianten ±0). Entfernt: Ampel auf Übersicht, Top 10 und Screening, Simulator-Option und Varianten, Pipeline-Export der Marktphase, METHODIK §6a. Die Hinweise zu Bärenmarkt und Volatilitätsschock über der Top-10-Liste sind wieder wie vor 0.9.15.
+- Rangliste „Beste Kombination finden“ bleibt (ohne Ampel-Spalte).
+
 ## Pipeline 0.9.16 – 02.12.2026
 - Simulator: Ampel-Varianten für Tests (`pauseMode`: alles verkaufen, nichts tun, in roten Phasen nur vierteljährlich handeln, nur bei negativer 24-Monats-Rendite). Noch nicht in der Oberfläche; Standard unverändert.
 - Test mit echten S&P-500-Daten 2015–2026: „alles verkaufen“ −2,5 bis −3,1 Prozentpunkte p. a.; „nichts tun“ und „vierteljährlich“ etwa ±0 (Zufall); „Bärenmarkt“ war nie rot.

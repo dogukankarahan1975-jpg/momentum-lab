@@ -241,9 +241,11 @@ class Context:
             self.dates = [d for d in self.dates if d.strftime("%Y-%m") >= first]
         self.signals = {}
         self.benchmarks = benchmarks
-        # Marktproxy: gleichgewichtetes Universum (Landeswährungen), tägliche Durchschnittsrendite; 200-Tage-Linie
-        # (dieselbe Reihe wie die Marktphasen-Ampel im Live-Screening, core.ew_market)
-        self.market, self.market_ma = core.ew_market(panel.adj)
+        # Marktproxy: gleichgewichtetes Universum (Landeswährungen), tägliche Durchschnittsrendite
+        rets = panel.adj.pct_change(fill_method=None)
+        rets = rets.where(rets.abs() < 0.5)
+        self.market = (1 + rets.mean(axis=1).fillna(0)).cumprod()
+        self.market_ma = self.market.rolling(200, min_periods=200).mean()
         dret = self.market.pct_change()
         vol3m = dret.rolling(63, min_periods=50).std() * math.sqrt(250)
         self.vol_me = vol3m.reindex(self.dates)
