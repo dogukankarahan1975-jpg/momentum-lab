@@ -1,0 +1,104 @@
+{
+ "asof": "2026-12-01",
+ "stage2_version": "2.0.0",
+ "status": "ok",
+ "buy": [
+  "EXPD",
+  "MPC",
+  "VLO",
+  "PSX",
+  "HPE"
+ ],
+ "ranking": [
+  {
+   "symbol": "EXPD",
+   "name": "Expeditors International Of Washin",
+   "stage1_rank": 10,
+   "stage2_rank": 1,
+   "score": 7.891,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "MPC",
+   "name": "Marathon Petroleum",
+   "stage1_rank": 2,
+   "stage2_rank": 2,
+   "score": 7.585,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "VLO",
+   "name": "Valero Energy Corp",
+   "stage1_rank": 3,
+   "stage2_rank": 3,
+   "score": 7.432,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "PSX",
+   "name": "Phillips 66",
+   "stage1_rank": 4,
+   "stage2_rank": 4,
+   "score": 6.99,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "HPE",
+   "name": "Hewlett Packard Enterprise",
+   "stage1_rank": 8,
+   "stage2_rank": 5,
+   "score": 5.476,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "OKTA",
+   "name": "Okta Class A",
+   "stage1_rank": 1,
+   "stage2_rank": 6,
+   "score": 5.289,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "CRL",
+   "name": "Charles River Laboratories Interna",
+   "stage1_rank": 6,
+   "stage2_rank": 7,
+   "score": 4.949,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "RVTY",
+   "name": "Revvity",
+   "stage1_rank": 7,
+   "stage2_rank": 8,
+   "score": 4.643,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "MU",
+   "name": "Micron Technology",
+   "stage1_rank": 5,
+   "stage2_rank": 9,
+   "score": 4.524,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "CRWD",
+   "name": "Crowdstrike Holdings Class A",
+   "stage1_rank": 9,
+   "stage2_rank": 10,
+   "score": 3.282,
+   "decision": "REST",
+   "price_only": false
+  }
+ ]
+}

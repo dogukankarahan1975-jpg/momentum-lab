@@ -1,12 +1,12 @@
 {
- "asof": "2026-11-30",
+ "asof": "2026-12-01",
  "stage2_version": "2.0.0",
  "status": "ok",
  "buy": [
   "LAURUSLABS.NS",
   "2885.TW",
-  "3037.TW",
   "MOH.AT",
+  "3037.TW",
   "1303.TW"
  ],
  "ranking": [
@@ -15,25 +15,16 @@
    "name": "Laurus Labs Ltd",
    "stage1_rank": 3,
    "stage2_rank": 1,
-   "score": 8.681,
+   "score": 8.749,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "2885.TW",
    "name": "Yuanta Financial Holding",
-   "stage1_rank": 9,
+   "stage1_rank": 8,
    "stage2_rank": 2,
-   "score": 7.835,
-   "decision": "TOP5",
-   "price_only": false
-  },
-  {
-   "symbol": "3037.TW",
-   "name": "Unimicron Technology",
-   "stage1_rank": 5,
-   "stage2_rank": 3,
-   "score": 7.022,
+   "score": 7.85,
    "decision": "TOP5",
    "price_only": false
   },
@@ -41,8 +32,17 @@
    "symbol": "MOH.AT",
    "name": "Motor Oil (Hellas) Corinth Refiner",
    "stage1_rank": 2,
+   "stage2_rank": 3,
+   "score": 6.946,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "3037.TW",
+   "name": "Unimicron Technology",
+   "stage1_rank": 6,
    "stage2_rank": 4,
-   "score": 6.849,
+   "score": 6.919,
    "decision": "TOP5",
    "price_only": false
   },
@@ -51,16 +51,16 @@
    "name": "Nan Ya Plastics Corp",
    "stage1_rank": 1,
    "stage2_rank": 5,
-   "score": 6.539,
+   "score": 6.454,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "2892.TW",
    "name": "First Financial Holding Ltd",
-   "stage1_rank": 6,
+   "stage1_rank": 5,
    "stage2_rank": 6,
-   "score": 5.84,
+   "score": 5.944,
    "decision": "REST",
    "price_only": false
   },
@@ -69,34 +69,34 @@
    "name": "Recruit Holdings",
    "stage1_rank": 4,
    "stage2_rank": 7,
-   "score": 5.773,
-   "decision": "REST",
-   "price_only": false
-  },
-  {
-   "symbol": "2880.TW",
-   "name": "Hua Nan Financial Holdings",
-   "stage1_rank": 10,
-   "stage2_rank": 8,
-   "score": 5.546,
+   "score": 5.788,
    "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "3443.TW",
    "name": "Global Unichip",
-   "stage1_rank": 7,
+   "stage1_rank": 10,
+   "stage2_rank": 8,
+   "score": 5.672,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "2880.TW",
+   "name": "Hua Nan Financial Holdings",
+   "stage1_rank": 9,
    "stage2_rank": 9,
-   "score": 5.468,
+   "score": 5.218,
    "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "2881.TW",
    "name": "Fubon Financial Holding",
-   "stage1_rank": 8,
+   "stage1_rank": 7,
    "stage2_rank": 10,
-   "score": 4.813,
+   "score": 4.742,
    "decision": "REST",
    "price_only": false
   }
