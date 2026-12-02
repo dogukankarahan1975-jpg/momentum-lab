@@ -589,6 +589,16 @@ test('Ampel-Pause: rot = alles verkaufen, nichts kaufen, Geld sammeln; grün = a
   near(h.final, 405, 1e-9);
 });
 
+test('Ampel-Varianten (Test 02.12.2026), von Hand gerechnet', () => {
+  // „nichts tun“: 1 Anteil behalten, Feb + Mär je 100 € sammeln, April 300 € zu 105 → (1 + 300/105) × 105 = 405 €
+  near(simRun(pauseData(), 's1min4', { ...pauseOpts, pause: true, pauseMode: 'hold' }).final, 405, 1e-9);
+  // „nur vierteljährlich“: Feb/Mär rot und kein Quartalsmonat → wie „nichts tun“ = 405 €
+  near(simRun(pauseData(), 's1min4', { ...pauseOpts, pause: true, pauseMode: 'quarterly' }).final, 405, 1e-9);
+  // „nur Bärenmarkt“: 24-Monats-Rendite im Feb/Mär negativ → wie „alles verkaufen“ = 420 €
+  const bear = { ...pauseData(), mkt: [1, 1, 1, 1], mkt24: [0.1, -0.1, -0.1, 0.1] };
+  near(simRun(bear, 's1min4', { ...pauseOpts, pause: true, pauseMode: 'bear' }).final, 420, 1e-9);
+});
+
 test('Rangliste: alle Kombinationen, sortiert nach Rendite nach allem, Wert = Kachel, Spanne über alle Startmonate', async () => {
   const d = simData();
   const opts = { ...simOpts, rest: 'top' };

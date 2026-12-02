@@ -325,8 +325,15 @@ export function simulate(data, key, opts) {
       const screenNow = k === k0 || isScreenMonth(date, o.freq, o.shift);
       // Marktphasen-Ampel (METHODIK §6a): Liegt der Markt am Screening-Termin unter seiner 200-Tage-Linie, wird
       // ausgesetzt: alles verkaufen (außer „Gewinner halten“), nichts kaufen, Geld sammelt sich auf dem Konto.
-      const pauseNow = screenNow && !!o.pause && data.mkt?.[k] === 0;
-      const target = screenNow && !pauseNow ? targetList(data, key, k, o.rest, o.minScore, exSet) : [];
+      // Varianten (pauseMode): 'sell' = alles verkaufen (Standard), 'hold' = nichts kaufen und nichts verkaufen,
+      // 'quarterly' = in roten Phasen nur im Jan/Apr/Jul/Okt handeln, 'bear' = wie 'sell', aber rot nur bei negativer
+      // 24-Monats-Rendite des Marktes (Daniel & Moskowitz 2016, data.mkt24)
+      const mode = o.pauseMode || 'sell';
+      const red = !!o.pause && (mode === 'bear' ? Number.isFinite(data.mkt24?.[k]) && data.mkt24[k] < 0 : data.mkt?.[k] === 0);
+      const quietNow = red && (mode === 'hold' || (mode === 'quarterly' && ![1, 4, 7, 10].includes(Number(date.slice(5, 7)))));
+      const pauseNow = screenNow && red && (mode === 'sell' || mode === 'bear');
+      const tradeNow = screenNow && !quietNow;
+      const target = tradeNow && !pauseNow ? targetList(data, key, k, o.rest, o.minScore, exSet) : [];
       const targetSyms = new Set(target.map((i) => data.syms[i]));
       // 1) Verkäufe
       const cashPreSell = b.cash;
@@ -342,6 +349,7 @@ export function simulate(data, key, opts) {
           }
           continue;
         }
+        if (quietNow) continue;   // Variante „nichts tun“ bzw. „seltener handeln“: in roten Phasen nicht verkaufen
         if (pauseNow) {
           if (sellLots(b, data, i, px, o, k, year, `Ampel rot: Markt${pct1(data.mkt_dist?.[k])} unter seiner 200-Tage-Linie – Momentum ausgesetzt, alles verkauft`)) {
             b.yearly[year].sells.push(sym); m.sold.push(data.names[i]);
@@ -393,10 +401,10 @@ export function simulate(data, key, opts) {
       // Erlöse aus dem Ausstieg bei roter Ampel werden nach der Pause wieder angelegt (auch bei „nur festes Budget“)
       if (pauseNow) b.pendingBudget += Math.max(0, b.cash - cashPreSell);
       const avail = Math.max(0, b.cash);
-      const invest = !screenNow || pauseNow ? 0 : o.budgetMode === 'fixed' && paying && !st.never ? Math.min(b.pendingBudget, avail) : avail;
-      if (screenNow && !pauseNow) b.pendingBudget = 0;
+      const invest = !tradeNow || pauseNow ? 0 : o.budgetMode === 'fixed' && paying && !st.never ? Math.min(b.pendingBudget, avail) : avail;
+      if (tradeNow && !pauseNow) b.pendingBudget = 0;
       m.screen = screenNow;
-      m.paused = pauseNow;
+      m.paused = pauseNow || (screenNow && quietNow);
       const slots = st.n || target.length;
       m.invest = invest; m.n = target.length;
       if (slots > 0 && invest > 0) {

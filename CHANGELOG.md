@@ -1,5 +1,9 @@
 # Änderungen
 
+## Pipeline 0.9.16 – 02.12.2026
+- Simulator: Ampel-Varianten für Tests (`pauseMode`: alles verkaufen, nichts tun, in roten Phasen nur vierteljährlich handeln, nur bei negativer 24-Monats-Rendite). Noch nicht in der Oberfläche; Standard unverändert.
+- Test mit echten S&P-500-Daten 2015–2026: „alles verkaufen“ −2,5 bis −3,1 Prozentpunkte p. a.; „nichts tun“ und „vierteljährlich“ etwa ±0 (Zufall); „Bärenmarkt“ war nie rot.
+
 ## Pipeline 0.9.15 – 01.12.2026
 - Neu: **Marktphasen-Ampel** „FORTFAHREN / AUSSETZEN“ über dem Screening-Ergebnis, über der Top-10-Liste und auf der Übersicht. Regel (METHODIK §6a): alle Aktien der Liste gleich gewichtet gegen ihre 200-Tage-Linie; darunter = aussetzen. Quellen: Daniel & Moskowitz (2016), Cooper, Gutierrez & Hameed (2004), Faber (2007). Die Belege aus dem eigenen Backtest (Variante „Markt-Trendfilter“) liest die App live aus backtest.json. Bärenmarkt- und Volatilitätsschock-Hinweis stehen jetzt in der Ampel unter „Weitere Hinweise“.
 - Pipeline: gemeinsamer Marktproxy `core.ew_market` für Backtest, Live-Screening (screen.json/status.json `market.ew_*`) und Simulator (`mkt`, `mkt_dist` je Monat). Backtest-Ergebnisse unverändert (gleiche Rechnung, nur ausgelagert).
