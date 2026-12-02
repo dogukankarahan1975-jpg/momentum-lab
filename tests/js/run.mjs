@@ -9,8 +9,7 @@ import { parseStage2 } from '../../app/js/data.js';
 import { fmtSignal, stage2Usable } from '../../app/js/stage2.js';
 import { applyHiddenScreen, applyHiddenStage2 } from '../../app/js/hidden.js';
 import { holdEnd, holdStatus, buildICS, splitBuy, nextScreeningDay } from '../../app/js/holding.js';
-import { ampelState, ampelEvidence, ampelHTML } from '../../app/js/ampel.js';
-import { simulate as simRun, irr as simIrr, monthList, allowance as simAllowance, screenMonths, isScreenMonth, freqText, rankCombos, FREQ_STEP } from '../../app/js/simulator.js';
+import { simulate as simRun, irr as simIrr, monthList, allowance as simAllowance, screenMonths, isScreenMonth, freqText, rankCombos, robustness, FREQ_STEP } from '../../app/js/simulator.js';
 
 let passed = 0, failed = 0;
 const pending = [];   // asynchrone Tests (z. B. Rangliste) werden am Ende abgewartet
@@ -531,62 +530,41 @@ test('Simulator: Gewinner halten monatlich – jeden Monat ein Kauf der Nr. 1, T
   assert.ok(q.months.filter((m) => m.screen).every((m) => m.n === 1));
 });
 
-test('Marktphasen-Ampel: grün über, rot unter der 200-Tage-Linie, sonst keine Bewertung', () => {
-  const up = { ew_above_ma200: true, ew_dist_ma200: 0.032, ew_date: '2026-11-30', ew_stocks: 503 };
-  const down = { ...up, ew_above_ma200: false, ew_dist_ma200: -0.011 };
-  assert.equal(ampelState(up).state, 'go');
-  assert.equal(ampelState(down).state, 'pause');
-  assert.equal(ampelState(null).state, 'none');
-  assert.equal(ampelState({ above_ma200: false }).state, 'none');          // nur MSCI-World-ETF-Wert: nicht die geprüfte Regel
-  assert.equal(ampelState(up, { ok: false, label: '8 Tage alt' }).state, 'none');
-  const h = ampelHTML(down, { ok: true }, null);
-  assert.ok(h.includes('AUSSETZEN') && h.includes('1,1 % unter seiner 200-Tage-Linie') && h.includes('503'));
-  assert.ok(ampelHTML(up, null, null).includes('3,2 % über'));
-  assert.ok(ampelHTML(null, null, null, { compact: true }).includes('KEINE BEWERTUNG'));
-  const bt = { period: { start: '2003-02-02', end: '2026-11-30' },
-    variants: [{ id: 'app_top10', metrics: { cagr: 0.158, max_drawdown: -0.784 } }, { id: 'app_top10_regime', metrics: { cagr: 0.197, max_drawdown: -0.622, cash_share: 0.14 } }],
-    regimes: { periods: [{ name: 'Finanzkrise', returns: { app_top10: -0.74, app_top10_regime: -0.40 } },
-      { name: 'Corona-Erholung', returns: { app_top10: 0.811, app_top10_regime: 0.0 } },
-      { name: 'Euro-Schuldenkrise', returns: { app_top10: -0.139, app_top10_regime: -0.021 } }] } };
-  const ev = ampelEvidence(bt);
-  assert.equal(ev.saved.name, 'Finanzkrise');        // größter vermiedener Verlust: 34 Prozentpunkte
-  assert.equal(ev.missed.name, 'Corona-Erholung');   // größte verpasste Erholung: 81 Prozentpunkte
-  const hb = ampelHTML(down, null, bt);
-  assert.ok(hb.includes('+19,7 %') && hb.includes('+15,8 %') && hb.includes('2003–2026') && hb.includes('14 % der Zeit'));
-  assert.equal(ampelEvidence({ variants: [] }), null);
+test('ETF-Wechsel in roten Phasen, von Hand gerechnet', () => {
+  // A: 100, 120, 90, 105, 105 · 100 € je Monat · rot im Feb. und März → dort 100 € in den ETF (World 10 €, S&P 20 €)
+  // Aktien: 1 + 100/105 Anteile × 105 = 205 € · ETF: 200 € · zusammen 405 €
+  const mk = (extra) => taxData([100, 120, 90, 105, 105], { cand: [[0], [0], [0], [0]], rank: [[0], [0], [0], [0]], cand_z: [[5], [5], [5], [5]], ...extra });
+  const opt = { ...taxOpts, initial: 0, budget: 100, hold: 'signal' };
+  const w = simRun(mk({ phase_ma: [1, 0, 0, 1] }), 's1min4', { ...opt, redEtf: 'world' });
+  near(w.final, 405, 1e-9);
+  near(w.etfValue, 200, 1e-9);
+  near(w.etfBasis, 200, 1e-9);
+  assert.deepEqual(w.months.map((m) => !!m.red), [false, true, true, false]);
+  assert.equal(w.log.filter((l) => l.type === 'Verkauf').length, 0);        // Bestand läuft nach seinen Regeln aus
+  const sp = simRun(mk({ phase_ma: [1, 0, 0, 1] }), 's1min4', { ...opt, redEtf: 'sp500' });
+  near(sp.etfValue, 200, 1e-9);                                                   // 10 Anteile × 20 €
+  near(simRun(mk({ phase_panic: [0, 1, 1, 0] }), 's1min4', { ...opt, redEtf: 'world', redRule: 'panic' }).final, 405, 1e-9);
+  // ohne Option oder ohne Phasen-Daten: normal (alle 4 Monate Aktie A)
+  near(simRun(mk({ phase_ma: [1, 0, 0, 1] }), 's1min4', opt).final, 105 * (1 + 100 / 120 + 100 / 90 + 100 / 105), 1e-9);
+  near(simRun(mk({}), 's1min4', { ...opt, redEtf: 'world' }).final, 105 * (1 + 100 / 120 + 100 / 90 + 100 / 105), 1e-9);
 });
 
-// ---- Marktphasen-Ampel im Simulator (METHODIK §6a), von Hand gerechnet
-// Aktie A: 100, 120, 90, 105, 105 · 100 € je Monat, monatlich, keine Kosten · Ampel: grün, rot, rot, grün
-// Ohne Pause: Anteile 1 + 100/120 + 100/90 + 100/105 = 3,8968254 → × 105 = 409,17 €
-// Mit Pause: 1 Anteil, im Februar zu 120 verkauft (Gewinn 20 € < Pauschbetrag) → 120 + 100 + 100 + 100 = 420 € zu 105 → 4 Anteile = 420 €
-const pauseData = () => taxData([100, 120, 90, 105, 105], { cand: [[0], [0], [0], [0]], rank: [[0], [0], [0], [0]], cand_z: [[5], [5], [5], [5]], mkt: [1, 0, 0, 1], mkt_dist: [0.02, -0.05, -0.03, 0.01] });
-const pauseOpts = { ...taxOpts, initial: 0, budget: 100, hold: 'signal' };
-test('Ampel-Pause: rot = alles verkaufen, nichts kaufen, Geld sammeln; grün = alles wieder anlegen (420 € statt 409,17 €)', () => {
-  const off = simRun(pauseData(), 's1min4', pauseOpts);
-  near(off.final, 105 * (1 + 100 / 120 + 100 / 90 + 100 / 105), 1e-9);
-  near(off.final, 409.1666667, 1e-6);
-  const on = simRun(pauseData(), 's1min4', { ...pauseOpts, pause: true });
-  near(on.final, 420, 1e-9);
-  near(on.afterTax, 420, 1e-9);                 // Gewinn 20 € liegt unter dem Pauschbetrag
-  near(on.contrib, 400, 1e-9);
-  const sells = on.log.filter((l) => l.type === 'Verkauf');
-  assert.equal(sells.length, 1);
-  assert.equal(sells[0].k, 1);
-  near(sells[0].amount, 120, 1e-9);
-  assert.ok(sells[0].why.startsWith('Ampel rot: Markt 5,0 % unter seiner 200-Tage-Linie'));
-  assert.deepEqual(on.months.map((m) => !!m.paused), [false, true, true, false]);
-  assert.deepEqual(on.months.map((m) => Math.round(m.invest)), [100, 0, 0, 420]);
-  // „nur festes Budget“: der Ausstiegserlös wird nach der Pause trotzdem wieder angelegt
-  near(simRun(pauseData(), 's1min4', { ...pauseOpts, pause: true, budgetMode: 'fixed' }).final, 420, 1e-9);
-  // ohne Marktphasen-Daten wirkt die Option nicht
-  const noMkt = { ...pauseData() };
-  delete noMkt.mkt;
-  near(simRun(noMkt, 's1min4', { ...pauseOpts, pause: true }).final, off.final, 1e-9);
-  // „Gewinner halten“ verkauft nie, kauft aber bei Rot nicht: 1 Anteil + 300 € zu 105 → 1 × 105 + 300 = 405 €
-  const h = simRun(pauseData(), 'hold1', { ...pauseOpts, pause: true });
-  assert.equal(h.log.filter((l) => l.type === 'Verkauf').length, 0);
-  near(h.final, 405, 1e-9);
+test('Robustheit: jeder Zeitraum ab 3 Jahren, Vorsprung = Strategie minus ETF (nach allem)', async () => {
+  // 37 Monate ab Jan. 2010 (bis Jan. 2013) → 2010–2012, 2010–heute, 2011–heute (Startjahr bis drittes Kalenderjahr)
+  const d = simData();
+  const K = 37;
+  const pts = Array.from({ length: K + 1 }, (_, k) => new Date(Date.UTC(2010, k, 2)).toISOString().slice(0, 10));
+  const long = { ...d, signal_dates: pts.slice(0, K), points: pts, px: [pts.map((_, k) => 100 * 1.02 ** k), pts.map((_, k) => 100 * 0.97 ** k), pts.map(() => 50)],
+    rank: pts.slice(0, K).map(() => [0, 1, 2]), cand: pts.slice(0, K).map(() => [0]), s2: pts.slice(0, K).map(() => [0]), hold: pts.slice(0, K).map(() => '000'),
+    bench: { msci_world: { name: 'W', start: pts[0], px: pts.map((_, k) => 10 * 1.01 ** k) }, sp500: { name: 'S', start: pts[0], px: pts.map(() => 20) } } };
+  const o = { ...simOpts, rest: 'top' };
+  const r = await robustness(long, 's1top5', o, 'world');
+  assert.deepEqual(r.windows.map((w) => [w.start, w.end]), [[2010, 2012], [2010, null], [2011, null]]);
+  const w = r.windows[0];
+  near(w.diff, simRun(long, 's1top5', { ...o, startYear: 2010, endYear: 2012 }).irrAfter - simRun(long, 'world', { ...o, startYear: 2010, endYear: 2012 }).irrAfter, 1e-12);
+  assert.equal(r.n, 3);
+  assert.equal(r.beat, r.windows.filter((x) => x.diff > 0).length);
+  assert.equal(await robustness(long, 's1top5', o, 'world', { token: { aborted: true } }), null);
 });
 
 test('Rangliste: alle Kombinationen, sortiert nach Rendite nach allem, Wert = Kachel, Spanne über alle Startmonate', async () => {
@@ -607,7 +585,6 @@ test('Rangliste: alle Kombinationen, sortiert nach Rendite nach allem, Wert = Ka
   near(q.min, Math.min(...all), 1e-12);
   near(q.max, Math.max(...all), 1e-12);
   assert.equal((await rankCombos(d, 'hold1', opts)).length, 4);                 // nie verkaufen: nur die Häufigkeit zählt
-  assert.equal((await rankCombos(pauseData(), 's1min4', pauseOpts, { pauses: [false, true] })).length, 72);
   assert.equal(await rankCombos(d, 's1top5', opts, { token: { aborted: true } }), null);
   assert.deepEqual(await rankCombos(d, 'world', opts), []);
 });

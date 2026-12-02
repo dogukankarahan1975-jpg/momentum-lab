@@ -75,26 +75,41 @@ def prepare_panel(adj: pd.DataFrame, close: pd.DataFrame, volume: pd.DataFrame) 
 
 
 def ew_market(adj: pd.DataFrame, ma_days: int = 200) -> tuple[pd.Series, pd.Series]:
-    """Marktproxy für die Marktphasen-Ampel (METHODIK §6a): gleichgewichteter Durchschnitt der Tagesrenditen aller
-    Aktien mit Kursen (Landeswährung, unplausible Tagesrenditen ab ±50 % ausgelassen) als Indexreihe, dazu ihr
-    gleitender Durchschnitt über ``ma_days`` Handelstage. Live-Screening, Backtest und Simulator nutzen dieselbe Reihe."""
+    """Marktproxy: gleichgewichteter Durchschnitt der Tagesrenditen aller Aktien mit Kursen (Landeswährung,
+    unplausible Tagesrenditen ab ±50 % ausgelassen) als Indexreihe, dazu ihr gleitender Durchschnitt über
+    ``ma_days`` Handelstage. Backtest und Simulator nutzen dieselbe Reihe."""
     rets = adj.sort_index().pct_change(fill_method=None)
     rets = rets.where(rets.abs() < 0.5)
     market = (1 + rets.mean(axis=1).fillna(0)).cumprod()
     return market, market.rolling(ma_days, min_periods=ma_days).mean()
 
 
-def trend_at(market: pd.Series, ma: pd.Series, d: pd.Timestamp) -> dict:
-    """Marktphase am Tag ``d`` (letzter Handelstag bis einschließlich d): über/unter der 200-Tage-Linie.
-    above = None, solange die Linie noch nicht berechenbar ist (weniger als 200 Handelstage)."""
-    m = market.loc[:d]
-    if not len(m):
-        return {"date": None, "above": None, "dist": None}
-    day = m.index[-1]
-    mv, av = float(m.iloc[-1]), float(ma.get(day, np.nan))
-    if not (np.isfinite(mv) and np.isfinite(av) and av > 0):
-        return {"date": day, "above": None, "dist": None}
-    return {"date": day, "above": bool(mv >= av), "dist": mv / av - 1}
+def market_states(market: pd.Series, ma: pd.Series, dates) -> list[dict]:
+    """Rote Phasen je Stichtag für den ETF-Wechsel (METHODIK §7b), nur mit Daten bis zum Stichtag:
+    - ``ma``: 1 = Markt auf/über seiner 200-Tage-Linie, 0 = darunter
+    - ``panic``: 1 = Krisenlage nach Daniel & Moskowitz (2016): Marktrendite der letzten 24 Monate negativ UND
+      Schwankung der letzten 126 Handelstage über ihrem bisherigen Median (mind. 252 Tage Historie), sonst 0
+    None = noch nicht berechenbar."""
+    dret = market.pct_change()
+    vol = dret.rolling(126, min_periods=100).std() * math.sqrt(252)
+    vmed = vol.expanding(min_periods=252).median()
+    out = []
+    for d in dates:
+        m = market.loc[:d]
+        if not len(m):
+            out.append({"ma": None, "panic": None})
+            continue
+        day = m.index[-1]
+        mv, av = float(m.iloc[-1]), float(ma.get(day, np.nan))
+        st_ma = int(mv >= av) if np.isfinite(mv) and np.isfinite(av) and av > 0 else None
+        past = market.loc[:day - pd.DateOffset(months=24)]
+        v, vm = float(vol.get(day, np.nan)), float(vmed.get(day, np.nan))
+        if len(past) and np.isfinite(v) and np.isfinite(vm) and float(past.iloc[-1]) > 0:
+            st_p = int(mv / float(past.iloc[-1]) - 1 < 0 and v > vm)
+        else:
+            st_p = None
+        out.append({"ma": st_ma, "panic": st_p})
+    return out
 
 
 def price_at(df: pd.DataFrame, target: pd.Timestamp, window_days: int) -> pd.Series:

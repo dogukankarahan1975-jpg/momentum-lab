@@ -1,9 +1,8 @@
-import { freshness, getUniverse, loadBacktest, loadScreen, loadStatus, reasonText, screeningOutdated, UNIVERSE_LABEL } from '../data.js';
-import { ampelHTML } from '../ampel.js';
+import { getUniverse, loadScreen, loadStatus, reasonText, screeningOutdated, UNIVERSE_LABEL } from '../data.js';
 import { fmtDate, fmtDateTime, fmtNum, fmtPct, fmtRankPct } from '../fmt.js';
 import { runScreening, STEP_DEFS, STEP_GROUPS } from '../screening.js';
 import { screenings, state } from '../state.js';
-import { badge, chevron, empty, esc, html, note, openSheet, raw, universeSwitch } from '../ui.js';
+import { badge, chevron, empty, esc, html, note, openSheet, universeSwitch } from '../ui.js';
 import { refreshHeader, wireUniverse } from '../main.js';
 
 const ICON = { ok: '✓', warn: '!', err: '×', run: '…', wait: '', skip: '–' };
@@ -55,9 +54,7 @@ export async function render(root) {
     }
     const s = res.snapshot;
     const warn = res.steps.filter((x) => x.state === 'warn').length;
-    const bt = await loadBacktest().catch(() => null);
     resEl.innerHTML = String(html`${s.demo ? html`<div class="demo-banner">DEMO-DATEN – keine echten Signale</div>` : ''}
-      ${raw(ampelHTML(res.screen.market, freshness(res.screen.asof), bt))}
       ${note(warn ? 'warn' : 'ok', html`<b>${s.candidates.length ? `${s.candidates.length} Kandidaten gefunden` : 'Keine Kandidaten'}</b>${s.top_pick ? `, Top Pick ${res.screen.bySymbol.get(s.top_pick)?.name}` : ', kein Top Pick'}. ${s.stage2?.usable ? `Stage 2 Top 5: ${(s.stage2.ranking || []).filter((x) => x.buy).map((x) => x.name).join(', ')}. ` : ''}Datenstand ${fmtDate(s.asof)}${warn ? `. ${warn} Hinweise im Ablauf` : ''}.`)}
       <div class="btn-row"><a class="btn primary" href="#/top10/final">Stage 2: Top 5</a><a class="btn" href="#/top10/stage1">Top 10 (Stage 1)</a><a class="btn" href="#/signale">Depot-Signale</a></div>`);
     renderUniverse(root.querySelector('#universe'), res.screen);

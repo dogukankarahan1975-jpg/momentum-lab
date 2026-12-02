@@ -178,20 +178,16 @@ def test_month_end_dates_and_prev():
     assert core.last_trading_day_of_prev_month(idx, pd.Timestamp("2023-04-14")) == pd.Timestamp("2023-03-31")
 
 
-def test_ew_market_and_trend_hand_calculated():
-    """Marktphasen-Ampel (METHODIK §6a), von Hand gerechnet mit 2-Tage-Linie statt 200 Tagen:
-    Tag 2: A +10 %, B 0 % → Mittel +5 % → Markt 1,05 · Tag 3: A −10 %, B +10 % → 0 % → 1,05
-    Tag 4: A −10 %, B +100 % (unplausibel, ausgelassen) → −10 % → 1,05 × 0,9 = 0,945
-    Linie (2 Tage): –, 1,025, 1,05, 0,9975 → Tag 3: genau auf der Linie = darüber; Tag 4: 0,945/0,9975 − 1 = −5,263 %"""
-    idx = pd.bdate_range("2024-01-01", periods=4)
-    adj = pd.DataFrame({"A": [100.0, 110.0, 99.0, 89.1], "B": [50.0, 50.0, 55.0, 110.0]}, index=idx)
-    m, ma = core.ew_market(adj, ma_days=2)
-    assert list(np.round(m.values, 10)) == [1.0, 1.05, 1.05, 0.945]
-    assert np.isnan(ma.iloc[0]) and ma.iloc[1] == pytest.approx(1.025) and ma.iloc[3] == pytest.approx(0.9975)
-    t4 = core.trend_at(m, ma, idx[3])
-    assert t4["above"] is False and t4["dist"] == pytest.approx(0.945 / 0.9975 - 1) and t4["dist"] == pytest.approx(-0.0526316, abs=1e-7)
-    t3 = core.trend_at(m, ma, idx[2])
-    assert t3["above"] is True and t3["dist"] == pytest.approx(0.0)
-    assert core.trend_at(m, ma, idx[0])["above"] is None                 # Linie noch nicht berechenbar
-    assert core.trend_at(m, ma, idx[3] + pd.Timedelta(days=3))["date"] == idx[3]   # Wochenende: letzter Handelstag
-    assert core.trend_at(m, ma, idx[0] - pd.Timedelta(days=1))["date"] is None
+def test_market_states_ma_and_panic():
+    """Rote Phasen (METHODIK §7b): ruhiger Anstieg = grün; danach Absturz mit starken Schwankungen, Markt unter dem
+    Stand von vor 24 Monaten → unter der 200-Tage-Linie UND Krisenlage. Vor 24 Monaten Historie: Krise unbekannt."""
+    idx = pd.bdate_range("2020-01-01", periods=900)
+    r = np.full(900, 0.0005)
+    r[800:] = np.where(np.arange(100) % 2 == 0, 0.02, -0.04)    # im Schnitt −1 % je Tag, starke Ausschläge
+    market = pd.Series(np.cumprod(1 + r), index=idx)
+    ma = market.rolling(200, min_periods=200).mean()
+    st = core.market_states(market, ma, [idx[300], idx[700], idx[899]])
+    assert st[0] == {"ma": 1, "panic": None}                     # weniger als 24 Monate Historie
+    assert st[1] == {"ma": 1, "panic": 0}                        # ruhiger Anstieg
+    assert st[2] == {"ma": 0, "panic": 1}                        # Absturz: unter Linie, 24 M im Minus, hohe Schwankung
+    assert market.iloc[899] < market.loc[:idx[899] - pd.DateOffset(months=24)].iloc[-1]

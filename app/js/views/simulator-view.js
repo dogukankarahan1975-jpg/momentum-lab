@@ -2,13 +2,18 @@
 import { lineChart } from '../charts.js';
 import { fmtDate, fmtEUR, fmtNum, fmtPct, parseDec } from '../fmt.js';
 import { getHidden } from '../hidden.js';
-import { FREQ_LABEL, FREQ_NAME, FREQ_STEP, freqText, monthsText, BUDGET_LABEL, DEFAULTS, HOLD_LABEL, HOLD_SHORT, REST_LABEL, STRATEGIES, monthList, rankCombos, simulate, startIndex } from '../simulator.js';
+import { FREQ_LABEL, FREQ_NAME, FREQ_STEP, freqText, monthsText, BUDGET_LABEL, DEFAULTS, HOLD_LABEL, HOLD_SHORT, REST_LABEL, STRATEGIES, monthList, rankCombos, robustness, simulate, startIndex } from '../simulator.js';
 import { getSetting, setSetting } from '../store.js';
 import { esc, html, note, openSheet, toast } from '../ui.js';
 
 const shiftOpts = (freq, shift) => html`${Array.from({ length: FREQ_STEP[freq] || 1 }, (_, i) => html`<option value="${i}" ${shift === i ? 'selected' : ''}>${monthsText(freq, i)}${i === 0 ? ' (wie bisher)' : ''}</option>`)}`;
 
 const COLORS = { world: 'var(--s1)', sp500: 'var(--s4)', s1top5: 'var(--s2)', s1top10: 'var(--s3)', s2top5: 'var(--s5)', s1min4: 'var(--ink-2)', hold1: 'var(--teal)' };
+
+function redCount(data, rule) {
+  const n = data.signal_dates.filter((_, k) => (rule === 'panic' ? data.phase_panic?.[k] === 1 : data.phase_ma?.[k] === 0)).length;
+  return `${n} von ${data.signal_dates.length} Monaten`;
+}
 
 function toastFee() {
   import('../ui.js').then((u) => u.toast?.('Gebühr oder Spread unrealistisch hoch – auf Standard zurückgesetzt'));
@@ -23,7 +28,8 @@ export async function renderSimulator(el, data) {
   const o = { ...DEFAULTS, ...(saved || {}) };
   if (!['signal', '1', '1be', '3', '3be', '6', '12', '6be', '12be'].includes(String(o.hold))) o.hold = DEFAULTS.hold;
   o.biasCorr = o.biasCorr === true;
-  o.pause = o.pause === true;
+  if (!['', 'sp500', 'world'].includes(o.redEtf) || !data.phase_ma) o.redEtf = '';
+  if (!['ma', 'panic'].includes(o.redRule)) o.redRule = 'ma';
   if (!FREQ_LABEL[o.freq]) o.freq = 'monthly';
   if (!(Number.isInteger(o.shift) && o.shift >= 0 && o.shift < (FREQ_STEP[o.freq] || 1))) o.shift = 0;
   if (!(Number.isInteger(o.endYear))) o.endYear = null;
@@ -79,9 +85,15 @@ export async function renderSimulator(el, data) {
       <label class="field" id="shiftf" ${o.freq === 'monthly' ? 'hidden' : ''}><span>In welchen Monaten? (testet Timing-Glück)</span><select name="shift">${shiftOpts(o.freq, o.shift)}</select></label>
       <label class="field"><span>Wie lange werden Aktien gehalten?</span><select name="hold">
         ${['signal', '1', '1be', '3', '3be', '6', '6be', '12', '12be'].map((h) => html`<option value="${h}" ${String(o.hold) === h ? 'selected' : ''}>${{ signal: 'Bis zum Verkaufssignal der App', 1: '1 Monat, dann verkaufen', '1be': '1 Monat, im Minus warten bis ±0', 3: '3 Monate, dann verkaufen', '3be': '3 Monate, im Minus warten bis ±0', 6: '6 Monate, dann verkaufen', '6be': '6 Monate, im Minus warten bis ±0', 12: '12 Monate, dann verkaufen', '12be': '12 Monate, im Minus warten bis ±0' }[h]}</option>`)}</select></label>
-      ${data.mkt ? html`<label class="check" style="display:flex;gap:10px;align-items:flex-start;margin:2px 0 14px"><input type="checkbox" name="pause" ${o.pause ? 'checked' : ''} style="width:22px;height:22px;flex:none;margin-top:2px">
-        <span class="small"><b>Bei roter Ampel aussetzen</b><br><span class="muted">Liegt der Markt (alle Aktien gleich gewichtet) am Screening-Termin unter seiner 200-Tage-Linie, wird alles verkauft und nichts gekauft. Das Geld sammelt sich auf dem Konto, bis die Ampel wieder grün ist. Gilt nicht für ETF-Sparpläne; „Gewinner halten“ verkauft auch dann nicht, kauft aber nichts.</span></span></label>`
-        : html`<p class="xs muted" style="margin:-4px 0 12px">„Bei roter Ampel aussetzen“ gibt es ab dem nächsten Datenlauf (dann enthalten die Simulator-Daten die Marktphase je Monat).</p>`}
+      ${data.phase_ma ? html`<label class="field"><span>In roten Phasen (testet ETF-Wechsel)</span><select name="redEtf">
+          <option value="" ${!o.redEtf ? 'selected' : ''}>Normal weiter (kein Wechsel)</option>
+          <option value="sp500" ${o.redEtf === 'sp500' ? 'selected' : ''}>Nicht screenen, Geld in S&P 500 ETF</option>
+          <option value="world" ${o.redEtf === 'world' ? 'selected' : ''}>Nicht screenen, Geld in MSCI World ETF</option></select></label>
+        <label class="field" id="redrulef" ${o.redEtf ? '' : 'hidden'}><span>Rote Phase heißt</span><select name="redRule">
+          <option value="ma" ${o.redRule === 'ma' ? 'selected' : ''}>Markt unter seiner 200-Tage-Linie (rot in ${redCount(data, 'ma')})</option>
+          <option value="panic" ${o.redRule === 'panic' ? 'selected' : ''}>Krisenlage: 24 Monate im Minus + hohe Schwankung (rot in ${redCount(data, 'panic')})</option></select>
+          <div class="hint">An Screening-Terminen in roter Phase wird nicht gescreent: Budget und Verkaufserlöse fließen in den ETF und bleiben dort (nie verkauft). Die Aktien im Bestand laufen nach ihren Regeln aus. Markt = alle Aktien der Liste gleich gewichtet. Krisenlage nach Daniel & Moskowitz (2016): Dann ist das Risiko eines Momentum-Crashs am größten.</div></label>`
+        : html`<p class="xs muted" style="margin:-4px 0 12px">„In roten Phasen: Geld in ETF“ gibt es ab dem nächsten Datenlauf.</p>`}
       <label class="field"><span>Mindest-Score für „Minimum Score“ (Stage 1)</span><input name="minScore" inputmode="decimal" value="${String(o.minScore).replace('.', ',')}">
         <div class="hint">Strategie „Minimum Score“: Gekauft werden nur Stage-1-Kandidaten mit mindestens diesem Momentum-Score (wie in der Top-10-Liste, z. B. 4,52), zu gleichen Teilen. Gibt es keinen, wird nicht gehandelt und das Budget bleibt auf dem Konto.${data.cand_z ? '' : ' Diese Daten entstehen beim nächsten Datenlauf.'}</div></label>
       <p class="xs muted" style="margin:-4px 0 8px">Verkaufssignal = Aktie an zwei Monatsenden hintereinander nicht mehr im besten Fünftel (sofort bei schwerer Verschlechterung). Screening seltener als monatlich: gekauft wird nur am ersten Handelstag von Januar (jährlich), Januar und Juli (halbjährlich) bzw. Januar, April, Juli und Oktober (vierteljährlich); dazwischen sammeln sich Monatsbudget und Verkaufserlöse auf dem Konto und werden beim nächsten Screening auf die Liste verteilt. Verkaufssignale der App werden nur an diesen Terminen gelesen, feste Haltedauern dagegen pünktlich verkauft. Bei 1, 3, 6 oder 12 Monaten wird am ersten Monatsende nach Ablauf verkauft, im Plus wie im Minus; mit „warten bis ±0“ wird eine Aktie im Minus weiter gehalten und erst verkauft, wenn der Erlös nach Kosten wieder den Einstand deckt. Steht die Aktie dann noch auf der Liste, wird sie mit dem neuen Geld wieder gekauft. Top 5, Top 10 und Stage 2 Top 5 kaufen jeden Monat immer 5 bzw. 10 Aktien zu gleichen Teilen, unabhängig vom Momentum-Score: Gibt es weniger Kandidaten, wird mit den nächsten der Momentum-Rangliste aufgefüllt. Nur „Minimum Score“ kauft ausschließlich Kandidaten ab dem Mindest-Score. Stage 2 Top 5: die 5 besten der Top-10-Kandidaten nach der Fortsetzungs-Rangfolge (gleichmäßiger Anstieg, Nähe zum 52-Wochen-Hoch, Stärke gegenüber dem Markt). ETF-Sparpläne: jeden Monat wird das Monatsbudget (mit Dynamik) in den ETF gesteckt, nie verkauft; „Gebühr je ETF-Sparrate“ ist nur die Ausführungsgebühr (Trade Republic: 0 €). Bei „Nur festes Monatsbudget“ bleiben Verkaufserlöse auf dem Konto (0 % Zins) und zählen zum Vermögen.</p>
@@ -101,8 +113,6 @@ export async function renderSimulator(el, data) {
     sf.hidden = o.freq === 'monthly';
     sf.querySelector('select').innerHTML = String(shiftOpts(o.freq, o.shift));
     f.querySelector('[name=hold]').value = String(o.hold);
-    const pc = f.querySelector('[name=pause]');
-    if (pc) pc.checked = !!o.pause;
     el.querySelectorAll('#simstrat button[data-k]').forEach((b) => b.setAttribute('aria-pressed', String(o.strategies.includes(b.dataset.k))));
   };
   const run = async () => {
@@ -142,7 +152,7 @@ export async function renderSimulator(el, data) {
     const parts = [];
     for (const n of notes) parts.push(note('info', n));
     parts.push(html`<h3>Ergebnis${data.universe ? ` (${data.universe.label})` : ''}: ${opts.initial ? `${fmtEUR(opts.initial, 0)} Startkapital${opts.budget ? ' + ' : ''}` : ''}${opts.budget || !opts.initial ? `${fmtEUR(opts.budget, 0)} pro Monat${opts.budgetMonths ? ` (nur die ersten ${opts.budgetMonths} Monate)` : ''}` : ''} ab ${fmtDate(data.points[k0])}${opts.endYear ? ` bis ${fmtDate(res[0]?.end || data.points[data.points.length - 1])}` : ''}${opts.dyn ? `, +${fmtNum(opts.dyn, 1)} % pro Jahr` : ''}</h3>
-      <p class="xs muted">Screening: ${freqText(opts.freq, opts.shift)}. Haltedauer: ${HOLD_LABEL[opts.hold]}. ${REST_LABEL.top}. Minimum Score: ab ${fmtNum(opts.minScore, 1)}. ${BUDGET_LABEL[opts.budgetMode]}.${opts.pause && data.mkt ? ' Bei roter Ampel ausgesetzt (Markt unter seiner 200-Tage-Linie).' : ''}</p>
+      <p class="xs muted">Screening: ${freqText(opts.freq, opts.shift)}. Haltedauer: ${HOLD_LABEL[opts.hold]}. ${REST_LABEL.top}. Minimum Score: ab ${fmtNum(opts.minScore, 1)}. ${BUDGET_LABEL[opts.budgetMode]}.${opts.redEtf ? ` Rote Phasen (${opts.redRule === 'panic' ? 'Krisenlage' : 'unter 200-Tage-Linie'}): nicht screenen, Geld in ${opts.redEtf === 'sp500' ? 'S&P 500' : 'MSCI World'} ETF.` : ''}</p>
       <div class="panel"><div id="simchart"></div><p class="xs muted" style="margin:6px 0 0">Depotwert in Euro vor Steuern. Graue Linie = eingezahltes Geld.</p></div>`);
     for (const r of res) {
       const isEtf = r.kind === 'etf';
@@ -159,23 +169,31 @@ export async function renderSimulator(el, data) {
         </div>
         <p class="xs muted" style="margin:8px 0 0">Gewinn = Auszahlung − eingezahlt. Darin steckt alles: Kursgewinne, Dividenden und die Gewinne aus Verkäufen, die danach weiter angelegt wurden. Rendite pro Jahr = Zinssatz auf dein Geld, mit dem Zeitpunkt jeder Einzahlung (Sparkonto-Vergleich). ${isEtf
           ? html`Ohne Verkauf (nie verkauft): Depotwert ${fmtEUR(r.final, 0)}, Buchgewinn ${fmtEUR(gainNow, 0)}, ${fmtPct(r.irr)} p. a. – darin ist die Steuer auf die Vorabpauschale (${fmtEUR(r.taxesPaid, 0)}) schon bezahlt, die Steuer auf den Kursgewinn noch nicht.`
-          : html`Ohne Verkauf: Depotwert ${fmtEUR(r.final, 0)} (darin ${fmtEUR(r.cash, 0)} auf dem Konto${r.etfValue > 1 ? html` und ${fmtEUR(r.etfValue, 0)} im MSCI World ETF` : ''}), Buchgewinn ${fmtEUR(gainNow, 0)}, ${fmtPct(r.irr)} p. a. Unterwegs schon gezahlte Steuern ${fmtEUR(r.taxesPaid, 0)}${r.divTotal > 1 ? ` (inkl. Steuer auf ${fmtEUR(r.divTotal, 0)} Dividenden)` : ''}.`}
+          : html`Ohne Verkauf: Depotwert ${fmtEUR(r.final, 0)} (darin ${fmtEUR(r.cash, 0)} auf dem Konto${r.etfValue > 1 ? html` und ${fmtEUR(r.etfValue, 0)} im ${opts.redEtf === 'sp500' ? 'S&P 500' : 'MSCI World'} ETF` : ''}), Buchgewinn ${fmtEUR(gainNow, 0)}, ${fmtPct(r.irr)} p. a. Unterwegs schon gezahlte Steuern ${fmtEUR(r.taxesPaid, 0)}${r.divTotal > 1 ? ` (inkl. Steuer auf ${fmtEUR(r.divTotal, 0)} Dividenden)` : ''}.`}
           Größter Rückgang ${fmtPct(r.maxDD, 0)}. ${fmtNum(r.trades, 0)} Orders, Gebühren ${fmtEUR(r.fees, 0)}, Spread ${fmtEUR(r.spreadCost, 0)}.</p>
         ${isEtf && r.fundPa != null ? html`<p class="xs muted" style="margin:8px 0 0">Zum Vergleich: Der ETF-Kurs selbst stieg ${fmtPct(r.fundPa)} pro Jahr (${fmtDate(r.start)} bis ${fmtDate(r.end)}, vor Steuern und Kosten). Das zeigen Online-Rechner – es ist die Leistung des Fonds, nicht deine Rendite auf die Raten.</p>` : ''}
         ${yrs.length ? html`<p class="small" style="margin:8px 0 0">Wie gut lief die Strategie je Kalenderjahr (zeitgewichtet, unabhängig von deinen Einzahlungen): ${yrs.map(([y, v], j) => html`<span style="white-space:nowrap"><b class="${v.ret >= 0 ? 'pos' : 'neg'}">${y}${partYear(r, y, j, yrs.length) ? '*' : ''} ${fmtPct(v.ret)}</b></span>`).reduce((a, x, j) => (j ? html`${a}, ${x}` : x), '')}${yrs.some(([y], j) => partYear(r, y, j, yrs.length)) ? html`<span class="xs muted"> (* Teiljahr)</span>` : ''}</p>` : ''}
         <p class="small" style="margin:8px 0 0;color:var(--ice)">Antippen für die komplette Rechnung ›</p>
       </div>`);
     }
-    // Beste Kombination: alle Screening-Häufigkeiten × Haltedauern (× Ampel-Pause) für eine Strategie
+    // Beste Kombination: alle Screening-Häufigkeiten × Haltedauern für eine Strategie
     const rankable = Object.keys(STRATEGIES).filter((k) => STRATEGIES[k].kind !== 'etf');
     const savedRank = await getSetting('rankStrat', null);
     const rankKey = rankable.includes(savedRank) ? savedRank : (opts.strategies.find((k) => rankable.includes(k)) || 's1top5');
     const stratName = (k) => (k === 's1min4' ? `Minimum Score ab ${String(opts.minScore).replace('.', ',')}` : STRATEGIES[k].short);
     parts.push(html`<h3>Beste Kombination finden</h3>
       <div class="panel">
-        <p class="small" style="margin-top:0">Rechnet für eine Strategie alle Kombinationen aus <b>wie oft screenen</b> und <b>wie lange halten</b>${data.mkt ? html`, jeweils <b>ohne und mit Ampel-Pause</b>` : ''}, mit deinen Einstellungen oben (Zeitraum, Budget, Kosten, Steuern). Sortiert nach <b>Deine Rendite pro Jahr, nach allem</b> (der fette Wert auf der Kachel). Antippen übernimmt die Kombination.</p>
+        <p class="small" style="margin-top:0">Rechnet für eine Strategie alle Kombinationen aus <b>wie oft screenen</b> und <b>wie lange halten</b>, mit deinen Einstellungen oben (Zeitraum, Budget, Kosten, Steuern). Sortiert nach <b>Deine Rendite pro Jahr, nach allem</b> (der fette Wert auf der Kachel). Antippen übernimmt die Kombination.</p>
         <label class="field"><span>Strategie</span><select id="rankstrat">${rankable.map((k) => html`<option value="${k}" ${k === rankKey ? 'selected' : ''}>${stratName(k)}</option>`)}</select></label>
         <div id="rankout"></div>
+      </div>`);
+    // Robustheit: gewinnt die eingestellte Kombination in jedem Zeitraum gegen den ETF?
+    const robEtf = (await getSetting('robEtf', 'sp500')) === 'world' ? 'world' : 'sp500';
+    parts.push(html`<h3>Robustheit: Gewinnt das in jedem Zeitraum?</h3>
+      <div class="panel">
+        <p class="small" style="margin-top:0">Die oben eingestellte Kombination (Screening: ${freqText(o.freq, o.shift)}, ${HOLD_LABEL[o.hold]}) für die Strategie aus „Beste Kombination finden“ in <b>allen Zeiträumen ab 3 Jahren</b> (jedes Start- und Endjahr), gegen einen ETF-Sparplan mit denselben Einzahlungen. Beide nach Verkauf, Kosten und Steuern.</p>
+        <label class="field"><span>Vergleich mit</span><select id="robetf"><option value="sp500" ${robEtf === 'sp500' ? 'selected' : ''}>S&P 500 ETF</option><option value="world" ${robEtf === 'world' ? 'selected' : ''}>MSCI World ETF</option></select></label>
+        <div id="robout"></div>
       </div>`);
     // Jahresübersicht
     parts.push(html`<h3>Jahr für Jahr</h3>
@@ -205,7 +223,7 @@ export async function renderSimulator(el, data) {
         const v = r.yearly[y];
         cum += v.contrib;
         const hold = v.holdings?.length ? v.holdings.join(', ') : (STRATEGIES[r.key].kind === 'etf' ? 'ETF' : '–');
-        return html`<tr><td class="sticky">${y}</td><td class="n ${v.ret == null ? '' : v.ret >= 0 ? 'pos' : 'neg'}">${v.ret == null ? '–' : fmtPct(v.ret)}</td><td class="n">${fmtEUR(cum, 0)}</td><td class="n">${fmtEUR(v.valueEnd ?? v.value, 0)}</td><td class="n">${fmtEUR(v.tax, 0)}</td><td class="n">${v.trades}</td><td class="n">${fmtEUR(v.cash, 0)}</td><td style="min-width:220px;white-space:normal" class="xs">${hold}${v.etf && STRATEGIES[r.key].kind !== 'etf' ? ' + MSCI World ETF' : ''}</td></tr>`;
+        return html`<tr><td class="sticky">${y}</td><td class="n ${v.ret == null ? '' : v.ret >= 0 ? 'pos' : 'neg'}">${v.ret == null ? '–' : fmtPct(v.ret)}</td><td class="n">${fmtEUR(cum, 0)}</td><td class="n">${fmtEUR(v.valueEnd ?? v.value, 0)}</td><td class="n">${fmtEUR(v.tax, 0)}</td><td class="n">${v.trades}</td><td class="n">${fmtEUR(v.cash, 0)}</td><td style="min-width:220px;white-space:normal" class="xs">${hold}${v.etf && STRATEGIES[r.key].kind !== 'etf' ? ` + ${opts.redEtf === 'sp500' ? 'S&P 500' : 'MSCI World'} ETF` : ''}</td></tr>`;
       });
       out.querySelector('#simyt').innerHTML = String(html`<div class="table-wrap"><table><thead><tr><th class="sticky">Jahr</th><th class="n">Rendite im Jahr</th><th class="n">Eingezahlt</th><th class="n">Wert Jahresende</th><th class="n">Steuer</th><th class="n">Orders</th><th class="n">Konto</th><th>Bestand am Jahresende</th></tr></thead><tbody>${rows}</tbody></table></div>
         <p class="xs muted">Steuer = in diesem Jahr einbehaltene Abgeltungsteuer inkl. Soli (bei jedem Verkauf sofort abgezogen, Erstattungen bei Verlusten im selben Jahr verrechnet; Dividenden im Jahr der Zahlung; beim ETF die Vorabpauschale). Letzte Zeile: Wert am letzten Kurstag. Rendite im Jahr = zeitgewichtet (wie bei Fonds üblich): nur die Wertentwicklung, Einzahlungen zählen nicht als Gewinn. Erstes und letztes Jahr sind oft Teiljahre.</p>`);
@@ -234,7 +252,7 @@ export async function renderSimulator(el, data) {
         const ev = byK.get(m.k) || [];
         const head = r.kind === 'etf'
           ? html`<b>${fmtDate(data.points[m.k])}</b>: Sparrate ${fmtEUR(m.budget, 2)} in den ETF.`
-          : html`<b>${fmtDate(data.points[m.k])}</b>: Konto vorher ${fmtEUR(z(m.carried), 2)}${Math.abs(m.tax) > 0.005 ? html`, Steuer ${m.tax > 0 ? '−' : '+'}${fmtEUR(Math.abs(m.tax), 2)}` : ''}, Budget +${fmtEUR(m.budget, 2)}${m.proceeds ? html`, Verkaufserlöse +${fmtEUR(m.proceeds, 2)}` : ''} → ${!m.screen ? html`kein Screening-Termin (${freqText(opts.freq, opts.shift)}), Geld bleibt bis zum nächsten Termin auf dem Konto` : m.paused ? html`Ampel rot (Markt unter seiner 200-Tage-Linie): ausgesetzt, nichts gekauft, Geld bleibt auf dem Konto` : html`angelegt ${fmtEUR(m.invest, 2)}${!m.n ? html` (keine Aktie auf der Liste)` : m.invest > 0 ? html`, je Aktie ${fmtEUR(m.each, 2)} (${m.n} auf der Liste)` : html` (kein Geld zum Anlegen)`}`} → Konto danach ${fmtEUR(z(m.cashAfter), 2)}.`;
+          : html`<b>${fmtDate(data.points[m.k])}</b>: Konto vorher ${fmtEUR(z(m.carried), 2)}${Math.abs(m.tax) > 0.005 ? html`, Steuer ${m.tax > 0 ? '−' : '+'}${fmtEUR(Math.abs(m.tax), 2)}` : ''}, Budget +${fmtEUR(m.budget, 2)}${m.proceeds ? html`, Verkaufserlöse +${fmtEUR(m.proceeds, 2)}` : ''} → ${m.red ? html`rote Phase: nicht gescreent, ${fmtEUR(m.invest, 2)} in den ETF` : !m.screen ? html`kein Screening-Termin (${freqText(opts.freq, opts.shift)}), Geld bleibt bis zum nächsten Termin auf dem Konto` : html`angelegt ${fmtEUR(m.invest, 2)}${!m.n ? html` (keine Aktie auf der Liste)` : m.invest > 0 ? html`, je Aktie ${fmtEUR(m.each, 2)} (${m.n} auf der Liste)` : html` (kein Geld zum Anlegen)`}`} → Konto danach ${fmtEUR(z(m.cashAfter), 2)}.`;
         const rows = ev.map((e) => {
           if (e.type === 'Halten') {
             return html`<div class="row"><div class="grow"><div class="title">Halten: ${e.name}</div><div class="sub" style="white-space:normal">${e.why}</div></div><div class="end"><span class="badge b-stop">wartet</span></div></div>`;
@@ -256,7 +274,7 @@ export async function renderSimulator(el, data) {
       const openRows = r.open.map((p) => html`<tr><td style="white-space:normal">${p.name}</td><td>${fmtDate(data.points[p.firstK])}</td><td class="n">${fmtEUR(p.basis, 0)}</td><td class="n">${fmtEUR(p.value, 0)}</td><td class="n ${p.value - p.basis >= 0 ? 'pos' : 'neg'}">${fmtEUR(p.value - p.basis, 0)}</td></tr>`);
       out.querySelector('#simlog').innerHTML = String(html`${blocks}
         ${r.kind !== 'etf' && y === String(new Date(data.points[r.kEnd]).getFullYear()) ? html`<h3>Bestand am ${fmtDate(data.points[r.kEnd])}</h3><div class="table-wrap"><table><thead><tr><th>Aktie</th><th>seit</th><th class="n">Einstand</th><th class="n">Wert</th><th class="n">Gewinn</th></tr></thead><tbody>${openRows}</tbody></table></div>
-          <p class="xs muted">Konto ${fmtEUR(r.cash, 2)}${r.etfValue > 1 ? `, MSCI World ETF ${fmtEUR(r.etfValue, 0)} (Einstand ${fmtEUR(r.etfBasis, 0)})` : ''}.</p>` : ''}
+          <p class="xs muted">Konto ${fmtEUR(r.cash, 2)}${r.etfValue > 1 ? `, ${opts.redEtf === 'sp500' ? 'S&P 500' : 'MSCI World'} ETF ${fmtEUR(r.etfValue, 0)} (Einstand ${fmtEUR(r.etfBasis, 0)})` : ''}.</p>` : ''}
         <p class="xs muted">Kurse in Euro (Schlusskurs am Ausführungstag). Betrag rechts = Kaufbetrag inklusive Gebühr und halbem Spread bzw. Verkaufserlös nach Gebühr und halbem Spread. Gewinn = Erlös minus Einstand (inklusive Kaufkosten). Steuern werden jeweils im ersten Monat des Folgejahres abgerechnet.</p>`);
     };
     out.querySelector('#simyear').onchange = drawYears;
@@ -275,7 +293,7 @@ export async function renderSimulator(el, data) {
 
     const rankOut = out.querySelector('#rankout');
     const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-    const comboName = (key, x) => `${cap(FREQ_NAME[x.freq])} screenen · ${STRATEGIES[key].never ? 'nie verkaufen' : HOLD_SHORT[x.hold]}${x.pause ? ' · Ampel-Pause' : ''}`;
+    const comboName = (key, x) => `${cap(FREQ_NAME[x.freq])} screenen · ${STRATEGIES[key].never ? 'nie verkaufen' : HOLD_SHORT[x.hold]}`;
     const fin = (v) => (Number.isFinite(v) ? v : -Infinity);
     const renderRank = (key, rows0, all = false) => {
       const never = !!STRATEGIES[key].never;
@@ -287,7 +305,7 @@ export async function renderSimulator(el, data) {
         const r = res.find((x) => x.key === k) || simulate(data, k, { ...opts, exclude: hidden });
         return `${STRATEGIES[k].short} ${fmtPct(r.irrAfter)}`;
       });
-      const isCur = (x) => x.freq === o.freq && (never || String(x.hold) === String(o.hold)) && !!x.pause === !!(o.pause && data.mkt)
+      const isCur = (x) => x.freq === o.freq && (never || String(x.hold) === String(o.hold))
         && (x.freq === 'monthly' || o.shift === 0);
       const shown = all ? rows : rows.slice(0, 10);
       rankOut.innerHTML = String(html`<div class="seg" role="group" aria-label="Sortierung" style="margin:6px 0 8px">
@@ -300,7 +318,7 @@ export async function renderSimulator(el, data) {
             <div class="sub" style="white-space:normal">Gewinn nach allem ${fmtEUR(x.gain, 0)} · größter Rückgang ${fmtPct(x.maxDD, 0)} · ${fmtNum(x.trades, 0)} Orders${x.n > 1 && Number.isFinite(x.min) ? html`<br>je nach Startmonat ${fmtPct(x.min)} bis ${fmtPct(x.max)}` : ''}</div></div>
           <div class="end" style="text-align:right;flex:none"><b style="font-size:18px" class="${((safe ? x.min : x.irrAfter) ?? 0) >= 0 ? 'pos' : 'neg'}">${fmtPct(safe ? x.min : x.irrAfter)}</b><div class="xs muted">${safe ? (x.n > 1 ? 'schlechtester Startmonat' : 'pro Jahr') : 'pro Jahr'}</div>${safe && x.n > 1 ? html`<div class="xs muted">Kachel ${fmtPct(x.irrAfter)}</div>` : ''}</div></div>`)}</div>
         ${!all && rows.length > shown.length ? html`<button class="btn block" id="rankall" style="margin-top:8px">Alle ${rows.length} Kombinationen anzeigen</button>` : ''}
-        <p class="xs muted" style="margin-top:8px">Gewertet mit den Standard-Startmonaten (vierteljährlich Jan/Apr/Jul/Okt, halbjährlich Jan/Jul, jährlich Januar). „Je nach Startmonat“ zeigt die Spanne über alle anderen Startmonate: Liegen die Werte weit auseinander, war viel Timing-Glück dabei.${data.mkt ? ' Ampel-Pause = bei rotem Markt (unter der 200-Tage-Linie) am Screening-Termin alles verkaufen und nichts kaufen.' : ''} Die beste Kombination der Vergangenheit ist oft nicht die beste der Zukunft; Unterschiede von wenigen Zehnteln sind Zufall. Das ist keine Anlageberatung.</p>`);
+        <p class="xs muted" style="margin-top:8px">Gewertet mit den Standard-Startmonaten (vierteljährlich Jan/Apr/Jul/Okt, halbjährlich Jan/Jul, jährlich Januar). „Je nach Startmonat“ zeigt die Spanne über alle anderen Startmonate: Liegen die Werte weit auseinander, war viel Timing-Glück dabei. Die beste Kombination der Vergangenheit ist oft nicht die beste der Zukunft; Unterschiede von wenigen Zehnteln sind Zufall. Das ist keine Anlageberatung.</p>`);
       rankOut.querySelector('#rankall')?.addEventListener('click', () => renderRank(key, rows0, true));
       rankOut.querySelectorAll('[data-mode]').forEach((b) => {
         b.onclick = () => { rankMode = b.dataset.mode; setSetting('rankMode', rankMode); renderRank(key, rows0, all); };
@@ -308,7 +326,7 @@ export async function renderSimulator(el, data) {
       rankOut.querySelectorAll('[data-ri]').forEach((row) => {
         const pick = async () => {
           const x = shown[Number(row.dataset.ri)];
-          o.freq = x.freq; o.shift = 0; o.pause = !!x.pause;
+          o.freq = x.freq; o.shift = 0;
           if (!never) o.hold = x.hold;
           if (!o.strategies.includes(key)) o.strategies = [...o.strategies, key];
           syncForm();
@@ -326,7 +344,7 @@ export async function renderSimulator(el, data) {
       setSetting('rankStrat', key);
       const { freq: _f, hold: _h, shift: _s, pause: _p, strategies: _st, ...rest } = opts;
       const base = { ...rest, exclude: hidden };
-      const ck = `${key}|${data.mkt ? 'm' : ''}|${JSON.stringify(base)}`;
+      const ck = `${key}|${JSON.stringify(base)}`;
       if (rankTok) rankTok.aborted = true;
       const tok = { aborted: false };
       rankTok = tok;
@@ -334,7 +352,7 @@ export async function renderSimulator(el, data) {
       if (!rows) {
         rankOut.innerHTML = '<p class="small muted" style="margin:6px 0"><span class="spinner"></span> Rechne alle Kombinationen … <span id="rankpct">0 %</span></p>';
         rows = await rankCombos(data, key, base, {
-          pauses: data.mkt ? [false, true] : [false], token: tok,
+          token: tok,
           onProgress: (d, t) => {
             if (!rankOut.isConnected) { tok.aborted = true; return; }
             const e = rankOut.querySelector('#rankpct');
@@ -346,8 +364,47 @@ export async function renderSimulator(el, data) {
       }
       renderRank(key, rows);
     };
-    out.querySelector('#rankstrat').onchange = drawRank;
+    out.querySelector('#rankstrat').onchange = () => { drawRank(); drawRob(); };
     drawRank();
+
+    const robOut = out.querySelector('#robout');
+    const robCache = new Map();
+    let robTok = null;
+    const pp = (x) => (x == null ? '–' : `${x > 0 ? '+' : ''}${fmtNum(x * 100, 1)}`);
+    const drawRob = async () => {
+      const key = out.querySelector('#rankstrat').value;
+      const etfKey = out.querySelector('#robetf').value;
+      setSetting('robEtf', etfKey);
+      const { strategies: _st, startYear: _a, endYear: _b, ...rest } = opts;
+      const base = { ...rest, exclude: hidden };
+      const ck = `${key}|${etfKey}|${JSON.stringify(base)}`;
+      if (robTok) robTok.aborted = true;
+      const tok = { aborted: false };
+      robTok = tok;
+      let r = robCache.get(ck);
+      if (!r) {
+        robOut.innerHTML = '<p class="small muted" style="margin:6px 0"><span class="spinner"></span> Rechne alle Zeiträume … <span id="robpct">0 %</span></p>';
+        r = await robustness(data, key, base, etfKey, { token: tok, onProgress: (d, t) => {
+          if (!robOut.isConnected) { tok.aborted = true; return; }
+          const e = robOut.querySelector('#robpct'); if (e) e.textContent = `${Math.round((d / t) * 100)} %`;
+        } });
+        if (!r || tok.aborted || !robOut.isConnected) return;
+        robCache.set(ck, r);
+      }
+      if (!r.n) { robOut.innerHTML = String(note('info', 'Für diesen ETF gibt es im Zeitraum keine Kurse.')); return; }
+      const starts = [...new Set(r.windows.map((w) => w.start))];
+      const ends = [...new Set(r.windows.map((w) => w.end))].sort((a, b) => (a ?? 9999) - (b ?? 9999));
+      const cell = new Map(r.windows.map((w) => [`${w.start}|${w.end}`, w]));
+      const bg = (d) => (d == null ? '' : d >= 0.03 ? 'background:var(--good-bg)' : d > 0 ? 'background:rgba(63,203,110,.07)' : 'background:var(--critical-bg)');
+      const etfName = STRATEGIES[etfKey].short;
+      robOut.innerHTML = String(html`<p class="small" style="margin:6px 0"><b>${STRATEGIES[key].kind === 'etf' ? '' : (key === 's1min4' ? `Minimum Score ab ${String(opts.minScore).replace('.', ',')}` : STRATEGIES[key].short)}</b> schlägt den ${etfName} ETF in <b>${r.beat} von ${r.n}</b> Zeiträumen, um mindestens 3 Prozentpunkte pro Jahr in <b>${r.beat3} von ${r.n}</b>.
+          Schlechtester Zeitraum: ${r.worst.start}–${r.worst.end ?? 'heute'} mit ${pp(r.worst.diff)} Prozentpunkten (${fmtPct(r.worst.v)} statt ${fmtPct(r.worst.etf)}).</p>
+        <div class="table-wrap"><table class="xs"><thead><tr><th class="sticky">Start ↓ Ende →</th>${ends.map((e) => html`<th class="n">${e ?? 'heute'}</th>`)}</tr></thead>
+        <tbody>${starts.map((s) => html`<tr><td class="sticky">${s}</td>${ends.map((e) => { const w = cell.get(`${s}|${e}`); return w ? html`<td class="n" style="${bg(w.diff)}">${pp(w.diff)}</td>` : html`<td></td>`; })}</tr>`)}</tbody></table></div>
+        <p class="xs muted" style="margin-top:8px">Zahl = Vorsprung gegenüber dem ETF in Prozentpunkten pro Jahr (Deine Rendite pro Jahr, nach allem). Grün = mindestens 3 Punkte besser, hellgrün = besser, rot = schlechter. Start im Januar, Ende im Dezember des Endjahres. Kurze Zeiträume schwanken stark; vergangene Ergebnisse sind keine Garantie. Das ist keine Anlageberatung.</p>`);
+    };
+    out.querySelector('#robetf').onchange = drawRob;
+    drawRob();
   };
 
   const num = (v, d) => { const x = parseDec(String(v)); return Number.isFinite(x) && x >= 0 ? x : d; };
@@ -355,7 +412,6 @@ export async function renderSimulator(el, data) {
     const t = e.target;
     if (!t.name) return;
     if (t.name === 'biasCorr') o.biasCorr = !!t.checked;
-    else if (t.name === 'pause') o.pause = !!t.checked;
     else if (t.name === 'freq') {
       o.freq = t.value;
       if (o.shift >= (FREQ_STEP[o.freq] || 1)) o.shift = 0;
@@ -363,7 +419,8 @@ export async function renderSimulator(el, data) {
       f.hidden = o.freq === 'monthly';
       f.querySelector('select').innerHTML = String(shiftOpts(o.freq, o.shift));
     } else if (t.name === 'shift') o.shift = Number(t.value) || 0;
-    else if (t.name === 'hold' || t.name === 'budgetMode') o[t.name] = t.value;
+    else if (t.name === 'hold' || t.name === 'budgetMode' || t.name === 'redRule') o[t.name] = t.value;
+    else if (t.name === 'redEtf') { o.redEtf = t.value; const rf = el.querySelector('#redrulef'); if (rf) rf.hidden = !o.redEtf; }
     else if (t.name === 'startYear') o.startYear = Number(t.value);
     else if (t.name === 'endYear') o.endYear = t.value ? Number(t.value) : null;
     else if (t.name === 'budgetMonths') o.budgetMonths = t.value ? Number(t.value) : null;
@@ -410,7 +467,7 @@ function showCalc(r, data) {
   parts.push('<h3>1. Was im Depot liegt</h3>' + tbl([
     row('Konto (nicht angelegtes Geld)', e(c.cash)),
     ...(r.open.length ? [row(`Aktien (${r.open.length} Positionen)`, e(c.stockVal))] : []),
-    ...(c.etfVal > 0 ? [row(isEtf ? 'ETF-Anteile' : 'MSCI World ETF', e(c.etfVal))] : []),
+    ...(c.etfVal > 0 ? [row('ETF-Anteile', e(c.etfVal))] : []),
     row('<b>Vermögen</b> (Wert auf der Kachel)', `<b>${e(c.final)}</b>`, 'sum'),
   ]));
   parts.push('<h3>2. Kosten, wenn du alles verkaufst</h3>' + tbl([

@@ -241,8 +241,7 @@ class Context:
             self.dates = [d for d in self.dates if d.strftime("%Y-%m") >= first]
         self.signals = {}
         self.benchmarks = benchmarks
-        # Marktproxy: gleichgewichtetes Universum (Landeswährungen), tägliche Durchschnittsrendite; 200-Tage-Linie
-        # (dieselbe Reihe wie die Marktphasen-Ampel im Live-Screening, core.ew_market)
+        # Marktproxy: gleichgewichtetes Universum (Landeswährungen), tägliche Durchschnittsrendite
         self.market, self.market_ma = core.ew_market(panel.adj)
         dret = self.market.pct_change()
         vol3m = dret.rolling(63, min_periods=50).std() * math.sqrt(250)
@@ -624,8 +623,34 @@ def run_backtest(ctx: Context, log=print) -> dict:
     }
 
 
+def _triggers(ctx: Context, series: dict) -> dict:
+    """Wie liefen Momentum und Markt im Monat nach einem roten bzw. grünen Stichtag (METHODIK §7b)?
+    Durchschnittliche Monatsrendite je Variante, getrennt nach Zustand am vorherigen Monatsende."""
+    states = core.market_states(ctx.market, ctx.market_ma, ctx.dates)
+    per = pd.PeriodIndex([d.to_period("M") for d in ctx.dates])
+    res = {}
+    for trig in ("ma", "panic"):
+        st = pd.Series([x[trig] for x in states], index=per)
+        row = {"red_months": int((st == 0).sum() if trig == "ma" else (st == 1).sum()),
+               "red_list": [str(p) for p, v in st.items() if (v == 0 if trig == "ma" else v == 1)], "returns": {}}
+        for k in ("ew_universe", "msci_world_eur", "sp500_eur", "app_top10", "ra_top10", "m612_top10"):
+            s = series.get(k)
+            if s is None or not len(s):
+                continue
+            mon = s.groupby([s.index.year, s.index.month]).tail(1)
+            r = mon.pct_change().dropna()
+            prev = pd.PeriodIndex([d.to_period("M") - 1 for d in r.index])
+            sv = st.reindex(prev).values
+            red = r[(sv == 0) if trig == "ma" else (sv == 1)]
+            green = r[(sv == 1) if trig == "ma" else (sv == 0)]
+            row["returns"][k] = {"red_avg_month": _f(red.mean()) if len(red) else None, "red_n": int(len(red)),
+                                 "green_avg_month": _f(green.mean()) if len(green) else None, "green_n": int(len(green))}
+        res[trig] = row
+    return res
+
+
 def _regimes(ctx: Context, series: dict, ew_month: pd.Series) -> dict:
-    out = {"periods": [], "bull_bear": {}}
+    out = {"periods": [], "bull_bear": {}, "triggers": _triggers(ctx, series)}
     for name, a, b in NAMED_PERIODS:
         a, b = pd.Timestamp(a), pd.Timestamp(b)
         row = {"name": name, "start": a.strftime("%Y-%m-%d"), "end": b.strftime("%Y-%m-%d"), "returns": {}}
