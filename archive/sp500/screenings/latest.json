@@ -2,7 +2,7 @@
  "asof": "2026-12-01",
  "methodology_version": "1.0.0",
  "params_hash": "9e9068d7afa0",
- "pipeline_version": "0.9.15",
+ "pipeline_version": "0.9.18",
  "status": "ok",
  "candidates": [
   "OKTA",
@@ -31,11 +31,7 @@
   "vol_shock_threshold": 0.37179,
   "vol_shock": false,
   "bear_state": false,
-  "breadth_above_ma200": 0.61741,
-  "ew_above_ma200": true,
-  "ew_dist_ma200": 0.058502,
-  "ew_date": "2026-12-01",
-  "ew_stocks": 503
+  "breadth_above_ma200": 0.61741
  },
  "universe": {
   "source": "iShares Core S&P 500 (Bestandsliste)",

@@ -2,7 +2,7 @@
  "asof": "2026-12-01",
  "methodology_version": "1.0.0",
  "params_hash": "9e9068d7afa0",
- "pipeline_version": "0.9.15",
+ "pipeline_version": "0.9.18",
  "status": "ok",
  "candidates": [
   "1303.TW",
@@ -31,35 +31,31 @@
   "vol_shock_threshold": 0.37179,
   "vol_shock": false,
   "bear_state": false,
-  "breadth_above_ma200": 0.59195,
-  "ew_above_ma200": true,
-  "ew_dist_ma200": 0.034786,
-  "ew_date": "2026-12-01",
-  "ew_stocks": 1866
+  "breadth_above_ma200": 0.58827
  },
  "universe": {
   "source": "iShares MSCI ACWI",
   "as_of": "Nov 30, 2026",
   "size": 1921,
   "priced": 1866,
-  "eligible": 1740,
+  "eligible": 1739,
   "excluded_by_reason": {
    "duplicate": 10,
-   "short_history": 34,
+   "short_history": 33,
    "jump": 2,
-   "penny": 62,
+   "penny": 63,
    "gaps": 8,
    "liquidity": 10,
    "zero_volume": 22,
    "crosscheck": 10,
-   "no_data": 55
+   "no_data": 56
   },
   "watchlist": [],
   "kind": "acwi",
   "size_index": 2120,
   "tradable": {
    "checked": true,
-   "source": "Deutsche Börse, Stand 2026-12-01",
+   "source": "Deutsche Börse, Stand 2026-12-02",
    "kept": 1921,
    "removed": 0,
    "removed_examples": [],
@@ -74,7 +70,7 @@
   [
    "009150.KS",
    "Samsung Electro Mechanics",
-   2.9697,
+   2.9689,
    21,
    3.9263,
    0.4375
@@ -82,7 +78,7 @@
   [
    "1303.TW",
    "Nan Ya Plastics Corp",
-   7.6939,
+   7.6925,
    1,
    6.167,
    2.3195
@@ -90,7 +86,7 @@
   [
    "1548.HK",
    "Genscript Biotech Corp",
-   2.3573,
+   2.3566,
    46,
    1.1752,
    1.5525
@@ -98,7 +94,7 @@
   [
    "2059.TW",
    "King Slide Works",
-   2.4705,
+   2.4697,
    40,
    1.3562,
    1.4767
@@ -106,7 +102,7 @@
   [
    "2395.TW",
    "Advantech",
-   3.0763,
+   3.0755,
    18,
    1.2157,
    0.9322
@@ -114,7 +110,7 @@
   [
    "2408.TW",
    "Nanya Technology Corp",
-   2.4942,
+   2.4934,
    37,
    2.4412,
    1.1158
@@ -122,7 +118,7 @@
   [
    "2412.TW",
    "Chunghwa Telecom Ltd",
-   2.928,
+   2.9272,
    24,
    0.26866,
    0.22202
@@ -130,7 +126,7 @@
   [
    "2880.TW",
    "Hua Nan Financial Holdings",
-   3.4499,
+   3.449,
    9,
    0.8001,
    0.64003
@@ -138,7 +134,7 @@
   [
    "2881.TW",
    "Fubon Financial Holding",
-   3.6494,
+   3.6485,
    7,
    0.83092,
    0.85533
@@ -146,7 +142,7 @@
   [
    "2882.TW",
    "Cathay Financial Holding",
-   2.3661,
+   2.3653,
    45,
    0.87723,
    0.55625
@@ -154,7 +150,7 @@
   [
    "2884.TW",
    "E.Sun Financial Holding",
-   3.4053,
+   3.4044,
    12,
    0.71858,
    0.60527
@@ -162,7 +158,7 @@
   [
    "2885.TW",
    "Yuanta Financial Holding",
-   3.4968,
+   3.4959,
    8,
    1.253,
    0.48905
@@ -170,7 +166,7 @@
   [
    "2886.TW",
    "Mega Financial Holding Ltd",
-   2.9607,
+   2.9599,
    22,
    0.40699,
    0.45377
@@ -178,7 +174,7 @@
   [
    "2890.TW",
    "Sinopac Financial Holdings",
-   3.2042,
+   3.2034,
    15,
    0.90153,
    0.57591
@@ -186,7 +182,7 @@
   [
    "2891.TW",
    "Ctbc Financial Holding",
-   3.0745,
+   3.0737,
    19,
    0.87842,
    0.50309
@@ -194,7 +190,7 @@
   [
    "2892.TW",
    "First Financial Holding Ltd",
-   3.8592,
+   3.8583,
    5,
    0.62252,
    0.60565
@@ -202,7 +198,7 @@
   [
    "3008.TW",
    "Largan Precision Ltd",
-   2.7197,
+   2.7189,
    28,
    1.5277,
    1.1788
@@ -210,7 +206,7 @@
   [
    "3037.TW",
    "Unimicron Technology",
-   3.8147,
+   3.8138,
    6,
    5.0613,
    0.12234
@@ -218,7 +214,7 @@
   [
    "3443.TW",
    "Global Unichip",
-   3.4475,
+   3.4466,
    10,
    4.0129,
    0.80042
@@ -226,7 +222,7 @@
   [
    "3481.TW",
    "Innolux Corp",
-   2.6427,
+   2.6419,
    32,
    2.2731,
    0.81765
@@ -234,7 +230,7 @@
   [
    "3711.TW",
    "Ase Technology Holding",
-   2.2389,
+   2.2382,
    49,
    1.7237,
    0.41026
@@ -242,7 +238,7 @@
   [
    "4502.T",
    "Takeda Pharmaceutical",
-   2.4452,
+   2.4444,
    42,
    0.65791,
    0.29174
@@ -250,7 +246,7 @@
   [
    "4768.T",
    "Otsuka Corp",
-   2.3196,
+   2.3188,
    47,
    0.47611,
    0.55584
@@ -258,7 +254,7 @@
   [
    "5876.TW",
    "Shanghai Commercial",
-   3.0376,
+   3.0367,
    20,
    0.44596,
    0.46632
@@ -266,7 +262,7 @@
   [
    "6098.T",
    "Recruit Holdings",
-   4.3699,
+   4.3689,
    4,
    1.4977,
    1.6104
@@ -274,7 +270,7 @@
   [
    "6446.TW",
    "Pharmaessentia",
-   2.7201,
+   2.7193,
    27,
    1.6536,
    0.9992
@@ -282,7 +278,7 @@
   [
    "ALE.WA",
    "Allegro Sa",
-   3.2071,
+   3.2063,
    14,
    0.72609,
    1.002
@@ -290,7 +286,7 @@
   [
    "BNS.TO",
    "Bank Of Nova Scotia",
-   2.4894,
+   2.4887,
    38,
    0.48311,
    0.25839
@@ -298,7 +294,7 @@
   [
    "DEMANT.CO",
    "Demant",
-   2.5761,
+   2.5753,
    35,
    0.69638,
    0.74833
@@ -306,7 +302,7 @@
   [
    "DSFIR.AS",
    "Dsm Firmenich Ag",
-   2.7174,
+   2.7166,
    29,
    0.56862,
    0.74484
@@ -314,7 +310,7 @@
   [
    "EMSN.SW",
    "Ems-Chemie Holding Ag",
-   2.2863,
+   2.2856,
    48,
    0.56612,
    0.29646
@@ -322,7 +318,7 @@
   [
    "GMAB.CO",
    "Genmab",
-   3.3846,
+   3.3837,
    13,
    1.1284,
    1.3093
@@ -330,7 +326,7 @@
   [
    "GWO.TO",
    "Great West Lifeco Inc",
-   2.6121,
+   2.6113,
    34,
    0.60815,
    0.27447
@@ -338,7 +334,7 @@
   [
    "HPE",
    "Hewlett Packard Enterprise",
-   2.3971,
+   2.3963,
    43,
    1.2966,
    0.93878
@@ -346,7 +342,7 @@
   [
    "LAURUSLABS.NS",
    "Laurus Labs Ltd",
-   4.5751,
+   4.5741,
    3,
    1.5249,
    1.1871
@@ -354,7 +350,7 @@
   [
    "LOTB.BR",
    "Lotus Bakeries Nv",
-   2.2265,
+   2.2258,
    50,
    0.80905,
    0.33475
@@ -362,7 +358,7 @@
   [
    "MOH.AT",
    "Motor Oil (Hellas) Corinth Refiner",
-   4.978,
+   4.977,
    2,
    1.7126,
    0.83628
@@ -370,7 +366,7 @@
   [
    "MOL.BD",
    "Mol Hungarian Oil And Gas",
-   2.7042,
+   2.7034,
    31,
    0.79547,
    0.28496
@@ -378,7 +374,7 @@
   [
    "MPC",
    "Marathon Petroleum",
-   3.1179,
+   3.117,
    17,
    1.3198,
    0.81861
@@ -386,7 +382,7 @@
   [
    "MU",
    "Micron Technology",
-   2.5736,
+   2.5728,
    36,
    2.9583,
    0.63224
@@ -394,7 +390,7 @@
   [
    "NTRA",
    "Natera",
-   2.4571,
+   2.4564,
    41,
    1.0826,
    0.99875
@@ -402,7 +398,7 @@
   [
    "O39.SI",
    "Oversea-Chinese Banking",
-   3.412,
+   3.4111,
    11,
    0.79172,
    0.35751
@@ -410,7 +406,7 @@
   [
    "OKTA",
    "Okta Class A",
-   3.16,
+   3.1591,
    16,
    1.2751,
    1.748
@@ -418,7 +414,7 @@
   [
    "OMV.VI",
    "Omv",
-   2.6371,
+   2.6363,
    33,
    0.72417,
    0.36042
@@ -426,7 +422,7 @@
   [
    "PSX",
    "Phillips 66",
-   2.7061,
+   2.7053,
    30,
    1.139,
    0.62549
@@ -434,7 +430,7 @@
   [
    "REP.MC",
    "Repsol",
-   2.4809,
+   2.4801,
    39,
    1.0467,
    0.38312
@@ -442,7 +438,7 @@
   [
    "RPRX",
    "Royalty Pharma Plc Class A",
-   2.9287,
+   2.9278,
    23,
    0.82426,
    0.36949
@@ -450,7 +446,7 @@
   [
    "SN",
    "Sharkninja",
-   2.8257,
+   2.8249,
    26,
    1.4327,
    0.81422
@@ -458,7 +454,7 @@
   [
    "SOON.SW",
    "Sonova Holding Ag",
-   2.3928,
+   2.392,
    44,
    0.33009,
    0.69835
@@ -466,7 +462,7 @@
   [
    "VLO",
    "Valero Energy Corp",
-   2.8981,
+   2.8973,
    25,
    1.407,
    0.63289
