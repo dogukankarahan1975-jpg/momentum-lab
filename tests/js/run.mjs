@@ -9,7 +9,7 @@ import { parseStage2 } from '../../app/js/data.js';
 import { fmtSignal, stage2Usable } from '../../app/js/stage2.js';
 import { applyHiddenScreen, applyHiddenStage2 } from '../../app/js/hidden.js';
 import { holdEnd, holdStatus, buildICS, splitBuy, nextScreeningDay } from '../../app/js/holding.js';
-import { simulate as simRun, irr as simIrr, monthList, allowance as simAllowance, screenMonths, isScreenMonth, freqText, rankCombos, FREQ_STEP } from '../../app/js/simulator.js';
+import { simulate as simRun, irr as simIrr, monthList, allowance as simAllowance, screenMonths, isScreenMonth, freqText, rankCombos, robustness, FREQ_STEP } from '../../app/js/simulator.js';
 
 let passed = 0, failed = 0;
 const pending = [];   // asynchrone Tests (z. B. Rangliste) werden am Ende abgewartet
@@ -528,6 +528,24 @@ test('Simulator: Gewinner halten monatlich – jeden Monat ein Kauf der Nr. 1, T
   const q = simRun(d, 'hold1', { ...simOpts, freq: 'quarterly' });
   assert.ok(q.months.some((m) => !m.screen));             // Zwischenmonate: kein Termin (nicht „keine Aktie“)
   assert.ok(q.months.filter((m) => m.screen).every((m) => m.n === 1));
+});
+
+test('Robustheit: jeder Zeitraum ab 3 Jahren, Vorsprung = Strategie minus ETF (nach allem)', async () => {
+  // 37 Monate ab Jan. 2010 (bis Jan. 2013) → 2010–2012, 2010–heute, 2011–heute (Startjahr bis drittes Kalenderjahr)
+  const d = simData();
+  const K = 37;
+  const pts = Array.from({ length: K + 1 }, (_, k) => new Date(Date.UTC(2010, k, 2)).toISOString().slice(0, 10));
+  const long = { ...d, signal_dates: pts.slice(0, K), points: pts, px: [pts.map((_, k) => 100 * 1.02 ** k), pts.map((_, k) => 100 * 0.97 ** k), pts.map(() => 50)],
+    rank: pts.slice(0, K).map(() => [0, 1, 2]), cand: pts.slice(0, K).map(() => [0]), s2: pts.slice(0, K).map(() => [0]), hold: pts.slice(0, K).map(() => '000'),
+    bench: { msci_world: { name: 'W', start: pts[0], px: pts.map((_, k) => 10 * 1.01 ** k) }, sp500: { name: 'S', start: pts[0], px: pts.map(() => 20) } } };
+  const o = { ...simOpts, rest: 'top' };
+  const r = await robustness(long, 's1top5', o, 'world');
+  assert.deepEqual(r.windows.map((w) => [w.start, w.end]), [[2010, 2012], [2010, null], [2011, null]]);
+  const w = r.windows[0];
+  near(w.diff, simRun(long, 's1top5', { ...o, startYear: 2010, endYear: 2012 }).irrAfter - simRun(long, 'world', { ...o, startYear: 2010, endYear: 2012 }).irrAfter, 1e-12);
+  assert.equal(r.n, 3);
+  assert.equal(r.beat, r.windows.filter((x) => x.diff > 0).length);
+  assert.equal(await robustness(long, 's1top5', o, 'world', { token: { aborted: true } }), null);
 });
 
 test('Rangliste: alle Kombinationen, sortiert nach Rendite nach allem, Wert = Kachel, Spanne über alle Startmonate', async () => {

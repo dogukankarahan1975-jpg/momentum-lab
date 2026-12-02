@@ -2,7 +2,7 @@
 import { lineChart } from '../charts.js';
 import { fmtDate, fmtEUR, fmtNum, fmtPct, parseDec } from '../fmt.js';
 import { getHidden } from '../hidden.js';
-import { FREQ_LABEL, FREQ_NAME, FREQ_STEP, freqText, monthsText, BUDGET_LABEL, DEFAULTS, HOLD_LABEL, HOLD_SHORT, REST_LABEL, STRATEGIES, monthList, rankCombos, simulate, startIndex } from '../simulator.js';
+import { FREQ_LABEL, FREQ_NAME, FREQ_STEP, freqText, monthsText, BUDGET_LABEL, DEFAULTS, HOLD_LABEL, HOLD_SHORT, REST_LABEL, STRATEGIES, monthList, rankCombos, robustness, simulate, startIndex } from '../simulator.js';
 import { getSetting, setSetting } from '../store.js';
 import { esc, html, note, openSheet, toast } from '../ui.js';
 
@@ -170,6 +170,14 @@ export async function renderSimulator(el, data) {
         <p class="small" style="margin-top:0">Rechnet für eine Strategie alle Kombinationen aus <b>wie oft screenen</b> und <b>wie lange halten</b>, mit deinen Einstellungen oben (Zeitraum, Budget, Kosten, Steuern). Sortiert nach <b>Deine Rendite pro Jahr, nach allem</b> (der fette Wert auf der Kachel). Antippen übernimmt die Kombination.</p>
         <label class="field"><span>Strategie</span><select id="rankstrat">${rankable.map((k) => html`<option value="${k}" ${k === rankKey ? 'selected' : ''}>${stratName(k)}</option>`)}</select></label>
         <div id="rankout"></div>
+      </div>`);
+    // Robustheit: gewinnt die eingestellte Kombination in jedem Zeitraum gegen den ETF?
+    const robEtf = (await getSetting('robEtf', 'sp500')) === 'world' ? 'world' : 'sp500';
+    parts.push(html`<h3>Robustheit: Gewinnt das in jedem Zeitraum?</h3>
+      <div class="panel">
+        <p class="small" style="margin-top:0">Die oben eingestellte Kombination (Screening: ${freqText(o.freq, o.shift)}, ${HOLD_LABEL[o.hold]}) für die Strategie aus „Beste Kombination finden“ in <b>allen Zeiträumen ab 3 Jahren</b> (jedes Start- und Endjahr), gegen einen ETF-Sparplan mit denselben Einzahlungen. Beide nach Verkauf, Kosten und Steuern.</p>
+        <label class="field"><span>Vergleich mit</span><select id="robetf"><option value="sp500" ${robEtf === 'sp500' ? 'selected' : ''}>S&P 500 ETF</option><option value="world" ${robEtf === 'world' ? 'selected' : ''}>MSCI World ETF</option></select></label>
+        <div id="robout"></div>
       </div>`);
     // Jahresübersicht
     parts.push(html`<h3>Jahr für Jahr</h3>
@@ -340,8 +348,47 @@ export async function renderSimulator(el, data) {
       }
       renderRank(key, rows);
     };
-    out.querySelector('#rankstrat').onchange = drawRank;
+    out.querySelector('#rankstrat').onchange = () => { drawRank(); drawRob(); };
     drawRank();
+
+    const robOut = out.querySelector('#robout');
+    const robCache = new Map();
+    let robTok = null;
+    const pp = (x) => (x == null ? '–' : `${x > 0 ? '+' : ''}${fmtNum(x * 100, 1)}`);
+    const drawRob = async () => {
+      const key = out.querySelector('#rankstrat').value;
+      const etfKey = out.querySelector('#robetf').value;
+      setSetting('robEtf', etfKey);
+      const { strategies: _st, startYear: _a, endYear: _b, ...rest } = opts;
+      const base = { ...rest, exclude: hidden };
+      const ck = `${key}|${etfKey}|${JSON.stringify(base)}`;
+      if (robTok) robTok.aborted = true;
+      const tok = { aborted: false };
+      robTok = tok;
+      let r = robCache.get(ck);
+      if (!r) {
+        robOut.innerHTML = '<p class="small muted" style="margin:6px 0"><span class="spinner"></span> Rechne alle Zeiträume … <span id="robpct">0 %</span></p>';
+        r = await robustness(data, key, base, etfKey, { token: tok, onProgress: (d, t) => {
+          if (!robOut.isConnected) { tok.aborted = true; return; }
+          const e = robOut.querySelector('#robpct'); if (e) e.textContent = `${Math.round((d / t) * 100)} %`;
+        } });
+        if (!r || tok.aborted || !robOut.isConnected) return;
+        robCache.set(ck, r);
+      }
+      if (!r.n) { robOut.innerHTML = String(note('info', 'Für diesen ETF gibt es im Zeitraum keine Kurse.')); return; }
+      const starts = [...new Set(r.windows.map((w) => w.start))];
+      const ends = [...new Set(r.windows.map((w) => w.end))].sort((a, b) => (a ?? 9999) - (b ?? 9999));
+      const cell = new Map(r.windows.map((w) => [`${w.start}|${w.end}`, w]));
+      const bg = (d) => (d == null ? '' : d >= 0.03 ? 'background:var(--good-bg)' : d > 0 ? 'background:rgba(63,203,110,.07)' : 'background:var(--critical-bg)');
+      const etfName = STRATEGIES[etfKey].short;
+      robOut.innerHTML = String(html`<p class="small" style="margin:6px 0"><b>${STRATEGIES[key].kind === 'etf' ? '' : (key === 's1min4' ? `Minimum Score ab ${String(opts.minScore).replace('.', ',')}` : STRATEGIES[key].short)}</b> schlägt den ${etfName} ETF in <b>${r.beat} von ${r.n}</b> Zeiträumen, um mindestens 3 Prozentpunkte pro Jahr in <b>${r.beat3} von ${r.n}</b>.
+          Schlechtester Zeitraum: ${r.worst.start}–${r.worst.end ?? 'heute'} mit ${pp(r.worst.diff)} Prozentpunkten (${fmtPct(r.worst.v)} statt ${fmtPct(r.worst.etf)}).</p>
+        <div class="table-wrap"><table class="xs"><thead><tr><th class="sticky">Start ↓ Ende →</th>${ends.map((e) => html`<th class="n">${e ?? 'heute'}</th>`)}</tr></thead>
+        <tbody>${starts.map((s) => html`<tr><td class="sticky">${s}</td>${ends.map((e) => { const w = cell.get(`${s}|${e}`); return w ? html`<td class="n" style="${bg(w.diff)}">${pp(w.diff)}</td>` : html`<td></td>`; })}</tr>`)}</tbody></table></div>
+        <p class="xs muted" style="margin-top:8px">Zahl = Vorsprung gegenüber dem ETF in Prozentpunkten pro Jahr (Deine Rendite pro Jahr, nach allem). Grün = mindestens 3 Punkte besser, hellgrün = besser, rot = schlechter. Start im Januar, Ende im Dezember des Endjahres. Kurze Zeiträume schwanken stark; vergangene Ergebnisse sind keine Garantie. Das ist keine Anlageberatung.</p>`);
+    };
+    out.querySelector('#robetf').onchange = drawRob;
+    drawRob();
   };
 
   const num = (v, d) => { const x = parseDec(String(v)); return Number.isFinite(x) && x >= 0 ? x : d; };

@@ -569,3 +569,35 @@ export async function rankCombos(data, key, opts, { onProgress = null, token = n
   onProgress?.(total, total);
   return rows.sort((a, b) => (Number.isFinite(b.irrAfter) ? b.irrAfter : -Infinity) - (Number.isFinite(a.irrAfter) ? a.irrAfter : -Infinity));
 }
+
+/**
+ * Robustheit: dieselbe Einstellung über alle Zeiträume von mindestens 3 Kalenderjahren (Start Jan. des Startjahres,
+ * Ende Dez. des Endjahres oder heute) gegen einen ETF-Sparplan mit denselben Einzahlungen, jeweils nach Verkauf,
+ * Kosten und Steuern (irrAfter). Nur Zeiträume, in denen der ETF ab dem Start Kurse hat.
+ */
+export async function robustness(data, key, opts, etfKey = 'sp500', { onProgress = null, token = null } = {}) {
+  const fy = Number(data.signal_dates[0].slice(0, 4));
+  const ly = Number(data.points[data.points.length - 1].slice(0, 4));
+  const bpx = data.bench?.[STRATEGIES[etfKey]?.bench]?.px || [];
+  const wins = [];
+  for (let s = fy; s <= ly - 2; s++) {
+    if (!(bpx[startIndex(data, s)] > 0)) continue;
+    for (let e = s + 2; e <= ly - 1; e++) wins.push([s, e]);
+    wins.push([s, null]);
+  }
+  const out = [];
+  let last = Date.now();
+  for (const [i, [s, e]] of wins.entries()) {
+    if (token?.aborted) return null;
+    const o = { ...opts, startYear: s, endYear: e };
+    const v = simulate(data, key, o).irrAfter;
+    const etf = simulate(data, etfKey, o).irrAfter;
+    out.push({ start: s, end: e, v, etf, diff: Number.isFinite(v) && Number.isFinite(etf) ? v - etf : null });
+    if (Date.now() - last > 40) { onProgress?.(i + 1, wins.length); await new Promise((r) => setTimeout(r, 0)); last = Date.now(); }
+  }
+  const ok = out.filter((x) => x.diff != null);
+  return {
+    windows: out, n: ok.length, beat: ok.filter((x) => x.diff > 0).length, beat3: ok.filter((x) => x.diff >= 0.03).length,
+    worst: ok.reduce((a, x) => (!a || x.diff < a.diff ? x : a), null), best: ok.reduce((a, x) => (!a || x.diff > a.diff ? x : a), null),
+  };
+}
