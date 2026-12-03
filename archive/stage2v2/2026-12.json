@@ -1,13 +1,13 @@
 {
- "asof": "2026-12-01",
+ "asof": "2026-12-02",
  "stage2_version": "2.0.0",
  "status": "ok",
  "buy": [
   "LAURUSLABS.NS",
+  "ALE.WA",
   "2885.TW",
   "MOH.AT",
-  "3037.TW",
-  "1303.TW"
+  "3037.TW"
  ],
  "ranking": [
   {
@@ -15,16 +15,25 @@
    "name": "Laurus Labs Ltd",
    "stage1_rank": 3,
    "stage2_rank": 1,
-   "score": 8.485,
+   "score": 8.663,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "ALE.WA",
+   "name": "Allegro Sa",
+   "stage1_rank": 7,
+   "stage2_rank": 2,
+   "score": 7.575,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "2885.TW",
    "name": "Yuanta Financial Holding",
-   "stage1_rank": 8,
-   "stage2_rank": 2,
-   "score": 7.851,
+   "stage1_rank": 6,
+   "stage2_rank": 3,
+   "score": 7.46,
    "decision": "TOP5",
    "price_only": false
   },
@@ -32,17 +41,17 @@
    "symbol": "MOH.AT",
    "name": "Motor Oil (Hellas) Corinth Refiner",
    "stage1_rank": 2,
-   "stage2_rank": 3,
-   "score": 6.955,
+   "stage2_rank": 4,
+   "score": 7.289,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "3037.TW",
    "name": "Unimicron Technology",
-   "stage1_rank": 6,
-   "stage2_rank": 4,
-   "score": 6.927,
+   "stage1_rank": 4,
+   "stage2_rank": 5,
+   "score": 7.12,
    "decision": "TOP5",
    "price_only": false
   },
@@ -50,53 +59,44 @@
    "symbol": "1303.TW",
    "name": "Nan Ya Plastics Corp",
    "stage1_rank": 1,
-   "stage2_rank": 5,
-   "score": 6.45,
-   "decision": "TOP5",
-   "price_only": false
-  },
-  {
-   "symbol": "2892.TW",
-   "name": "First Financial Holding Ltd",
-   "stage1_rank": 5,
    "stage2_rank": 6,
-   "score": 5.955,
-   "decision": "REST",
-   "price_only": false
-  },
-  {
-   "symbol": "6098.T",
-   "name": "Recruit Holdings",
-   "stage1_rank": 4,
-   "stage2_rank": 7,
-   "score": 5.788,
+   "score": 6.272,
    "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "3443.TW",
    "name": "Global Unichip",
-   "stage1_rank": 10,
+   "stage1_rank": 8,
+   "stage2_rank": 7,
+   "score": 5.973,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "6098.T",
+   "name": "Recruit Holdings",
+   "stage1_rank": 5,
    "stage2_rank": 8,
-   "score": 5.674,
+   "score": 5.915,
    "decision": "REST",
    "price_only": false
   },
   {
-   "symbol": "2880.TW",
-   "name": "Hua Nan Financial Holdings",
-   "stage1_rank": 9,
+   "symbol": "GMAB.CO",
+   "name": "Genmab",
+   "stage1_rank": 10,
    "stage2_rank": 9,
-   "score": 5.222,
+   "score": 5.679,
    "decision": "REST",
    "price_only": false
   },
   {
-   "symbol": "2881.TW",
-   "name": "Fubon Financial Holding",
-   "stage1_rank": 7,
+   "symbol": "O39.SI",
+   "name": "Oversea-Chinese Banking",
+   "stage1_rank": 9,
    "stage2_rank": 10,
-   "score": 4.736,
+   "score": 4.673,
    "decision": "REST",
    "price_only": false
   }

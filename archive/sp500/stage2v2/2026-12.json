@@ -1,5 +1,5 @@
 {
- "asof": "2026-12-01",
+ "asof": "2026-12-02",
  "stage2_version": "2.0.0",
  "status": "ok",
  "buy": [
@@ -7,15 +7,15 @@
   "MPC",
   "VLO",
   "PSX",
-  "HPE"
+  "SN"
  ],
  "ranking": [
   {
    "symbol": "EXPD",
    "name": "Expeditors International Of Washin",
-   "stage1_rank": 10,
+   "stage1_rank": 8,
    "stage2_rank": 1,
-   "score": 7.891,
+   "score": 8.067,
    "decision": "TOP5",
    "price_only": false
   },
@@ -24,7 +24,7 @@
    "name": "Marathon Petroleum",
    "stage1_rank": 2,
    "stage2_rank": 2,
-   "score": 7.585,
+   "score": 7.533,
    "decision": "TOP5",
    "price_only": false
   },
@@ -33,7 +33,7 @@
    "name": "Valero Energy Corp",
    "stage1_rank": 3,
    "stage2_rank": 3,
-   "score": 7.432,
+   "score": 7.4,
    "decision": "TOP5",
    "price_only": false
   },
@@ -42,34 +42,52 @@
    "name": "Phillips 66",
    "stage1_rank": 4,
    "stage2_rank": 4,
-   "score": 6.99,
+   "score": 6.9,
    "decision": "TOP5",
    "price_only": false
   },
   {
-   "symbol": "HPE",
-   "name": "Hewlett Packard Enterprise",
-   "stage1_rank": 8,
+   "symbol": "SN",
+   "name": "Sharkninja",
+   "stage1_rank": 1,
    "stage2_rank": 5,
-   "score": 5.476,
+   "score": 6.5,
    "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "KO",
+   "name": "Coca-Cola",
+   "stage1_rank": 9,
+   "stage2_rank": 6,
+   "score": 5.167,
+   "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "OKTA",
    "name": "Okta Class A",
-   "stage1_rank": 1,
-   "stage2_rank": 6,
-   "score": 5.289,
+   "stage1_rank": 5,
+   "stage2_rank": 7,
+   "score": 5.133,
    "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "CRL",
    "name": "Charles River Laboratories Interna",
+   "stage1_rank": 10,
+   "stage2_rank": 8,
+   "score": 4.867,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "MU",
+   "name": "Micron Technology",
    "stage1_rank": 6,
-   "stage2_rank": 7,
-   "score": 4.949,
+   "stage2_rank": 9,
+   "score": 4.283,
    "decision": "REST",
    "price_only": false
   },
@@ -77,26 +95,8 @@
    "symbol": "RVTY",
    "name": "Revvity",
    "stage1_rank": 7,
-   "stage2_rank": 8,
-   "score": 4.643,
-   "decision": "REST",
-   "price_only": false
-  },
-  {
-   "symbol": "MU",
-   "name": "Micron Technology",
-   "stage1_rank": 5,
-   "stage2_rank": 9,
-   "score": 4.524,
-   "decision": "REST",
-   "price_only": false
-  },
-  {
-   "symbol": "CRWD",
-   "name": "Crowdstrike Holdings Class A",
-   "stage1_rank": 9,
    "stage2_rank": 10,
-   "score": 3.282,
+   "score": 4.167,
    "decision": "REST",
    "price_only": false
   }
