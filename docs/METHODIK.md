@@ -131,6 +131,8 @@ Rangliste „Beste Kombination finden“ (ab 0.9.15): für eine Strategie alle K
 
 Robustheit (ab 0.9.17): die eingestellte Kombination in allen Zeiträumen ab drei Kalenderjahren (Start Januar, Ende Dezember oder heute) gegen einen ETF-Sparplan mit denselben Einzahlungen; Vergleich jeweils der Rendite p. a. nach Schlussverkauf, Kosten und Steuern. Zeigt, wie oft die Strategie den ETF geschlagen hat und den schlechtesten Zeitraum.
 
+Kauftag am 15. (ab 0.9.19, Option): Die Screening-Listen bleiben die vom Monatsende (nur Kurse bis dahin). Ausgeführt und bewertet wird am ersten Handelstag ab dem 15. des Folgemonats, zum Schlusskurs in EUR; Dividenden, Kursende-Markierungen und ETF-Linien werden für diese Termine eigens berechnet. Kein Blick in die Zukunft, nur späterer Handel.
+
 ### 7b. ETF-Wechsel in roten Phasen (ab 0.9.18, Test)
 Frage des Eigentümers: Lässt sich eine Phase erkennen, in der Momentum schwach läuft, und soll man dann statt Momentum-Aktien den ETF besparen? Zwei vorab festgelegte Auslöser, beide nur mit Daten bis zum jeweiligen Monatsende; Markt = alle Aktien der Liste gleich gewichtet (`core.ew_market`):
 - **200-Tage-Linie:** rot, wenn der Markt unter dem Durchschnitt der letzten 200 Handelstage liegt (Trendfilter, vgl. Faber 2007).

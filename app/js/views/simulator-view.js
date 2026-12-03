@@ -2,7 +2,7 @@
 import { lineChart } from '../charts.js';
 import { fmtDate, fmtEUR, fmtNum, fmtPct, parseDec } from '../fmt.js';
 import { getHidden } from '../hidden.js';
-import { FREQ_LABEL, FREQ_NAME, FREQ_STEP, freqText, monthsText, BUDGET_LABEL, DEFAULTS, HOLD_LABEL, HOLD_SHORT, REST_LABEL, STRATEGIES, monthList, rankCombos, robustness, simulate, startIndex } from '../simulator.js';
+import { FREQ_LABEL, FREQ_NAME, FREQ_STEP, freqText, monthsText, BUDGET_LABEL, DEFAULTS, HOLD_LABEL, HOLD_SHORT, REST_LABEL, STRATEGIES, atDay15, monthList, rankCombos, robustness, simulate, startIndex } from '../simulator.js';
 import { getSetting, setSetting } from '../store.js';
 import { esc, html, note, openSheet, toast } from '../ui.js';
 
@@ -19,7 +19,8 @@ function toastFee() {
   import('../ui.js').then((u) => u.toast?.('Gebühr oder Spread unrealistisch hoch – auf Standard zurückgesetzt'));
 }
 
-export async function renderSimulator(el, data) {
+export async function renderSimulator(el, data0) {
+  let data = data0;
   if (!data) {
     el.innerHTML = String(note('info', 'Die Simulator-Daten entstehen beim nächsten Monatswechsel bzw. nach dem nächsten Backtest-Lauf.'));
     return;
@@ -30,6 +31,7 @@ export async function renderSimulator(el, data) {
   o.biasCorr = o.biasCorr === true;
   if (!['', 'sp500', 'world'].includes(o.redEtf) || !data.phase_ma) o.redEtf = '';
   if (!['ma', 'panic'].includes(o.redRule)) o.redRule = 'ma';
+  if (o.buyDay !== '15' || !data.mid) o.buyDay = '1';
   if (!FREQ_LABEL[o.freq]) o.freq = 'monthly';
   if (!(Number.isInteger(o.shift) && o.shift >= 0 && o.shift < (FREQ_STEP[o.freq] || 1))) o.shift = 0;
   if (!(Number.isInteger(o.endYear))) o.endYear = null;
@@ -81,6 +83,11 @@ export async function renderSimulator(el, data) {
       </div>
       <label class="field"><span>Budget der Aktien-Strategien</span><select name="budgetMode">
         ${['reinvest', 'fixed'].map((m) => html`<option value="${m}" ${o.budgetMode === m ? 'selected' : ''}>${m === 'reinvest' ? 'Budget + Verkaufserlöse anlegen' : 'Nur festes Monatsbudget anlegen'}</option>`)}</select></label>
+      ${data.mid ? html`<label class="field"><span>Kauftag</span><select name="buyDay">
+        <option value="1" ${o.buyDay !== '15' ? 'selected' : ''}>Am ersten Handelstag nach dem Screening (Monatsanfang)</option>
+        <option value="15" ${o.buyDay === '15' ? 'selected' : ''}>Am 15. (Screening am Monatsende, Kauf und Verkauf am 15.)</option></select>
+        <div class="hint">Am 15.: dieselben Listen vom Monatsende, aber alle Käufe und Verkäufe zum Kurs am ersten Handelstag ab dem 15. des Monats. Die Liste vom letzten Monatsende fehlt, solange der 15. noch nicht erreicht ist.</div></label>`
+        : html`<p class="xs muted" style="margin:-4px 0 12px">„Kauf am 15.“ gibt es ab dem nächsten Datenlauf.</p>`}
       <label class="field"><span>Wie oft wird gescreent und gekauft?</span><select name="freq">${Object.entries(FREQ_NAME).map(([k, v]) => html`<option value="${k}" ${o.freq === k ? 'selected' : ''}>${v[0].toUpperCase() + v.slice(1)}</option>`)}</select></label>
       <label class="field" id="shiftf" ${o.freq === 'monthly' ? 'hidden' : ''}><span>In welchen Monaten? (testet Timing-Glück)</span><select name="shift">${shiftOpts(o.freq, o.shift)}</select></label>
       <label class="field"><span>Wie lange werden Aktien gehalten?</span><select name="hold">
@@ -116,6 +123,7 @@ export async function renderSimulator(el, data) {
     el.querySelectorAll('#simstrat button[data-k]').forEach((b) => b.setAttribute('aria-pressed', String(o.strategies.includes(b.dataset.k))));
   };
   const run = async () => {
+    data = o.buyDay === '15' ? (atDay15(data0) || data0) : data0;
     const opts = { ...o };
     // gemeinsamer Start: wenn ein Vergleichsindex später beginnt, verschiebt sich der Start für alle
     const notes = [];
@@ -152,7 +160,7 @@ export async function renderSimulator(el, data) {
     const parts = [];
     for (const n of notes) parts.push(note('info', n));
     parts.push(html`<h3>Ergebnis${data.universe ? ` (${data.universe.label})` : ''}: ${opts.initial ? `${fmtEUR(opts.initial, 0)} Startkapital${opts.budget ? ' + ' : ''}` : ''}${opts.budget || !opts.initial ? `${fmtEUR(opts.budget, 0)} pro Monat${opts.budgetMonths ? ` (nur die ersten ${opts.budgetMonths} Monate)` : ''}` : ''} ab ${fmtDate(data.points[k0])}${opts.endYear ? ` bis ${fmtDate(res[0]?.end || data.points[data.points.length - 1])}` : ''}${opts.dyn ? `, +${fmtNum(opts.dyn, 1)} % pro Jahr` : ''}</h3>
-      <p class="xs muted">Screening: ${freqText(opts.freq, opts.shift)}. Haltedauer: ${HOLD_LABEL[opts.hold]}. ${REST_LABEL.top}. Minimum Score: ab ${fmtNum(opts.minScore, 1)}. ${BUDGET_LABEL[opts.budgetMode]}.${opts.redEtf ? ` Rote Phasen (${opts.redRule === 'panic' ? 'Krisenlage' : 'unter 200-Tage-Linie'}): nicht screenen, Geld in ${opts.redEtf === 'sp500' ? 'S&P 500' : 'MSCI World'} ETF.` : ''}</p>
+      <p class="xs muted">Screening: ${freqText(opts.freq, opts.shift)}. Haltedauer: ${HOLD_LABEL[opts.hold]}. ${REST_LABEL.top}. Minimum Score: ab ${fmtNum(opts.minScore, 1)}. ${BUDGET_LABEL[opts.budgetMode]}.${data.day15 ? ' Kauf und Verkauf am 15. (erster Handelstag ab dem 15.).' : ''}${opts.redEtf ? ` Rote Phasen (${opts.redRule === 'panic' ? 'Krisenlage' : 'unter 200-Tage-Linie'}): nicht screenen, Geld in ${opts.redEtf === 'sp500' ? 'S&P 500' : 'MSCI World'} ETF.` : ''}</p>
       <div class="panel"><div id="simchart"></div><p class="xs muted" style="margin:6px 0 0">Depotwert in Euro vor Steuern. Graue Linie = eingezahltes Geld.</p></div>`);
     for (const r of res) {
       const isEtf = r.kind === 'etf';
@@ -419,7 +427,7 @@ export async function renderSimulator(el, data) {
       f.hidden = o.freq === 'monthly';
       f.querySelector('select').innerHTML = String(shiftOpts(o.freq, o.shift));
     } else if (t.name === 'shift') o.shift = Number(t.value) || 0;
-    else if (t.name === 'hold' || t.name === 'budgetMode' || t.name === 'redRule') o[t.name] = t.value;
+    else if (t.name === 'hold' || t.name === 'budgetMode' || t.name === 'redRule' || t.name === 'buyDay') o[t.name] = t.value;
     else if (t.name === 'redEtf') { o.redEtf = t.value; const rf = el.querySelector('#redrulef'); if (rf) rf.hidden = !o.redEtf; }
     else if (t.name === 'startYear') o.startYear = Number(t.value);
     else if (t.name === 'endYear') o.endYear = t.value ? Number(t.value) : null;

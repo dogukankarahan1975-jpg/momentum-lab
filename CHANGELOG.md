@@ -1,5 +1,11 @@
 # Änderungen
 
+## Pipeline 0.9.19 – 03.12.2026
+- Simulator: Option **„Kauftag: am 15.“**. Screening wie bisher am Monatsende, aber alle Käufe, Verkäufe und Bewertungen zum Kurs am ersten Handelstag ab dem 15. des Folgemonats. Gilt auch für die ETF-Sparpläne, Rangliste und Robustheit. Die Liste des letzten Monatsendes fehlt, bis der 15. erreicht ist.
+- Pipeline: zusätzliche Kurse, Dividenden und ETF-Linien zum 15. (`mid` in den Simulator-Dateien). Kurse am Monatsanfang unverändert.
+- „Screening am 15.“ ist nicht umgesetzt: Dafür müsste der gesamte historische Backtest ein zweites Mal gerechnet werden; das sprengt die Zeit des Datenlaufs.
+- Tests: Kauf am 15. von Hand gerechnet (449,09 € bzw. 349,09 €).
+
 ## Pipeline 0.9.18 – 02.12.2026
 - Simulator: **„In roten Phasen: Geld in ETF“** (S&P 500 oder MSCI World). An Screening-Terminen in roter Phase wird nicht gescreent, Budget und Erlöse gehen in den ETF, der Bestand läuft aus. Auslöser wählbar: Markt unter 200-Tage-Linie oder Krisenlage nach Daniel & Moskowitz (24 Monate im Minus + hohe Schwankung). Wirkt auch in Rangliste und Robustheits-Tabelle.
 - Pipeline: rote Phasen je Monat im Simulator (`phase_ma`, `phase_panic`, `core.market_states`); langer Backtest weist für beide Auslöser die Momentum- und Marktrendite nach roten und grünen Monaten aus (`regimes.triggers`).
