@@ -4,10 +4,10 @@
  "status": "ok",
  "buy": [
   "EXPD",
+  "HST",
   "MPC",
   "VLO",
-  "PSX",
-  "SN"
+  "PSX"
  ],
  "ranking": [
   {
@@ -15,7 +15,16 @@
    "name": "Expeditors International Of Washin",
    "stage1_rank": 8,
    "stage2_rank": 1,
-   "score": 8.067,
+   "score": 8.027,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "HST",
+   "name": "Host Hotels & Resorts Reit",
+   "stage1_rank": 10,
+   "stage2_rank": 2,
+   "score": 7.653,
    "decision": "TOP5",
    "price_only": false
   },
@@ -23,8 +32,8 @@
    "symbol": "MPC",
    "name": "Marathon Petroleum",
    "stage1_rank": 2,
-   "stage2_rank": 2,
-   "score": 7.533,
+   "stage2_rank": 3,
+   "score": 7.551,
    "decision": "TOP5",
    "price_only": false
   },
@@ -32,8 +41,8 @@
    "symbol": "VLO",
    "name": "Valero Energy Corp",
    "stage1_rank": 3,
-   "stage2_rank": 3,
-   "score": 7.4,
+   "stage2_rank": 4,
+   "score": 7.381,
    "decision": "TOP5",
    "price_only": false
   },
@@ -41,8 +50,8 @@
    "symbol": "PSX",
    "name": "Phillips 66",
    "stage1_rank": 4,
-   "stage2_rank": 4,
-   "score": 6.9,
+   "stage2_rank": 5,
+   "score": 6.922,
    "decision": "TOP5",
    "price_only": false
   },
@@ -50,17 +59,17 @@
    "symbol": "SN",
    "name": "Sharkninja",
    "stage1_rank": 1,
-   "stage2_rank": 5,
-   "score": 6.5,
-   "decision": "TOP5",
+   "stage2_rank": 6,
+   "score": 6.463,
+   "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "KO",
    "name": "Coca-Cola",
    "stage1_rank": 9,
-   "stage2_rank": 6,
-   "score": 5.167,
+   "stage2_rank": 7,
+   "score": 5.204,
    "decision": "REST",
    "price_only": false
   },
@@ -68,17 +77,8 @@
    "symbol": "OKTA",
    "name": "Okta Class A",
    "stage1_rank": 5,
-   "stage2_rank": 7,
-   "score": 5.133,
-   "decision": "REST",
-   "price_only": false
-  },
-  {
-   "symbol": "CRL",
-   "name": "Charles River Laboratories Interna",
-   "stage1_rank": 10,
    "stage2_rank": 8,
-   "score": 4.867,
+   "score": 5.17,
    "decision": "REST",
    "price_only": false
   },
@@ -87,7 +87,7 @@
    "name": "Micron Technology",
    "stage1_rank": 6,
    "stage2_rank": 9,
-   "score": 4.283,
+   "score": 4.269,
    "decision": "REST",
    "price_only": false
   },
@@ -96,7 +96,7 @@
    "name": "Revvity",
    "stage1_rank": 7,
    "stage2_rank": 10,
-   "score": 4.167,
+   "score": 4.184,
    "decision": "REST",
    "price_only": false
   }

@@ -15,7 +15,7 @@
    "name": "Laurus Labs Ltd",
    "stage1_rank": 3,
    "stage2_rank": 1,
-   "score": 8.635,
+   "score": 8.568,
    "decision": "TOP5",
    "price_only": false
   },
@@ -33,7 +33,7 @@
    "name": "Motor Oil (Hellas) Corinth Refiner",
    "stage1_rank": 2,
    "stage2_rank": 3,
-   "score": 7.31,
+   "score": 7.329,
    "decision": "TOP5",
    "price_only": false
   },
@@ -96,7 +96,7 @@
    "name": "Fubon Financial Holding",
    "stage1_rank": 7,
    "stage2_rank": 10,
-   "score": 4.387,
+   "score": 4.377,
    "decision": "REST",
    "price_only": false
   }

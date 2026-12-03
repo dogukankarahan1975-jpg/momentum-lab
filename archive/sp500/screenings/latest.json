@@ -2,7 +2,7 @@
  "asof": "2026-12-02",
  "methodology_version": "1.0.0",
  "params_hash": "9e9068d7afa0",
- "pipeline_version": "0.9.21",
+ "pipeline_version": "0.9.22",
  "status": "ok",
  "candidates": [
   "SN",
@@ -14,7 +14,7 @@
   "RVTY",
   "EXPD",
   "KO",
-  "CRL"
+  "HST"
  ],
  "top_pick": "SN",
  "market": {
@@ -31,31 +31,32 @@
   "vol_shock_threshold": 0.37179,
   "vol_shock": false,
   "bear_state": false,
-  "breadth_above_ma200": 0.6303
+  "breadth_above_ma200": 0.62857
  },
  "universe": {
   "source": "iShares Core S&P 500 (Bestandsliste)",
-  "as_of": "Dec 01, 2026",
-  "size": 506,
-  "priced": 504,
-  "eligible": 495,
+  "as_of": "Dec 02, 2026",
+  "size": 504,
+  "priced": 502,
+  "eligible": 490,
   "excluded_by_reason": {
    "duplicate": 3,
    "short_history": 5,
    "jump": 1,
+   "crosscheck": 3,
    "no_data": 2
   },
   "watchlist": [],
   "kind": "sp500",
-  "size_index": 506,
+  "size_index": 504,
   "tradable": {
    "checked": true,
    "source": "Deutsche Börse, Stand 2026-12-03",
-   "kept": 506,
+   "kept": 504,
    "removed": 0,
    "removed_examples": [],
    "removed_cn_a": 0,
-   "unchecked": 68,
+   "unchecked": 66,
    "not_found": 2,
    "note": "2 Aktien mit Heimat-ISIN nicht in der Frankfurt-Liste (oft nur als ADR/GDR handelbar) – nur Hinweis, nicht entfernt."
   },
@@ -65,39 +66,47 @@
   [
    "ABBV",
    "Abbvie",
-   1.5674,
-   32,
+   1.5794,
+   29,
    0.36436,
    0.41666
   ],
   [
    "ADP",
    "Automatic Data Processing",
-   1.5058,
-   38,
+   1.5205,
+   37,
    0.18114,
    0.41438
   ],
   [
    "AIZ",
    "Assurant",
-   1.7633,
-   22,
+   1.7734,
+   21,
    0.42429,
    0.29226
   ],
   [
+   "ALL",
+   "Allstate Corp",
+   1.3452,
+   50,
+   0.40506,
+   0.23037
+  ],
+  [
    "AMGN",
    "Amgen Inc",
-   1.9756,
-   19,
+   1.9864,
+   18,
    0.60293,
    0.43019
   ],
   [
    "APA",
    "Apa",
-   1.5735,
+   1.5773,
    30,
    1.2171,
    0.23131
@@ -105,23 +114,23 @@
   [
    "BDX",
    "Becton Dickinson",
-   1.7432,
-   25,
+   1.7538,
+   24,
    0.44892,
    0.3474
   ],
   [
    "BIIB",
    "Biogen",
-   1.595,
-   28,
+   1.6033,
+   27,
    0.61412,
    0.33118
   ],
   [
    "COP",
    "Conocophillips",
-   1.3803,
+   1.3857,
    47,
    0.70458,
    0.20885
@@ -129,63 +138,55 @@
   [
    "CPAY",
    "Corpay",
-   1.3465,
-   49,
+   1.3548,
+   48,
    0.57208,
    0.33224
   ],
   [
-   "CRL",
-   "Charles River Laboratories Interna",
-   2.3328,
-   10,
-   0.88005,
-   1.0421
-  ],
-  [
    "CRWD",
    "Crowdstrike Holdings Class A",
-   2.1356,
-   15,
+   2.1511,
+   13,
    0.78126,
    1.1228
   ],
   [
    "CSX",
    "Csx",
-   1.3436,
-   50,
+   1.3494,
+   49,
    0.45151,
    0.15147
   ],
   [
    "CVX",
    "Chevron",
-   1.4431,
-   41,
+   1.4501,
+   40,
    0.50105,
    0.21629
   ],
   [
    "DELL",
    "Dell Technologies Inc Class C",
-   1.8339,
-   20,
+   1.8433,
+   19,
    1.45,
    0.87455
   ],
   [
    "DGX",
    "Quest Diagnostics Inc",
-   2.1761,
-   12,
+   2.1873,
+   11,
    0.44943,
    0.31191
   ],
   [
    "EXPD",
    "Expeditors International Of Washin",
-   2.3498,
+   2.3599,
    8,
    0.66248,
    0.36924
@@ -193,7 +194,7 @@
   [
    "GILD",
    "Gilead Sciences",
-   1.5678,
+   1.5773,
    31,
    0.45705,
    0.30965
@@ -201,7 +202,7 @@
   [
    "HPE",
    "Hewlett Packard Enterprise",
-   2.1362,
+   2.1473,
    14,
    1.134,
    0.80153
@@ -209,55 +210,55 @@
   [
    "HST",
    "Host Hotels & Resorts Reit",
-   2.2132,
-   11,
+   2.2204,
+   10,
    0.72302,
    0.26782
   ],
   [
    "HUM",
    "Humana",
-   1.5302,
-   36,
+   1.5435,
+   33,
    0.49454,
    0.76455
   ],
   [
    "IFF",
    "International Flavors & Fragrances",
-   1.4326,
-   42,
+   1.4416,
+   41,
    0.53623,
    0.34982
   ],
   [
    "ILMN",
    "Illumina",
-   1.7449,
-   24,
+   1.7557,
+   23,
    0.83406,
    0.66873
   ],
   [
    "JNJ",
    "Johnson & Johnson",
-   1.7934,
-   21,
+   1.8011,
+   20,
    0.4648,
    0.20365
   ],
   [
    "KDP",
    "Keurig Dr Pepper Inc",
-   1.4072,
-   46,
+   1.4165,
+   45,
    0.39886,
    0.28399
   ],
   [
    "KO",
    "Coca-Cola",
-   2.3467,
+   2.3566,
    9,
    0.42783,
    0.23472
@@ -265,47 +266,47 @@
   [
    "LH",
    "Labcorp Holdings",
-   2.0489,
-   16,
+   2.0617,
+   15,
    0.41434,
    0.3967
   ],
   [
    "LLY",
    "Eli Lilly",
-   1.5133,
-   37,
+   1.5229,
+   36,
    0.64556,
    0.46932
   ],
   [
    "MA",
    "Mastercard Class A",
-   1.4246,
-   43,
+   1.4377,
+   42,
    0.1999,
    0.3325
   ],
   [
    "MAR",
    "Marriott International Class A",
-   1.471,
-   40,
+   1.4763,
+   39,
    0.61089,
    0.17748
   ],
   [
    "MNST",
    "Monster Beverage",
-   1.3777,
-   48,
+   1.3858,
+   46,
    0.43708,
    0.24533
   ],
   [
    "MPC",
    "Marathon Petroleum",
-   3.1385,
+   3.151,
    2,
    1.245,
    0.75997
@@ -313,15 +314,15 @@
   [
    "MRK",
    "Merck & Co",
-   2.0217,
-   17,
+   2.0297,
+   16,
    0.77619,
    0.34013
   ],
   [
    "MU",
    "Micron Technology",
-   2.5139,
+   2.5178,
    6,
    2.7294,
    0.53787
@@ -329,23 +330,23 @@
   [
    "NTAP",
    "Netapp Inc",
-   1.6495,
-   26,
+   1.6617,
+   25,
    0.59712,
    0.66169
   ],
   [
    "NUE",
    "Nucor",
-   1.5461,
-   33,
+   1.5513,
+   32,
    0.87204,
    0.23426
   ],
   [
    "OKTA",
    "Okta Class A",
-   2.6436,
+   2.6611,
    5,
    1.0198,
    1.4396
@@ -353,23 +354,23 @@
   [
    "PANW",
    "Palo Alto Networks",
-   1.9981,
-   18,
+   2.0135,
+   17,
    0.59699,
    0.94235
   ],
   [
    "PM",
    "Philip Morris International",
-   1.5931,
-   29,
+   1.6016,
+   28,
    0.4942,
    0.2731
   ],
   [
    "PSX",
    "Phillips 66",
-   2.7224,
+   2.7329,
    4,
    1.0801,
    0.58072
@@ -377,7 +378,7 @@
   [
    "RVTY",
    "Revvity",
-   2.3584,
+   2.3737,
    7,
    0.62382,
    0.75084
@@ -385,15 +386,15 @@
   [
    "SJM",
    "Jm Smucker",
-   1.4165,
-   44,
+   1.4282,
+   43,
    0.3207,
    0.38241
   ],
   [
    "SN",
    "Sharkninja",
-   3.2514,
+   3.2635,
    1,
    1.4938,
    0.85975
@@ -401,23 +402,23 @@
   [
    "SWK",
    "Stanley Black & Decker",
-   1.4087,
-   45,
+   1.4172,
+   44,
    0.64336,
    0.38532
   ],
   [
    "TGT",
    "Target Corp",
-   1.7547,
-   23,
+   1.7608,
+   22,
    0.77732,
    0.24993
   ],
   [
    "TRGP",
    "Targa Resources",
-   1.5333,
+   1.5369,
    34,
    0.94938,
    0.16918
@@ -425,23 +426,23 @@
   [
    "TRV",
    "Travelers Companies",
-   2.1594,
-   13,
+   2.1698,
+   12,
    0.50732,
    0.31871
   ],
   [
    "V",
    "Visa Class A",
-   1.4823,
-   39,
+   1.4941,
+   38,
    0.25877,
    0.30227
   ],
   [
    "VLO",
    "Valero Energy Corp",
-   2.814,
+   2.823,
    3,
    1.2974,
    0.55853
@@ -449,15 +450,15 @@
   [
    "VTRS",
    "Viatris",
-   1.6468,
-   27,
+   1.6524,
+   26,
    0.86601,
    0.25985
   ],
   [
    "XOM",
    "Exxonmobil Holdings Corp",
-   1.5311,
+   1.5368,
    35,
    0.61663,
    0.19189
