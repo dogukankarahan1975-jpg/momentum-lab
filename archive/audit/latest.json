@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T01:05Z",
+ "generated": "2026-12-03T03:37Z",
  "universes": {
   "acwi": {
    "simulator": {
@@ -14,13 +14,13 @@
       "issues": [],
       "buys": 220,
       "sells": 65,
-      "final": 26509,
+      "final": 26422,
       "contrib": 22000,
       "taxes": 1110,
       "dividends": 438,
-      "irr": 10.6,
+      "irr": 10.4,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1top5",
@@ -29,13 +29,13 @@
       "issues": [],
       "buys": 75,
       "sells": 42,
-      "final": 25851,
+      "final": 25881,
       "contrib": 22000,
       "taxes": 0,
       "dividends": 463,
       "irr": 9.2,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1top5",
@@ -44,13 +44,13 @@
       "issues": [],
       "buys": 75,
       "sells": 70,
-      "final": 36449,
+      "final": 35568,
       "contrib": 22000,
       "taxes": 8558,
       "dividends": 222,
-      "irr": 29.8,
+      "irr": 28.2,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1top5",
@@ -59,13 +59,13 @@
       "issues": [],
       "buys": 220,
       "sells": 215,
-      "final": 34359,
+      "final": 34356,
       "contrib": 22000,
       "taxes": 3356,
       "dividends": 291,
       "irr": 26.1,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1top5",
@@ -74,13 +74,13 @@
       "issues": [],
       "buys": 75,
       "sells": 42,
-      "final": 27871,
+      "final": 27918,
       "contrib": 22000,
       "taxes": 0,
       "dividends": 1055,
       "irr": 8,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1top10",
@@ -89,13 +89,13 @@
       "issues": [],
       "buys": 440,
       "sells": 134,
-      "final": 25533,
+      "final": 25572,
       "contrib": 22000,
       "taxes": 615,
       "dividends": 502,
-      "irr": 8.4,
+      "irr": 8.5,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1top10",
@@ -104,13 +104,13 @@
       "issues": [],
       "buys": 150,
       "sells": 79,
-      "final": 24109,
+      "final": 24068,
       "contrib": 22000,
       "taxes": 39,
       "dividends": 484,
-      "irr": 5.2,
+      "irr": 5.1,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1top10",
@@ -119,13 +119,13 @@
       "issues": [],
       "buys": 150,
       "sells": 140,
-      "final": 33145,
+      "final": 32454,
       "contrib": 22000,
       "taxes": 6464,
       "dividends": 324,
-      "irr": 23.9,
+      "irr": 22.6,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1top10",
@@ -134,13 +134,13 @@
       "issues": [],
       "buys": 440,
       "sells": 430,
-      "final": 33231,
+      "final": 33204,
       "contrib": 22000,
       "taxes": 2957,
       "dividends": 343,
-      "irr": 24.1,
+      "irr": 24,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1top10",
@@ -149,13 +149,13 @@
       "issues": [],
       "buys": 150,
       "sells": 79,
-      "final": 27251,
+      "final": 27230,
       "contrib": 22000,
       "taxes": 554,
       "dividends": 1040,
       "irr": 7.2,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1min4",
@@ -164,13 +164,13 @@
       "issues": [],
       "buys": 513,
       "sells": 152,
-      "final": 25824,
+      "final": 25912,
       "contrib": 22000,
       "taxes": 511,
       "dividends": 523,
-      "irr": 9.1,
+      "irr": 9.3,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1min4",
@@ -179,13 +179,13 @@
       "issues": [],
       "buys": 174,
       "sells": 92,
-      "final": 23528,
+      "final": 23581,
       "contrib": 22000,
       "taxes": 0,
       "dividends": 517,
-      "irr": 3.8,
+      "irr": 3.9,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1min4",
@@ -194,13 +194,13 @@
       "issues": [],
       "buys": 174,
       "sells": 162,
-      "final": 33974,
+      "final": 33411,
       "contrib": 22000,
       "taxes": 7299,
       "dividends": 374,
-      "irr": 25.4,
+      "irr": 24.4,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1min4",
@@ -209,13 +209,13 @@
       "issues": [],
       "buys": 513,
       "sells": 501,
-      "final": 33255,
+      "final": 33300,
       "contrib": 22000,
       "taxes": 2966,
       "dividends": 355,
-      "irr": 24.1,
+      "irr": 24.2,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s1min4",
@@ -224,13 +224,13 @@
       "issues": [],
       "buys": 174,
       "sells": 92,
-      "final": 26225,
+      "final": 26322,
       "contrib": 22000,
       "taxes": 60,
       "dividends": 1097,
-      "irr": 5.9,
+      "irr": 6,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s2top5",
@@ -239,13 +239,13 @@
       "issues": [],
       "buys": 220,
       "sells": 74,
-      "final": 28083,
+      "final": 27987,
       "contrib": 22000,
       "taxes": 541,
       "dividends": 516,
-      "irr": 14,
+      "irr": 13.8,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s2top5",
@@ -254,13 +254,13 @@
       "issues": [],
       "buys": 75,
       "sells": 40,
-      "final": 27600,
+      "final": 27491,
       "contrib": 22000,
       "taxes": 132,
       "dividends": 509,
-      "irr": 13,
+      "irr": 12.7,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s2top5",
@@ -269,13 +269,13 @@
       "issues": [],
       "buys": 75,
       "sells": 70,
-      "final": 40484,
+      "final": 39839,
       "contrib": 22000,
       "taxes": 8121,
       "dividends": 394,
-      "irr": 36.4,
+      "irr": 35.3,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s2top5",
@@ -284,13 +284,13 @@
       "issues": [],
       "buys": 220,
       "sells": 215,
-      "final": 42527,
+      "final": 42868,
       "contrib": 22000,
       "taxes": 6121,
       "dividends": 409,
-      "irr": 39.6,
+      "irr": 40.1,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "s2top5",
@@ -299,13 +299,13 @@
       "issues": [],
       "buys": 75,
       "sells": 40,
-      "final": 34483,
+      "final": 34349,
       "contrib": 22000,
       "taxes": 1299,
       "dividends": 1312,
-      "irr": 15.7,
+      "irr": 15.5,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "hold1",
@@ -314,13 +314,13 @@
       "issues": [],
       "buys": 44,
       "sells": 0,
-      "final": 17863,
+      "final": 18029,
       "contrib": 22000,
       "taxes": 0,
       "dividends": 673,
-      "irr": -11.4,
+      "irr": -10.9,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "hold1",
@@ -329,13 +329,13 @@
       "issues": [],
       "buys": 15,
       "sells": 0,
-      "final": 17719,
+      "final": 17950,
       "contrib": 22000,
       "taxes": 0,
       "dividends": 686,
-      "irr": -11.8,
+      "irr": -11.1,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "hold1",
@@ -344,13 +344,13 @@
       "issues": [],
       "buys": 15,
       "sells": 0,
-      "final": 17719,
+      "final": 17950,
       "contrib": 22000,
       "taxes": 0,
       "dividends": 686,
-      "irr": -11.8,
+      "irr": -11.1,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "hold1",
@@ -359,13 +359,13 @@
       "issues": [],
       "buys": 44,
       "sells": 0,
-      "final": 17863,
+      "final": 18029,
       "contrib": 22000,
       "taxes": 0,
       "dividends": 673,
-      "irr": -11.4,
+      "irr": -10.9,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "hold1",
@@ -374,13 +374,13 @@
       "issues": [],
       "buys": 9,
       "sells": 0,
-      "final": 10803,
+      "final": 10801,
       "contrib": 12000,
       "taxes": 0,
       "dividends": 657,
       "irr": -3.9,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "world",
@@ -395,7 +395,7 @@
       "dividends": 0,
       "irr": 16.3,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "world",
@@ -410,7 +410,7 @@
       "dividends": 0,
       "irr": 16.3,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "world",
@@ -425,7 +425,7 @@
       "dividends": 0,
       "irr": 16.3,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "world",
@@ -440,7 +440,7 @@
       "dividends": 0,
       "irr": 16.3,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "world",
@@ -453,9 +453,9 @@
       "contrib": 22000,
       "taxes": 0,
       "dividends": 0,
-      "irr": 16.9,
+      "irr": 16.8,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "sp500",
@@ -468,9 +468,9 @@
       "contrib": 22000,
       "taxes": 0,
       "dividends": 0,
-      "irr": 17,
+      "irr": 16.9,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "sp500",
@@ -483,9 +483,9 @@
       "contrib": 22000,
       "taxes": 0,
       "dividends": 0,
-      "irr": 17,
+      "irr": 16.9,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "sp500",
@@ -498,9 +498,9 @@
       "contrib": 22000,
       "taxes": 0,
       "dividends": 0,
-      "irr": 17,
+      "irr": 16.9,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "sp500",
@@ -513,9 +513,9 @@
       "contrib": 22000,
       "taxes": 0,
       "dividends": 0,
-      "irr": 17,
+      "irr": 16.9,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      },
      {
       "strategy": "sp500",
@@ -528,9 +528,9 @@
       "contrib": 22000,
       "taxes": 0,
       "dividends": 0,
-      "irr": 18.1,
+      "irr": 18,
       "start": "2023-05-01",
-      "end": "2026-12-01"
+      "end": "2026-12-02"
      }
     ]
    },
@@ -713,7 +713,7 @@
       "issues": [],
       "buys": 870,
       "sells": 292,
-      "final": 321609,
+      "final": 321616,
       "contrib": 87000,
       "taxes": 57471,
       "dividends": 15627,
@@ -728,7 +728,7 @@
       "issues": [],
       "buys": 290,
       "sells": 186,
-      "final": 362752,
+      "final": 362753,
       "contrib": 87000,
       "taxes": 80486,
       "dividends": 15251,
@@ -788,7 +788,7 @@
       "issues": [],
       "buys": 1740,
       "sells": 541,
-      "final": 267098,
+      "final": 267123,
       "contrib": 87000,
       "taxes": 49288,
       "dividends": 15820,
@@ -803,9 +803,9 @@
       "issues": [],
       "buys": 580,
       "sells": 341,
-      "final": 263261,
+      "final": 263286,
       "contrib": 87000,
-      "taxes": 61328,
+      "taxes": 61329,
       "dividends": 15629,
       "irr": 14.2,
       "start": "2012-07-02",
@@ -818,7 +818,7 @@
       "issues": [],
       "buys": 580,
       "sells": 570,
-      "final": 241547,
+      "final": 241546,
       "contrib": 87000,
       "taxes": 78964,
       "dividends": 13445,
@@ -848,7 +848,7 @@
       "issues": [],
       "buys": 570,
       "sells": 340,
-      "final": 145074,
+      "final": 145088,
       "contrib": 22000,
       "taxes": 41307,
       "dividends": 11267,
@@ -863,7 +863,7 @@
       "issues": [],
       "buys": 524,
       "sells": 180,
-      "final": 282655,
+      "final": 282676,
       "contrib": 87000,
       "taxes": 49864,
       "dividends": 12513,
@@ -878,11 +878,11 @@
       "issues": [],
       "buys": 188,
       "sells": 104,
-      "final": 404061,
+      "final": 404109,
       "contrib": 87000,
-      "taxes": 111791,
+      "taxes": 111792,
       "dividends": 15602,
-      "irr": 19.3,
+      "irr": 19.4,
       "start": "2012-07-02",
       "end": "2026-12-02"
      },
@@ -893,9 +893,9 @@
       "issues": [],
       "buys": 188,
       "sells": 177,
-      "final": 503180,
+      "final": 503182,
       "contrib": 87000,
-      "taxes": 202763,
+      "taxes": 202764,
       "dividends": 14278,
       "irr": 22,
       "start": "2012-07-02",
@@ -908,9 +908,9 @@
       "issues": [],
       "buys": 524,
       "sells": 522,
-      "final": 308172,
+      "final": 308174,
       "contrib": 87000,
-      "taxes": 74674,
+      "taxes": 74675,
       "dividends": 7589,
       "irr": 16.1,
       "start": "2012-07-02",
@@ -923,7 +923,7 @@
       "issues": [],
       "buys": 156,
       "sells": 87,
-      "final": 266508,
+      "final": 266540,
       "contrib": 22000,
       "taxes": 85420,
       "dividends": 11939,
@@ -938,7 +938,7 @@
       "issues": [],
       "buys": 870,
       "sells": 320,
-      "final": 252813,
+      "final": 252860,
       "contrib": 87000,
       "taxes": 49084,
       "dividends": 14450,
@@ -953,9 +953,9 @@
       "issues": [],
       "buys": 290,
       "sells": 194,
-      "final": 253494,
+      "final": 253534,
       "contrib": 87000,
-      "taxes": 71290,
+      "taxes": 71291,
       "dividends": 13713,
       "irr": 13.7,
       "start": "2012-07-02",
@@ -998,7 +998,7 @@
       "issues": [],
       "buys": 275,
       "sells": 189,
-      "final": 146746,
+      "final": 146770,
       "contrib": 22000,
       "taxes": 49938,
       "dividends": 10490,
@@ -1013,7 +1013,7 @@
       "issues": [],
       "buys": 174,
       "sells": 10,
-      "final": 525598,
+      "final": 526082,
       "contrib": 87000,
       "taxes": 2253,
       "dividends": 13903,
@@ -1028,7 +1028,7 @@
       "issues": [],
       "buys": 58,
       "sells": 7,
-      "final": 494743,
+      "final": 495245,
       "contrib": 87000,
       "taxes": 3774,
       "dividends": 15199,
@@ -1043,7 +1043,7 @@
       "issues": [],
       "buys": 58,
       "sells": 7,
-      "final": 494743,
+      "final": 495245,
       "contrib": 87000,
       "taxes": 3774,
       "dividends": 15199,
@@ -1058,7 +1058,7 @@
       "issues": [],
       "buys": 174,
       "sells": 10,
-      "final": 525598,
+      "final": 526082,
       "contrib": 87000,
       "taxes": 2253,
       "dividends": 13903,
