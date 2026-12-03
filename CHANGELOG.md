@@ -1,5 +1,10 @@
 # Änderungen
 
+## Pipeline 0.9.20 – 03.12.2026
+- Simulator, Robustheit: neue **Rangfolge** aller Kombinationen aus Screening-Häufigkeit, Kaufmonaten und Haltedauer (198 je Strategie), gezählt über alle Zeiträume ab 3 Jahren gegen den gewählten ETF. Sortierbar nach „Meiste Siege“ oder „Meiste Siege um ≥ 3 %“; je Zeile Ø Vorsprung, schlechtester Zeitraum und „mit anderen Monaten“ (deckt Timing-Glück auf). Antippen übernimmt die Kombination. Berechnung auf Knopfdruck.
+- Zinsfuß-Rechnung gut doppelt so schnell (Bisektion ohne doppelte Auswertung, Abbruch wenn nicht mehr genauer); Ergebnisse unverändert (mit echten S&P-500-Daten geprüft).
+- Test: Rangfolge-Zählung = Einzel-Robustheit, Sortierung.
+
 ## Pipeline 0.9.19 – 03.12.2026
 - Simulator: Option **„Kauftag: am 15.“**. Screening wie bisher am Monatsende, aber alle Käufe, Verkäufe und Bewertungen zum Kurs am ersten Handelstag ab dem 15. des Folgemonats. Gilt auch für die ETF-Sparpläne, Rangliste und Robustheit. Die Liste des letzten Monatsendes fehlt, bis der 15. erreicht ist.
 - Pipeline: zusätzliche Kurse, Dividenden und ETF-Linien zum 15. (`mid` in den Simulator-Dateien). Kurse am Monatsanfang unverändert.
