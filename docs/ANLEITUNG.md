@@ -40,6 +40,7 @@ Der erste Lauf startet sofort (Reiter **Actions**). Er dauert 20–40 Minuten, w
 - **SCREENING STARTEN** prüft den neuesten Datenstand, zeigt Stage 1 und Stage 2 und bewertet dein Depot.
 - **Backtest → Simulator → „Beste Kombination finden“:** Strategie wählen (z. B. „Minimum Score ab 3“; den Wert stellst du oben bei „Mindest-Score“ ein). Die App rechnet alle Kombinationen aus Screening-Häufigkeit und Haltedauer und sortiert nach der Rendite pro Jahr nach allem. „Vorsichtig“ sortiert nach dem schlechtesten Startmonat, also ohne Timing-Glück. Eine Zeile antippen übernimmt die Kombination oben.
 - **Simulator → „In roten Phasen“:** testet, was passiert wäre, wenn du in schwachen Marktphasen nicht screenst und stattdessen den S&P-500- oder MSCI-World-ETF besparst. Danach siehst du in Rangliste und Robustheit, ob es geholfen hätte.
+- **Simulator → „Zusätzlich Mindest-Score Stage 2“:** z. B. Stage 1 ab 3 und Stage 2 ab 6 – gekauft wird nur, was beide Grenzen erfüllt. 0 = wie bisher nur Stage 1.
 - **Simulator → „Kauftag“:** „Am 15.“ rechnet so, als würdest du die Liste vom Monatsende erst am 15. kaufen und verkaufen.
 - **Simulator → „Robustheit“:** zeigt für die eingestellte Kombination jeden Zeitraum ab 3 Jahren gegen den S&P-500- oder MSCI-World-ETF (grün = besser, rot = schlechter). Seitlich wischen für weitere Endjahre.
 - **Robustheit → „Rangfolge berechnen“:** alle Kombinationen nach der Zahl der gewonnenen Zeiträume sortiert (umschaltbar auf „um ≥ 3 %“). „Mit anderen Monaten“ zeigt, ob der Platz nur am Kaufmonat hing.

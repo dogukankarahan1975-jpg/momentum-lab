@@ -15,7 +15,7 @@ export const STRATEGIES = {
 
 export const DEFAULTS = {
   startYear: 2011, budget: 500, dyn: 2, feeBuy: 1, feeSell: 1, feeEtf: 0, spread: 0.2, spreadEtf: 0.1,
-  initial: 0, budgetMonths: null, hold: 'signal', rest: 'top', biasCorr: false, endYear: null, freq: 'monthly', shift: 0, budgetMode: 'reinvest', minScore: 4, redEtf: '', redRule: 'ma', strategies: ['world', 'sp500', 's1top5', 's1top10', 's2top5', 's1min4', 'hold1'],
+  initial: 0, budgetMonths: null, hold: 'signal', rest: 'top', biasCorr: false, endYear: null, freq: 'monthly', shift: 0, budgetMode: 'reinvest', minScore: 4, minScore2: 0, redEtf: '', redRule: 'ma', strategies: ['world', 'sp500', 's1top5', 's1top10', 's2top5', 's1min4', 'hold1'],
 };
 
 export const HOLD_LABEL = {
@@ -241,19 +241,34 @@ function etfPx(data, k, o = null) {
   return s ? s[k] : null;
 }
 
+/** Name der Strategie „Minimum Score“ mit den eingestellten Grenzen (Stage 1 und optional Stage 2). */
+export function minLabel(o, long = false) {
+  const f = (x) => String(x).replace('.', ',');
+  const s2 = o.minScore2 > 0 ? ` und Stage-2-Score ab ${f(o.minScore2)}` : '';
+  return long ? `Stage 1: nur Kandidaten mit Momentum-Score ab ${f(o.minScore)}${s2}` : `Minimum Score ab ${f(o.minScore)}${o.minScore2 > 0 ? ` + Stage 2 ab ${f(o.minScore2)}` : ''}`;
+}
+
 /** Rote Phase am Stichtag k: 'ma' = Markt unter seiner 200-Tage-Linie, 'panic' = Krisenlage (Daniel & Moskowitz). */
 export function isRed(data, k, rule = 'ma') {
   return rule === 'panic' ? data.phase_panic?.[k] === 1 : data.phase_ma?.[k] === 0;
 }
 
 /** Liste, die eine Strategie im Monat k kaufen würde. */
-export function targetList(data, key, k, rest, minScore = 4, ex = null) {
+export function targetList(data, key, k, rest, minScore = 4, ex = null, minScore2 = 0) {
   const st = STRATEGIES[key];
   const okI = (i) => !ex || !ex.has(i);
   if (st.list === 'min') {
     // nur Stage-1-Kandidaten mit Momentum-Score ab minScore, sonst nichts
     const z = data.cand_z?.[k] || [];
-    return (data.cand[k] || []).filter((i, j) => z[j] != null && z[j] >= minScore && okI(i));
+    // optional zusätzlich Stage-2-Score (Kursteil, 0–10) ab minScore2; Stage 2 gibt es nur für die Top-10-Kandidaten,
+    // Kandidaten ohne Stage-2-Score fallen dann heraus
+    let s2map = null;
+    if (minScore2 > 0) {
+      s2map = new Map();
+      (data.s2?.[k] || []).forEach((i, j) => s2map.set(i, data.s2_score?.[k]?.[j]));
+    }
+    return (data.cand[k] || []).filter((i, j) => z[j] != null && z[j] >= minScore && okI(i)
+      && (!s2map || (Number.isFinite(s2map.get(i)) && s2map.get(i) >= minScore2)));
   }
   const src = (st.list === 's2' ? (data.s2[k] || []) : (data.cand[k] || [])).filter(okI);
   let t = src.slice(0, st.n);
@@ -330,7 +345,7 @@ export function simulate(data, key, opts) {
       // ETF-Wechsel (METHODIK §7b): An einem Screening-Termin in roter Phase wird nicht gescreent; Budget und Erlöse
       // fließen in den gewählten ETF (nie verkauft), die Aktien im Bestand laufen nach ihren Regeln aus.
       const redNow = screenNow && !!o.redEtf && isRed(data, k, o.redRule);
-      const target = screenNow && !redNow ? targetList(data, key, k, o.rest, o.minScore, exSet) : [];
+      const target = screenNow && !redNow ? targetList(data, key, k, o.rest, o.minScore, exSet, o.minScore2 || 0) : [];
       const targetSyms = new Set(target.map((i) => data.syms[i]));
       // 1) Verkäufe
       const cashPreSell = b.cash;
@@ -493,7 +508,7 @@ export function simulate(data, key, opts) {
   const fundPa = bpx && bpx[k0] > 0 && bpx[kEnd] > 0 && years >= 1 ? Math.pow(bpx[kEnd] / bpx[k0], 1 / years) - 1 : null;
   return {
     twrPa, fundPa, endCalc,
-    key, label: key === 's1min4' ? `Stage 1: nur Kandidaten mit Momentum-Score ab ${String(o.minScore).replace('.', ',')}` : st.label, short: key === 's1min4' ? `Minimum Score ${String(o.minScore).replace('.', ',')}` : st.short, kind: st.kind, series, contrib: b.contrib, final, afterTax, endTax,
+    key, label: key === 's1min4' ? minLabel(o, true) : st.label, short: key === 's1min4' ? minLabel(o) : st.short, kind: st.kind, series, contrib: b.contrib, final, afterTax, endTax,
     taxesPaid: b.taxes, vpTotal: b.vpTotal || 0, divTotal: b.divTotal || 0, fees: b.fees, spreadCost: b.spreadCost, trades: b.trades, maxDD, years,
     irr: irr(b.flows, k0, kEnd, final, data), irrAfter: irr(b.flows, k0, kEnd, afterTax, data),
     yearly: b.yearly, log: b.log, months: b.months, open, cash: b.cash, etfValue: etfVal, etfBasis: b.etfBasis,

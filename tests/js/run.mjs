@@ -569,6 +569,27 @@ test('Kauf am 15., von Hand gerechnet', () => {
   assert.equal(atDay15(taxData([100, 100])), null);
 });
 
+test('Minimum Score mit zusätzlichem Stage-2-Score, von Hand gerechnet', () => {
+  // zwei Kandidaten (Score 5 und 5), Stage 2: B 7,0 und A 4,0 · 100 € je Monat, Kurse A 100 → 110, B 50 → 60
+  const pts = ['2023-01-02', '2023-02-01', '2023-03-01'];
+  const d = { signal_dates: pts.slice(0, 2), points: pts, syms: ['A', 'B'], names: ['Alpha', 'Beta'], sectors: ['IT', 'IT'],
+    px: [[100, 100, 110], [50, 50, 60]], rank: [[0, 1], [0, 1]], cand: [[0, 1], [0, 1]], cand_z: [[5, 5], [5, 5]],
+    s2: [[1, 0], [1, 0]], s2_score: [[7, 4], [7, 4]], hold: ['00', '00'],
+    bench: { msci_world: { name: 'W', start: pts[0], px: pts.map(() => 10) }, sp500: { name: 'S', start: pts[0], px: pts.map(() => 20) } } };
+  const o = { ...taxOpts, initial: 0, budget: 100, hold: 'signal', minScore: 3 };
+  // Stage 2 aus (0): je 50 € in A und B → A 1 Anteil × 110 + B 2 Anteile × 60 = 230 €
+  near(simRun(d, 's1min4', { ...o, minScore2: 0 }).final, 230, 1e-9);
+  // Stage 2 ab 6: nur B (7,0) → 4 Anteile × 60 = 240 €
+  const r = simRun(d, 's1min4', { ...o, minScore2: 6 });
+  near(r.final, 240, 1e-9);
+  assert.ok(r.log.filter((l) => l.type === 'Kauf').every((l) => l.sym === 'B'));
+  // Stage 2 ab 8: keiner erfüllt beide → nichts gekauft, 200 € auf dem Konto
+  near(simRun(d, 's1min4', { ...o, minScore2: 8 }).final, 200, 1e-9);
+  // Kandidat ohne Stage-2-Score fällt bei Grenze > 0 heraus
+  near(simRun({ ...d, s2: [[0], [0]], s2_score: [[9], [9]] }, 's1min4', { ...o, minScore2: 6 }).final, 220, 1e-9);
+  assert.equal(simRun(d, 's1min4', { ...o, minScore2: 6 }).short, 'Minimum Score ab 3 + Stage 2 ab 6');
+});
+
 test('Robustheit: jeder Zeitraum ab 3 Jahren, Vorsprung = Strategie minus ETF (nach allem)', async () => {
   // 37 Monate ab Jan. 2010 (bis Jan. 2013) → 2010–2012, 2010–heute, 2011–heute (Startjahr bis drittes Kalenderjahr)
   const d = simData();
