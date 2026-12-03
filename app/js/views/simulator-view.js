@@ -220,8 +220,10 @@ export async function renderSimulator(el, data0) {
       <label class="field"><span>Jahr</span><select id="logyear"></select></label></div>
       <div id="simlog"></div>`);
     // Monatslisten
-    const months = data.signal_dates.map((d, k) => [k, d]).filter(([k]) => k >= k0).reverse();
+    // alle Monate der Aktienliste, unabhängig vom eingestellten Startjahr (zum Nachsehen auch vor dem Start)
+    const months = data.signal_dates.map((d, k) => [k, d]).reverse();
     parts.push(html`<h3>Welche Aktien standen damals auf der Liste?</h3>
+      <p class="xs muted" style="margin:0 0 6px">Alle Monate seit ${fmtDate(data.signal_dates[0])}, auch vor deinem Startjahr.</p>
       <label class="field"><span>Monatsende</span><select id="simmonth">${months.map(([k, d]) => html`<option value="${k}">${fmtDate(d)}</option>`)}</select></label>
       <div id="simml"></div>`);
     out.innerHTML = parts.join('');

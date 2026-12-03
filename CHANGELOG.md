@@ -1,5 +1,8 @@
 # Änderungen
 
+## Pipeline 0.9.21 – 03.12.2026
+- Simulator, „Welche Aktien standen damals auf der Liste?“: zeigt jetzt alle Monate der gewählten Aktienliste (S&P 500 derzeit ab 06/2012), nicht mehr nur ab dem eingestellten Startjahr.
+
 ## Pipeline 0.9.20 – 03.12.2026
 - Simulator, Robustheit: neue **Rangfolge** aller Kombinationen aus Screening-Häufigkeit, Kaufmonaten und Haltedauer (198 je Strategie), gezählt über alle Zeiträume ab 3 Jahren gegen den gewählten ETF. Sortierbar nach „Meiste Siege“ oder „Meiste Siege um ≥ 3 %“; je Zeile Ø Vorsprung, schlechtester Zeitraum und „mit anderen Monaten“ (deckt Timing-Glück auf). Antippen übernimmt die Kombination. Berechnung auf Knopfdruck.
 - Zinsfuß-Rechnung gut doppelt so schnell (Bisektion ohne doppelte Auswertung, Abbruch wenn nicht mehr genauer); Ergebnisse unverändert (mit echten S&P-500-Daten geprüft).
