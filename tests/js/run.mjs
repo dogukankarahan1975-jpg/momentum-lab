@@ -9,7 +9,7 @@ import { parseStage2 } from '../../app/js/data.js';
 import { fmtSignal, stage2Usable } from '../../app/js/stage2.js';
 import { applyHiddenScreen, applyHiddenStage2 } from '../../app/js/hidden.js';
 import { holdEnd, holdStatus, buildICS, splitBuy, nextScreeningDay } from '../../app/js/holding.js';
-import { simulate as simRun, irr as simIrr, monthList, allowance as simAllowance, screenMonths, isScreenMonth, freqText, rankCombos, robustness, atDay15, FREQ_STEP } from '../../app/js/simulator.js';
+import { simulate as simRun, irr as simIrr, monthList, allowance as simAllowance, screenMonths, isScreenMonth, freqText, rankCombos, robustness, robustRank, sortRobust, atDay15, FREQ_STEP } from '../../app/js/simulator.js';
 
 let passed = 0, failed = 0;
 const pending = [];   // asynchrone Tests (z. B. Rangliste) werden am Ende abgewartet
@@ -585,6 +585,17 @@ test('Robustheit: jeder Zeitraum ab 3 Jahren, Vorsprung = Strategie minus ETF (n
   assert.equal(r.n, 3);
   assert.equal(r.beat, r.windows.filter((x) => x.diff > 0).length);
   assert.equal(await robustness(long, 's1top5', o, 'world', { token: { aborted: true } }), null);
+  // Rangfolge: alle 22 Häufigkeit/Monat-Paare × 9 Haltedauern; Zählung = Einzel-Robustheit derselben Kombination
+  const rr = await robustRank(long, 's1top5', o, 'world');
+  assert.equal(rr.length, 22 * 9);
+  for (const x of [rr[0], rr[rr.length - 1], rr.find((y) => y.freq === 'quarterly' && y.shift === 1 && y.hold === '3')]) {
+    const one = await robustness(long, 's1top5', { ...o, freq: x.freq, shift: x.shift, hold: x.hold }, 'world');
+    assert.equal(x.beat, one.beat); assert.equal(x.beat3, one.beat3); assert.equal(x.n, one.n);
+  }
+  for (let i = 1; i < rr.length; i++) assert.ok(rr[i - 1].beat >= rr[i].beat);
+  const r3 = sortRobust(rr, 'beat3');
+  for (let i = 1; i < r3.length; i++) assert.ok(r3[i - 1].beat3 >= r3[i].beat3);
+  assert.equal((await robustRank(long, 'hold1', o, 'world')).length, 22);
 });
 
 test('Rangliste: alle Kombinationen, sortiert nach Rendite nach allem, Wert = Kachel, Spanne über alle Startmonate', async () => {

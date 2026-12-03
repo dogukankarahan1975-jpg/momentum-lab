@@ -2,7 +2,7 @@
 import { lineChart } from '../charts.js';
 import { fmtDate, fmtEUR, fmtNum, fmtPct, parseDec } from '../fmt.js';
 import { getHidden } from '../hidden.js';
-import { FREQ_LABEL, FREQ_NAME, FREQ_STEP, freqText, monthsText, BUDGET_LABEL, DEFAULTS, HOLD_LABEL, HOLD_SHORT, REST_LABEL, STRATEGIES, atDay15, monthList, rankCombos, robustness, simulate, startIndex } from '../simulator.js';
+import { FREQ_LABEL, FREQ_NAME, FREQ_STEP, freqText, monthsText, BUDGET_LABEL, DEFAULTS, HOLD_LABEL, HOLD_SHORT, REST_LABEL, STRATEGIES, atDay15, monthList, rankCombos, robustness, robustRank, sortRobust, simulate, startIndex } from '../simulator.js';
 import { getSetting, setSetting } from '../store.js';
 import { esc, html, note, openSheet, toast } from '../ui.js';
 
@@ -112,6 +112,7 @@ export async function renderSimulator(el, data0) {
   const out = el.querySelector('#simout');
   const rankCache = new Map();   // Rangliste je Strategie und Einstellungen (Häufigkeit/Haltedauer/Pause variieren ohnehin)
   let rankTok = null;
+  const rrCache = new Map();
   let rankMode = (await getSetting('rankMode', 'tile')) === 'safe' ? 'safe' : 'tile';
   const syncForm = () => {
     const f = el.querySelector('#simform');
@@ -202,6 +203,12 @@ export async function renderSimulator(el, data0) {
         <p class="small" style="margin-top:0">Die oben eingestellte Kombination (Screening: ${freqText(o.freq, o.shift)}, ${HOLD_LABEL[o.hold]}) für die Strategie aus „Beste Kombination finden“ in <b>allen Zeiträumen ab 3 Jahren</b> (jedes Start- und Endjahr), gegen einen ETF-Sparplan mit denselben Einzahlungen. Beide nach Verkauf, Kosten und Steuern.</p>
         <label class="field"><span>Vergleich mit</span><select id="robetf"><option value="sp500" ${robEtf === 'sp500' ? 'selected' : ''}>S&P 500 ETF</option><option value="world" ${robEtf === 'world' ? 'selected' : ''}>MSCI World ETF</option></select></label>
         <div id="robout"></div>
+        <p class="small" style="margin:14px 0 6px"><b>Rangfolge: Welche Kombination schlägt den ETF am häufigsten?</b> Alle Kombinationen aus Screening-Häufigkeit, Monaten und Haltedauer, jeweils über alle Zeiträume.</p>
+        <div class="seg" role="group" aria-label="Rangfolge nach" style="margin:0 0 8px">
+          <button type="button" data-rmode="beat" aria-pressed="${(await getSetting('rrMode', 'beat')) !== 'beat3'}">Meiste Siege</button>
+          <button type="button" data-rmode="beat3" aria-pressed="${(await getSetting('rrMode', 'beat')) === 'beat3'}">Meiste Siege um ≥ 3 %</button></div>
+        <button type="button" class="btn primary block" id="rrgo">Rangfolge berechnen (dauert ca. 20–40 Sekunden)</button>
+        <div id="rrout"></div>
       </div>`);
     // Jahresübersicht
     parts.push(html`<h3>Jahr für Jahr</h3>
@@ -213,8 +220,10 @@ export async function renderSimulator(el, data0) {
       <label class="field"><span>Jahr</span><select id="logyear"></select></label></div>
       <div id="simlog"></div>`);
     // Monatslisten
-    const months = data.signal_dates.map((d, k) => [k, d]).filter(([k]) => k >= k0).reverse();
+    // alle Monate der Aktienliste, unabhängig vom eingestellten Startjahr (zum Nachsehen auch vor dem Start)
+    const months = data.signal_dates.map((d, k) => [k, d]).reverse();
     parts.push(html`<h3>Welche Aktien standen damals auf der Liste?</h3>
+      <p class="xs muted" style="margin:0 0 6px">Alle Monate seit ${fmtDate(data.signal_dates[0])}, auch vor deinem Startjahr.</p>
       <label class="field"><span>Monatsende</span><select id="simmonth">${months.map(([k, d]) => html`<option value="${k}">${fmtDate(d)}</option>`)}</select></label>
       <div id="simml"></div>`);
     out.innerHTML = parts.join('');
@@ -372,7 +381,7 @@ export async function renderSimulator(el, data0) {
       }
       renderRank(key, rows);
     };
-    out.querySelector('#rankstrat').onchange = () => { drawRank(); drawRob(); };
+    out.querySelector('#rankstrat').onchange = () => { drawRank(); drawRob(); showRR(); };
     drawRank();
 
     const robOut = out.querySelector('#robout');
@@ -411,8 +420,78 @@ export async function renderSimulator(el, data0) {
         <tbody>${starts.map((s) => html`<tr><td class="sticky">${s}</td>${ends.map((e) => { const w = cell.get(`${s}|${e}`); return w ? html`<td class="n" style="${bg(w.diff)}">${pp(w.diff)}</td>` : html`<td></td>`; })}</tr>`)}</tbody></table></div>
         <p class="xs muted" style="margin-top:8px">Zahl = Vorsprung gegenüber dem ETF in Prozentpunkten pro Jahr (Deine Rendite pro Jahr, nach allem). Grün = mindestens 3 Punkte besser, hellgrün = besser, rot = schlechter. Start im Januar, Ende im Dezember des Endjahres. Kurze Zeiträume schwanken stark; vergangene Ergebnisse sind keine Garantie. Das ist keine Anlageberatung.</p>`);
     };
-    out.querySelector('#robetf').onchange = drawRob;
+    out.querySelector('#robetf').onchange = () => { drawRob(); showRR(); };
     drawRob();
+
+    // Robustheits-Rangfolge (auf Knopfdruck, weil sie alle Kombinationen × alle Zeiträume rechnet)
+    const rrOut = out.querySelector('#rrout');
+    let rrMode = (await getSetting('rrMode', 'beat')) === 'beat3' ? 'beat3' : 'beat';
+    const rrKey = () => {
+      const { strategies: _st, startYear: _a, endYear: _b, freq: _f, shift: _s, hold: _h, ...rest } = opts;
+      return `${out.querySelector('#rankstrat').value}|${out.querySelector('#robetf').value}|${JSON.stringify({ ...rest, exclude: hidden })}`;
+    };
+    const comboTitle = (x, never) => `${FREQ_NAME[x.freq].charAt(0).toUpperCase() + FREQ_NAME[x.freq].slice(1)}${x.freq !== 'monthly' ? ` (${monthsText(x.freq, x.shift)})` : ''} · ${never ? 'nie verkaufen' : HOLD_SHORT[x.hold]}`;
+    const showRR = (all = false) => {
+      const key = out.querySelector('#rankstrat').value;
+      const rows0 = rrCache.get(rrKey());
+      out.querySelector('#rrgo').hidden = !!rows0;
+      if (!rows0) { rrOut.innerHTML = ''; return; }
+      const never = !!STRATEGIES[key].never;
+      const rows = sortRobust(rows0, rrMode);
+      const shown = all ? rows : rows.slice(0, 10);
+      const isCur = (x) => x.freq === o.freq && (never || String(x.hold) === String(o.hold)) && (x.freq === 'monthly' || x.shift === o.shift);
+      rrOut.innerHTML = String(html`<div class="group" style="margin-top:8px">${shown.map((x, i) => html`<div class="row" data-rr="${i}" role="button" tabindex="0" style="cursor:pointer;align-items:flex-start">
+          <div style="font-weight:800;min-width:30px;font-size:17px">${i + 1}.</div>
+          <div class="grow"><div class="title" style="white-space:normal">${comboTitle(x, never)}${isCur(x) ? html` <span class="badge b-cand">eingestellt</span>` : ''}</div>
+            <div class="sub" style="white-space:normal">${rrMode === 'beat3' ? `besser in ${x.beat} von ${x.n}` : `um ≥ 3 % besser in ${x.beat3} von ${x.n}`} · Ø Vorsprung ${pp(x.avg)} Punkte${x.worst ? ` · schlechtester Zeitraum ${x.worst.start}–${x.worst.end ?? 'heute'}: ${pp(x.worst.diff)}` : ''}${(() => {
+              const sib = rows0.filter((y) => y.freq === x.freq && y.hold === x.hold && y.shift !== x.shift).map((y) => y[rrMode]);
+              return sib.length ? html`<br><b>mit anderen Monaten: ${Math.min(...sib)}${sib.length > 1 ? `–${Math.max(...sib)}` : ''} von ${x.n}</b>${Math.min(...sib) < (x[rrMode] * 0.7) ? ' – viel Timing-Glück' : ''}` : '';
+            })()}</div></div>
+          <div class="end" style="text-align:right;flex:none"><b style="font-size:18px">${rrMode === 'beat3' ? x.beat3 : x.beat} / ${x.n}</b><div class="xs muted">${rrMode === 'beat3' ? 'um ≥ 3 % besser' : 'Zeiträume besser'}</div></div></div>`)}</div>
+        ${!all && rows.length > shown.length ? html`<button class="btn block" id="rrall" style="margin-top:8px">Alle ${rows.length} Kombinationen anzeigen</button>` : ''}
+        <p class="xs muted" style="margin-top:8px">Gezählt über alle Zeiträume ab 3 Jahren gegen den ${STRATEGIES[out.querySelector('#robetf').value].short} ETF, jeweils „Deine Rendite pro Jahr, nach allem“, mit deinen übrigen Einstellungen. Bei Gleichstand entscheidet der andere Wert, dann der durchschnittliche Vorsprung. „Mit anderen Monaten“ zeigt dieselbe Kombination mit den übrigen möglichen Kaufmonaten: Liegt der Wert weit darunter, hing das Ergebnis vom Kalender ab, nicht von der Strategie. Antippen übernimmt die Kombination oben. Vergangene Ergebnisse sind keine Garantie. Das ist keine Anlageberatung.</p>`);
+      rrOut.querySelector('#rrall')?.addEventListener('click', () => showRR(true));
+      rrOut.querySelectorAll('[data-rr]').forEach((row) => {
+        const pick = async () => {
+          const x = shown[Number(row.dataset.rr)];
+          o.freq = x.freq; o.shift = x.shift;
+          if (!never) o.hold = x.hold;
+          if (!o.strategies.includes(key)) o.strategies = [...o.strategies, key];
+          syncForm();
+          await setSetting('simOpts', o);
+          toast(`Übernommen: ${comboTitle(x, never)}`);
+          await run();
+          out.querySelector(`.simcard[data-calc="${key}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+        row.onclick = pick;
+        row.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+      });
+    };
+    out.querySelectorAll('[data-rmode]').forEach((b) => {
+      b.onclick = () => {
+        rrMode = b.dataset.rmode; setSetting('rrMode', rrMode);
+        out.querySelectorAll('[data-rmode]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.rmode === rrMode)));
+        showRR();
+      };
+    });
+    out.querySelector('#rrgo').onclick = async () => {
+      const btn = out.querySelector('#rrgo');
+      btn.disabled = true;
+      const key = out.querySelector('#rankstrat').value;
+      const ck = rrKey();
+      const { strategies: _st, startYear: _a, endYear: _b, ...rest } = opts;
+      const tok = { aborted: false };
+      rrOut.innerHTML = '<p class="small muted" style="margin:6px 0"><span class="spinner"></span> Rechne … <span id="rrpct">0 %</span></p>';
+      const rows = await robustRank(data, key, { ...rest, exclude: hidden }, out.querySelector('#robetf').value, { token: tok, onProgress: (d, t) => {
+        if (!rrOut.isConnected) { tok.aborted = true; return; }
+        const e = rrOut.querySelector('#rrpct'); if (e) e.textContent = `${Math.round((d / t) * 100)} %`;
+      } });
+      btn.disabled = false;
+      if (!rows || !rrOut.isConnected) return;
+      rrCache.set(ck, rows);
+      showRR();
+    };
+    showRR();
   };
 
   const num = (v, d) => { const x = parseDec(String(v)); return Number.isFinite(x) && x >= 0 ? x : d; };

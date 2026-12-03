@@ -509,10 +509,15 @@ export function irr(flows, k0, kEnd, finalValue, data) {
   const dt = flows.map(([k, cf]) => [T - t(k), cf]);   // Zeitabstände einmal rechnen statt in jeder Iteration
   const npv = (r) => dt.reduce((s, [d, cf]) => s + cf * Math.pow(1 + r, d), 0) + finalValue;
   let lo = -0.99, hi = 2;
-  if (npv(lo) * npv(hi) > 0) return null;
+  let fLo = npv(lo);
+  if (fLo * npv(hi) > 0) return null;
+  // Bisektion; npv(lo) nur neu rechnen, wenn sich lo ändert, und Ende, sobald das Intervall nicht mehr kleiner wird
+  // (gleiches Ergebnis wie 120 volle Schritte, nur schneller)
   for (let it = 0; it < 120; it++) {
     const mid = (lo + hi) / 2;
-    if (npv(lo) * npv(mid) <= 0) hi = mid; else lo = mid;
+    if (mid <= lo || mid >= hi) break;
+    const fMid = npv(mid);
+    if (fLo * fMid <= 0) hi = mid; else { lo = mid; fLo = fMid; }
   }
   return (lo + hi) / 2;
 }
@@ -587,7 +592,7 @@ export async function rankCombos(data, key, opts, { onProgress = null, token = n
  * Ende Dez. des Endjahres oder heute) gegen einen ETF-Sparplan mit denselben Einzahlungen, jeweils nach Verkauf,
  * Kosten und Steuern (irrAfter). Nur Zeiträume, in denen der ETF ab dem Start Kurse hat.
  */
-export async function robustness(data, key, opts, etfKey = 'sp500', { onProgress = null, token = null } = {}) {
+function robWindows(data, etfKey) {
   const fy = Number(data.signal_dates[0].slice(0, 4));
   const ly = Number(data.points[data.points.length - 1].slice(0, 4));
   const bpx = data.bench?.[STRATEGIES[etfKey]?.bench]?.px || [];
@@ -597,6 +602,11 @@ export async function robustness(data, key, opts, etfKey = 'sp500', { onProgress
     for (let e = s + 2; e <= ly - 1; e++) wins.push([s, e]);
     wins.push([s, null]);
   }
+  return wins;
+}
+
+export async function robustness(data, key, opts, etfKey = 'sp500', { onProgress = null, token = null } = {}) {
+  const wins = robWindows(data, etfKey);
   const out = [];
   let last = Date.now();
   for (const [i, [s, e]] of wins.entries()) {
@@ -629,4 +639,50 @@ export function atDay15(data) {
   for (const f of ['signal_dates', 'rank', 'cand', 'cand_z', 'rank_z', 'hold', 's2', 's2_score', 's2_world', 'phase_ma', 'phase_panic']) d[f] = cut(data[f]);
   midCache.set(data, d);
   return d;
+}
+
+
+/**
+ * Robustheits-Rangliste: jede Kombination aus Screening-Häufigkeit, Startmonat und Haltedauer über alle Zeiträume ab
+ * 3 Jahren gegen den ETF. Je Kombination: wie oft besser (beat), wie oft um ≥ 3 Prozentpunkte p. a. besser (beat3),
+ * durchschnittlicher und schlechtester Vorsprung. Sortiert nach mode ('beat' oder 'beat3'), dann nach dem anderen
+ * Wert, dann nach dem durchschnittlichen Vorsprung.
+ */
+export async function robustRank(data, key, opts, etfKey = 'sp500', { mode = 'beat', onProgress = null, token = null } = {}) {
+  const st = STRATEGIES[key];
+  if (!st || st.kind === 'etf') return [];
+  const wins = robWindows(data, etfKey);
+  const etf = wins.map(([s, e]) => simulate(data, etfKey, { ...opts, startYear: s, endYear: e }).irrAfter);
+  const holds = st.never ? ['signal'] : HOLD_KEYS;
+  const combos = [];
+  for (const freq of Object.keys(FREQ_STEP)) for (let shift = 0; shift < FREQ_STEP[freq]; shift++) for (const hold of holds) combos.push({ freq, shift, hold });
+  const total = combos.length * wins.length;
+  let done = 0;
+  let last = Date.now();
+  const rows = [];
+  for (const c of combos) {
+    let beat = 0, beat3 = 0, n = 0, sum = 0, worst = null;
+    for (const [i, [s, e]] of wins.entries()) {
+      if (token?.aborted) return null;
+      const v = simulate(data, key, { ...opts, freq: c.freq, shift: c.shift, hold: c.hold, startYear: s, endYear: e }).irrAfter;
+      done += 1;
+      if (Number.isFinite(v) && Number.isFinite(etf[i])) {
+        const d = v - etf[i];
+        n += 1; sum += d;
+        if (d > 0) beat += 1;
+        if (d >= 0.03) beat3 += 1;
+        if (!worst || d < worst.diff) worst = { start: s, end: e, diff: d };
+      }
+      if (Date.now() - last > 40) { onProgress?.(done, total); await new Promise((r) => setTimeout(r, 0)); last = Date.now(); }
+    }
+    rows.push({ ...c, beat, beat3, n, avg: n ? sum / n : null, worst });
+  }
+  onProgress?.(total, total);
+  return sortRobust(rows, mode);
+}
+
+export function sortRobust(rows, mode = 'beat') {
+  const a = mode === 'beat3' ? 'beat3' : 'beat';
+  const b = a === 'beat' ? 'beat3' : 'beat';
+  return [...rows].sort((x, y) => (y[a] - x[a]) || (y[b] - x[b]) || ((y.avg ?? -9) - (x.avg ?? -9)));
 }
