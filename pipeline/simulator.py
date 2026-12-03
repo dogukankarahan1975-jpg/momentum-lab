@@ -159,6 +159,40 @@ def measure_bias(ctx, dates: list, ref: pd.Series | None) -> dict | None:
             "from": ds[0].strftime("%Y-%m-%d"), "to": ds[-1].strftime("%Y-%m-%d")}
 
 
+def _prices_divs(ctx, sym_list: list, points: list, log=print):
+    """Ausführungskurse (EUR) an den Punkten und Dividendenrendite je Zeitraum (Punkt k-1 -> k)."""
+    px = ctx.price_eur.reindex(columns=sym_list).reindex(points)
+    # Dividendenrendite aus dem Verhältnis bereinigter/unbereinigter Kurs (Landeswährung): Yahoo/Tiingo erhöhen
+    # adj/close an jedem Ex-Tag um die Dividende. Damit kann der Simulator Dividenden jährlich versteuern, obwohl die
+    # Kurse die Dividende bereits enthalten (wiederangelegt).
+    div = {}
+    try:
+        adj_l = ctx.panel.adj.reindex(columns=sym_list).ffill(limit=10).reindex(points)
+        cl_l = ctx.panel.close.reindex(columns=sym_list).ffill(limit=10).reindex(points)
+        ratio = adj_l / cl_l
+        dyv = (ratio / ratio.shift(1) - 1).clip(lower=0)
+        for j, s in enumerate(sym_list):
+            col = dyv[s].values
+            pts = [[k, round(float(v), 5)] for k, v in enumerate(col) if k > 0 and np.isfinite(v) and 0.0002 < v < 0.5]
+            if pts:
+                div[str(j)] = pts
+    except Exception as exc:  # noqa: BLE001
+        log(f"[simulator] Dividenden nicht ermittelbar: {exc}")
+    return px, div
+
+
+def _ended(px: pd.DataFrame, sym_list: list, points: list):
+    """Kursdaten enden (Delisting, Übernahme): letzten Kurs fortschreiben, Ende markieren."""
+    ended = {}
+    for j, sname in enumerate(sym_list):
+        lv = px[sname].last_valid_index()
+        if lv is not None and lv < points[-1]:
+            k_end = int(np.searchsorted(np.array(points), lv, side="right")) - 1
+            if k_end < len(points) - 3:
+                ended[j] = k_end
+    return px.ffill(), ended
+
+
 def build_sim_data(ctx, meta: pd.DataFrame, bench_eur: dict, asof: pd.Timestamp, log=print,
                    backfill: list | None = None, pit_info: dict | None = None) -> dict:
     if not ctx.signals:
@@ -198,23 +232,7 @@ def build_sim_data(ctx, meta: pd.DataFrame, bench_eur: dict, asof: pd.Timestamp,
     exec_days = [ctx.exec_day[d] for d in dates]
     last_day = ctx.price_eur.index[ctx.price_eur.index <= asof][-1]
     points = exec_days + ([last_day] if last_day > exec_days[-1] else [])
-    px = ctx.price_eur.reindex(columns=sym_list).reindex(points)
-    # Dividendenrendite je Zeitraum (Punkt k-1 -> k) aus dem Verhältnis bereinigter/unbereinigter Kurs (Landeswährung):
-    # Yahoo/Tiingo erhöhen adj/close an jedem Ex-Tag um die Dividende. Damit kann der Simulator Dividenden jährlich
-    # versteuern, obwohl die Kurse die Dividende bereits enthalten (wiederangelegt).
-    div = {}
-    try:
-        adj_l = ctx.panel.adj.reindex(columns=sym_list).ffill(limit=10).reindex(points)
-        cl_l = ctx.panel.close.reindex(columns=sym_list).ffill(limit=10).reindex(points)
-        ratio = adj_l / cl_l
-        dyv = (ratio / ratio.shift(1) - 1).clip(lower=0)
-        for j, s in enumerate(sym_list):
-            col = dyv[s].values
-            pts = [[k, round(float(v), 5)] for k, v in enumerate(col) if k > 0 and np.isfinite(v) and 0.0002 < v < 0.5]
-            if pts:
-                div[str(j)] = pts
-    except Exception as exc:  # noqa: BLE001
-        log(f"[simulator] Dividenden nicht ermittelbar: {exc}")
+    px, div = _prices_divs(ctx, sym_list, points, log)
     # Rote Phasen je Stichtag für den ETF-Wechsel im Simulator (METHODIK §7b)
     states = core.market_states(ctx.market, ctx.market_ma, dates)
     for k, d in enumerate(dates):
@@ -248,16 +266,27 @@ def build_sim_data(ctx, meta: pd.DataFrame, bench_eur: dict, asof: pd.Timestamp,
                 code.append("0")
         holds.append("".join(code))
     bench_out = bench_lines(bench_eur, points, backfill, log=log)
-    # Kursdaten enden (Delisting, Übernahme): letzten Kurs fortschreiben, Ende markieren
-    ended = {}
-    for j, sname in enumerate(sym_list):
-        col = px[sname]
-        lv = col.last_valid_index()
-        if lv is not None and lv < points[-1]:
-            k_end = int(np.searchsorted(np.array(points), lv, side="right")) - 1
-            if k_end < len(points) - 3:
-                ended[j] = k_end
-    px = px.ffill()
+    px, ended = _ended(px, sym_list, points)
+    # Option „am 15. kaufen“: Ausführung am ersten Handelstag ab dem 15. des Monats nach dem Signal
+    mid = None
+    try:
+        idx_all = ctx.price_eur.index
+        ex15 = []
+        for d in dates:
+            t = (d + pd.offsets.MonthBegin(1)).normalize() + pd.Timedelta(days=14)
+            pos = idx_all.searchsorted(t)
+            if pos >= len(idx_all) or idx_all[pos] > last_day:
+                break
+            ex15.append(idx_all[pos])
+        if ex15:
+            pts15 = ex15 + ([last_day] if last_day > ex15[-1] else [])
+            px15, div15 = _prices_divs(ctx, sym_list, pts15, log)
+            bench15 = bench_lines(bench_eur, pts15, backfill, log=log)
+            px15, ended15 = _ended(px15, sym_list, pts15)
+            mid = {"k": len(ex15), "points": [x.strftime("%Y-%m-%d") for x in pts15],
+                   "px": [[_round(x) for x in px15[s].values] for s in sym_list], "div": div15, "bench": bench15, "ended": ended15}
+    except Exception as exc:  # noqa: BLE001 – ohne diese Daten gibt es die Option nicht
+        log(f"[simulator] Kurse zum 15. nicht ermittelbar: {exc}")
     ref_key = "acwi_usd" if (pit_info or {}).get("kind") == "acwi" and bench_eur.get("acwi_usd") else "msci_world_eur"
     bias = None if (pit_info or {}).get("active") else measure_bias(ctx, dates, (bench_eur.get(ref_key) or {}).get("eur"))
     if bias:
@@ -278,6 +307,7 @@ def build_sim_data(ctx, meta: pd.DataFrame, bench_eur: dict, asof: pd.Timestamp,
         "s2_world": [bool(x[5]) for x in raw_lists],
         "bench": bench_out,
         "ended": ended,
+        "mid": mid,
         "bias": bias,
         "pit": pit_info,
         "notes": {

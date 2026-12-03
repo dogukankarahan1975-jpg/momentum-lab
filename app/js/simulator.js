@@ -613,3 +613,20 @@ export async function robustness(data, key, opts, etfKey = 'sp500', { onProgress
     worst: ok.reduce((a, x) => (!a || x.diff < a.diff ? x : a), null), best: ok.reduce((a, x) => (!a || x.diff > a.diff ? x : a), null),
   };
 }
+
+/**
+ * Option „am 15. kaufen“: dieselben Screening-Listen (Monatsende), aber alle Käufe, Verkäufe und Bewertungen am ersten
+ * Handelstag ab dem 15. des Folgemonats (data.mid aus der Pipeline). Signale, deren 15. noch nicht erreicht ist,
+ * fallen weg. Ohne data.mid: null.
+ */
+const midCache = new WeakMap();
+export function atDay15(data) {
+  if (!data?.mid?.points?.length) return null;
+  if (midCache.has(data)) return midCache.get(data);
+  const K = data.mid.k;
+  const cut = (a) => (Array.isArray(a) ? a.slice(0, K) : a);
+  const d = { ...data, points: data.mid.points, px: data.mid.px, div: data.mid.div, bench: data.mid.bench, ended: data.mid.ended, day15: true };
+  for (const f of ['signal_dates', 'rank', 'cand', 'cand_z', 'rank_z', 'hold', 's2', 's2_score', 's2_world', 'phase_ma', 'phase_panic']) d[f] = cut(data[f]);
+  midCache.set(data, d);
+  return d;
+}

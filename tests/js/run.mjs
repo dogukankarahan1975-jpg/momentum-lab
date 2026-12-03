@@ -9,7 +9,7 @@ import { parseStage2 } from '../../app/js/data.js';
 import { fmtSignal, stage2Usable } from '../../app/js/stage2.js';
 import { applyHiddenScreen, applyHiddenStage2 } from '../../app/js/hidden.js';
 import { holdEnd, holdStatus, buildICS, splitBuy, nextScreeningDay } from '../../app/js/holding.js';
-import { simulate as simRun, irr as simIrr, monthList, allowance as simAllowance, screenMonths, isScreenMonth, freqText, rankCombos, robustness, FREQ_STEP } from '../../app/js/simulator.js';
+import { simulate as simRun, irr as simIrr, monthList, allowance as simAllowance, screenMonths, isScreenMonth, freqText, rankCombos, robustness, atDay15, FREQ_STEP } from '../../app/js/simulator.js';
 
 let passed = 0, failed = 0;
 const pending = [];   // asynchrone Tests (z. B. Rangliste) werden am Ende abgewartet
@@ -547,6 +547,26 @@ test('ETF-Wechsel in roten Phasen, von Hand gerechnet', () => {
   // ohne Option oder ohne Phasen-Daten: normal (alle 4 Monate Aktie A)
   near(simRun(mk({ phase_ma: [1, 0, 0, 1] }), 's1min4', opt).final, 105 * (1 + 100 / 120 + 100 / 90 + 100 / 105), 1e-9);
   near(simRun(mk({}), 's1min4', { ...opt, redEtf: 'world' }).final, 105 * (1 + 100 / 120 + 100 / 90 + 100 / 105), 1e-9);
+});
+
+test('Kauf am 15., von Hand gerechnet', () => {
+  // Listen vom Monatsende, Kurse am 15.: 110, 100, 100, 120 (Ende 120) · 100 € je Monat
+  // Anteile 100/110 + 1 + 1 + 100/120 = 3,742424 → × 120 = 449,09 €
+  const pts15 = ['2023-01-16', '2023-02-15', '2023-03-15', '2023-04-17', '2023-04-28'];
+  const base = taxData([100, 120, 90, 105, 105], { cand: [[0], [0], [0], [0]], rank: [[0], [0], [0], [0]], cand_z: [[5], [5], [5], [5]],
+    mid: { k: 4, points: pts15, px: [[110, 100, 100, 120, 120]], div: {}, ended: {}, bench: { msci_world: { name: 'W', start: pts15[0], px: pts15.map(() => 10) }, sp500: { name: 'S', start: pts15[0], px: pts15.map(() => 20) } } } });
+  const opt = { ...taxOpts, initial: 0, budget: 100, hold: 'signal' };
+  const d15 = atDay15(base);
+  const r = simRun(d15, 's1min4', opt);
+  near(r.final, 120 * (100 / 110 + 1 + 1 + 100 / 120), 1e-9);
+  near(r.final, 449.0909091, 1e-6);
+  assert.deepEqual(r.log.filter((l) => l.type === 'Kauf').map((l) => d15.points[l.k]), pts15.slice(0, 4));
+  // letzter 15. noch nicht erreicht (k = 3): nur 3 Käufe, Bewertung am letzten Kurstag → 2,909091 × 120 = 349,09 €
+  const short = atDay15({ ...base, mid: { ...base.mid, k: 3, points: [...pts15.slice(0, 3), '2023-04-05'], px: [[110, 100, 100, 120]], bench: { msci_world: { name: 'W', start: pts15[0], px: [10, 10, 10, 10] }, sp500: { name: 'S', start: pts15[0], px: [20, 20, 20, 20] } } } });
+  const rs = simRun(short, 's1min4', opt);
+  near(rs.final, 120 * (100 / 110 + 1 + 1), 1e-9);
+  near(rs.contrib, 300, 1e-9);
+  assert.equal(atDay15(taxData([100, 100])), null);
 });
 
 test('Robustheit: jeder Zeitraum ab 3 Jahren, Vorsprung = Strategie minus ETF (nach allem)', async () => {

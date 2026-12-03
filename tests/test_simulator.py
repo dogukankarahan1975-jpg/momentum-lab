@@ -53,6 +53,15 @@ def test_sim_data_shapes_and_no_lookahead():
     assert d["bench"]["sp500"]["px"][0] is not None
     assert len(d["phase_ma"]) == K and len(d["phase_panic"]) == K
     assert set(d["phase_ma"]) <= {0, 1, None} and set(d["phase_panic"]) <= {0, 1, None}
+    # Option „am 15. kaufen“: erster Handelstag ab dem 15. des Monats nach dem Signal, sonst gleiche Struktur
+    mid = d["mid"]
+    assert mid and 1 <= mid["k"] <= K and len(mid["points"]) in (mid["k"], mid["k"] + 1)
+    for k in range(mid["k"]):
+        p15, p1, sd = pd.Timestamp(mid["points"][k]), pd.Timestamp(d["points"][k]), pd.Timestamp(d["signal_dates"][k])
+        assert p15.day >= 15 and p15.day <= 21 and p15 > p1 and (p15.year, p15.month) == (p1.year, p1.month)
+        assert p15 > sd
+    assert all(len(row) == len(mid["points"]) for row in mid["px"])
+    assert set(mid["bench"]) == set(d["bench"])
     json.dumps(d, allow_nan=False)
 
 
