@@ -1,5 +1,9 @@
 # Änderungen
 
+## Pipeline 0.9.22 – 03.12.2026
+- Simulator, Strategie „Minimum Score“: zusätzliches Feld **„Mindest-Score Stage 2“** (0 = aus, wie bisher). Bei mehr als 0 werden nur Kandidaten gekauft, die beide Grenzen erfüllen (Momentum-Score Stage 1 **und** Stage-2-Score, Kursteil 0–10). Kandidaten ohne Stage-2-Score (nur die Top 10 eines Monats haben einen) fallen dann heraus. Gilt für Kacheln, Steuern, Protokoll, Rangliste und Robustheit gleichermaßen (dieselbe Kaufliste).
+- Test von Hand gerechnet (230 € ohne, 240 € mit Stage 2 ab 6, 200 € wenn keiner beide Grenzen erfüllt).
+
 ## Pipeline 0.9.21 – 03.12.2026
 - Simulator, „Welche Aktien standen damals auf der Liste?“: zeigt jetzt alle Monate der gewählten Aktienliste (S&P 500 derzeit ab 06/2012), nicht mehr nur ab dem eingestellten Startjahr.
 
