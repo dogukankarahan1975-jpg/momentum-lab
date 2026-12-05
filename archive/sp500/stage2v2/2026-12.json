@@ -1,57 +1,48 @@
 {
- "asof": "2026-12-03",
+ "asof": "2026-12-04",
  "stage2_version": "2.0.0",
  "status": "ok",
  "buy": [
-  "EXPD",
+  "TRV",
+  "HST",
   "MPC",
-  "OKTA",
-  "PSX",
-  "VLO"
+  "VLO",
+  "SN"
  ],
  "ranking": [
   {
-   "symbol": "EXPD",
-   "name": "Expeditors International Of Washin",
-   "stage1_rank": 8,
+   "symbol": "TRV",
+   "name": "Travelers Companies",
+   "stage1_rank": 10,
    "stage2_rank": 1,
-   "score": 8.417,
+   "score": 8.2,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "HST",
+   "name": "Host Hotels & Resorts Reit",
+   "stage1_rank": 5,
+   "stage2_rank": 2,
+   "score": 7.667,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "MPC",
    "name": "Marathon Petroleum",
-   "stage1_rank": 2,
-   "stage2_rank": 2,
-   "score": 7.383,
-   "decision": "TOP5",
-   "price_only": false
-  },
-  {
-   "symbol": "OKTA",
-   "name": "Okta Class A",
-   "stage1_rank": 5,
+   "stage1_rank": 4,
    "stage2_rank": 3,
-   "score": 7.033,
-   "decision": "TOP5",
-   "price_only": false
-  },
-  {
-   "symbol": "PSX",
-   "name": "Phillips 66",
-   "stage1_rank": 7,
-   "stage2_rank": 4,
-   "score": 6.9,
+   "score": 6.833,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "VLO",
    "name": "Valero Energy Corp",
-   "stage1_rank": 4,
-   "stage2_rank": 5,
-   "score": 6.733,
+   "stage1_rank": 6,
+   "stage2_rank": 4,
+   "score": 6.7,
    "decision": "TOP5",
    "price_only": false
   },
@@ -59,26 +50,17 @@
    "symbol": "SN",
    "name": "Sharkninja",
    "stage1_rank": 1,
+   "stage2_rank": 5,
+   "score": 6.383,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "OKTA",
+   "name": "Okta Class A",
+   "stage1_rank": 2,
    "stage2_rank": 6,
-   "score": 5.783,
-   "decision": "REST",
-   "price_only": false
-  },
-  {
-   "symbol": "HPE",
-   "name": "Hewlett Packard Enterprise",
-   "stage1_rank": 10,
-   "stage2_rank": 7,
-   "score": 5.45,
-   "decision": "REST",
-   "price_only": false
-  },
-  {
-   "symbol": "CRL",
-   "name": "Charles River Laboratories Interna",
-   "stage1_rank": 6,
-   "stage2_rank": 8,
-   "score": 5.167,
+   "score": 5.833,
    "decision": "REST",
    "price_only": false
   },
@@ -86,17 +68,35 @@
    "symbol": "RVTY",
    "name": "Revvity",
    "stage1_rank": 3,
-   "stage2_rank": 9,
-   "score": 4.983,
+   "stage2_rank": 7,
+   "score": 5.3,
    "decision": "REST",
    "price_only": false
   },
   {
-   "symbol": "MU",
-   "name": "Micron Technology",
+   "symbol": "KO",
+   "name": "Coca-Cola",
+   "stage1_rank": 8,
+   "stage2_rank": 8,
+   "score": 5.083,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "DGX",
+   "name": "Quest Diagnostics Inc",
    "stage1_rank": 9,
+   "stage2_rank": 9,
+   "score": 4.733,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "LH",
+   "name": "Labcorp Holdings",
+   "stage1_rank": 7,
    "stage2_rank": 10,
-   "score": 4.767,
+   "score": 4.05,
    "decision": "REST",
    "price_only": false
   }
