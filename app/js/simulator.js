@@ -15,11 +15,12 @@ export const STRATEGIES = {
 
 export const DEFAULTS = {
   startYear: 2011, budget: 500, dyn: 2, feeBuy: 1, feeSell: 1, feeEtf: 0, spread: 0.2, spreadEtf: 0.1,
-  initial: 0, budgetMonths: null, hold: 'signal', rest: 'top', biasCorr: false, endYear: null, freq: 'monthly', shift: 0, budgetMode: 'reinvest', minScore: 4, minScore2: 0, redEtf: '', redRule: 'ma', strategies: ['world', 'sp500', 's1top5', 's1top10', 's2top5', 's1min4', 'hold1'],
+  initial: 0, budgetMonths: null, hold: 'signal', rest: 'top', biasCorr: false, endYear: null, freq: 'monthly', shift: 0, budgetMode: 'reinvest', minScore: 4, sellScore: 3, redEtf: '', redRule: 'ma', strategies: ['world', 'sp500', 's1top5', 's1top10', 's2top5', 's1min4', 'hold1'],
 };
 
 export const HOLD_LABEL = {
   signal: 'bis zum ersten Verkaufssignal der App',
+  score: 'bis der Momentum-Score an einem Monatsende unter die Verkaufsgrenze fällt',
   1: 'immer 1 Monat, dann verkaufen (auch im Minus)', '1be': '1 Monat; im Minus weiter halten, bis wieder ±0 erreicht ist',
   3: 'immer 3 Monate, dann verkaufen (auch im Minus)', '3be': '3 Monate; im Minus weiter halten, bis wieder ±0 erreicht ist',
   6: 'immer 6 Monate, dann verkaufen (auch im Minus)', 12: 'immer 12 Monate, dann verkaufen (auch im Minus)',
@@ -94,7 +95,7 @@ export function startIndex(data, year) {
 function newBook() {
   return {
     cash: 0, lots: new Map(), etfUnits: 0, etfBasis: 0, gains: {}, div: {}, carry: 0, curYear: null, vpT: {}, paidYear: {}, monthTax: 0,
-    contrib: 0, fees: 0, spreadCost: 0, taxes: 0, trades: 0, hcount: new Map(), yearly: {}, flows: [], log: [], months: [],
+    contrib: 0, fees: 0, spreadCost: 0, taxes: 0, trades: 0, hcount: new Map(), zmiss: new Map(), yearly: {}, flows: [], log: [], months: [],
   };
 }
 
@@ -241,11 +242,10 @@ function etfPx(data, k, o = null) {
   return s ? s[k] : null;
 }
 
-/** Name der Strategie „Minimum Score“ mit den eingestellten Grenzen (Stage 1 und optional Stage 2). */
+/** Name der Strategie „Minimum Score“ mit der eingestellten Grenze. */
 export function minLabel(o, long = false) {
   const f = (x) => String(x).replace('.', ',');
-  const s2 = o.minScore2 > 0 ? ` und Stage-2-Score ab ${f(o.minScore2)}` : '';
-  return long ? `Stage 1: nur Kandidaten mit Momentum-Score ab ${f(o.minScore)}${s2}` : `Minimum Score ab ${f(o.minScore)}${o.minScore2 > 0 ? ` + Stage 2 ab ${f(o.minScore2)}` : ''}`;
+  return long ? `Stage 1: nur Kandidaten mit Momentum-Score ab ${f(o.minScore)}` : `Minimum Score ab ${f(o.minScore)}`;
 }
 
 /** Rote Phase am Stichtag k: 'ma' = Markt unter seiner 200-Tage-Linie, 'panic' = Krisenlage (Daniel & Moskowitz). */
@@ -254,21 +254,13 @@ export function isRed(data, k, rule = 'ma') {
 }
 
 /** Liste, die eine Strategie im Monat k kaufen würde. */
-export function targetList(data, key, k, rest, minScore = 4, ex = null, minScore2 = 0) {
+export function targetList(data, key, k, rest, minScore = 4, ex = null) {
   const st = STRATEGIES[key];
   const okI = (i) => !ex || !ex.has(i);
   if (st.list === 'min') {
     // nur Stage-1-Kandidaten mit Momentum-Score ab minScore, sonst nichts
     const z = data.cand_z?.[k] || [];
-    // optional zusätzlich Stage-2-Score (Kursteil, 0–10) ab minScore2; Stage 2 gibt es nur für die Top-10-Kandidaten,
-    // Kandidaten ohne Stage-2-Score fallen dann heraus
-    let s2map = null;
-    if (minScore2 > 0) {
-      s2map = new Map();
-      (data.s2?.[k] || []).forEach((i, j) => s2map.set(i, data.s2_score?.[k]?.[j]));
-    }
-    return (data.cand[k] || []).filter((i, j) => z[j] != null && z[j] >= minScore && okI(i)
-      && (!s2map || (Number.isFinite(s2map.get(i)) && s2map.get(i) >= minScore2)));
+    return (data.cand[k] || []).filter((i, j) => z[j] != null && z[j] >= minScore && okI(i));
   }
   const src = (st.list === 's2' ? (data.s2[k] || []) : (data.cand[k] || [])).filter(okI);
   let t = src.slice(0, st.n);
@@ -345,7 +337,7 @@ export function simulate(data, key, opts) {
       // ETF-Wechsel (METHODIK §7b): An einem Screening-Termin in roter Phase wird nicht gescreent; Budget und Erlöse
       // fließen in den gewählten ETF (nie verkauft), die Aktien im Bestand laufen nach ihren Regeln aus.
       const redNow = screenNow && !!o.redEtf && isRed(data, k, o.redRule);
-      const target = screenNow && !redNow ? targetList(data, key, k, o.rest, o.minScore, exSet, o.minScore2 || 0) : [];
+      const target = screenNow && !redNow ? targetList(data, key, k, o.rest, o.minScore, exSet) : [];
       const targetSyms = new Set(target.map((i) => data.syms[i]));
       // 1) Verkäufe
       const cashPreSell = b.cash;
@@ -358,6 +350,31 @@ export function simulate(data, key, opts) {
           if (endK != null && k > endK && sellLots(b, data, i, px > 0 ? px : data.px[i][endK], o, k, year,
             `Kursdaten enden am ${dmy(data.points[endK])} (Übernahme/Delisting) – Verkauf zum letzten bekannten Kurs angenommen, tatsächlicher Ausgang unbekannt`)) {
             b.yearly[year].sells.push(sym); m.sold.push(data.names[i]);
+          }
+          continue;
+        }
+        if (o.hold === 'score') {
+          // Verkaufsregel „Momentum-Score unter X“: an JEDEM Monatsende geprüft (unabhängig vom Screening-Termin),
+          // verkauft am nächsten Handelstag (bzw. am 15.). Ohne gültigen Score (Datenproblem, nicht mehr im Index)
+          // wie beim Verkaufssignal erst am zweiten Monatsende in Folge.
+          if (!data.zall) continue;
+          const z = data.zall[i]?.[k];
+          if (z == null) {
+            const n = (b.zmiss.get(sym) || 0) + 1;
+            b.zmiss.set(sym, n);
+            if (n >= 2) {
+              const endK = data.ended?.[i];
+              const why = endK != null && k > endK
+                ? `Kursdaten enden am ${dmy(data.points[endK])} (Übernahme/Delisting) – Verkauf zum letzten bekannten Kurs angenommen, tatsächlicher Ausgang unbekannt`
+                : `Kein gültiger Momentum-Score am 2. Monatsende in Folge (${dmy(data.signal_dates[k])}; Datenproblem oder nicht mehr im Index)`;
+              if (sellLots(b, data, i, px, o, k, year, why)) { b.zmiss.delete(sym); b.yearly[year].sells.push(sym); m.sold.push(data.names[i]); }
+            }
+          } else {
+            b.zmiss.delete(sym);
+            if (z < o.sellScore && sellLots(b, data, i, px, o, k, year,
+              `Momentum-Score am Monatsende ${dmy(data.signal_dates[k])}: ${EUR_FMT.format(z)} – unter ${String(o.sellScore).replace('.', ',')}`)) {
+              b.yearly[year].sells.push(sym); m.sold.push(data.names[i]);
+            }
           }
           continue;
         }
@@ -557,8 +574,9 @@ export const HOLD_KEYS = ['signal', '1', '1be', '3', '3be', '6', '6be', '12', '1
 export const HOLD_SHORT = {
   signal: 'bis Verkaufssignal', 1: '1 Monat halten', '1be': '1 Monat, im Minus warten', 3: '3 Monate halten',
   '3be': '3 Monate, im Minus warten', 6: '6 Monate halten', '6be': '6 Monate, im Minus warten', 12: '12 Monate halten',
-  '12be': '12 Monate, im Minus warten',
+  '12be': '12 Monate, im Minus warten', score: 'bis Momentum-Score unter Grenze',
 };
+const holdsFor = (data, st) => (st.never ? ['signal'] : data.zall ? [...HOLD_KEYS, 'score'] : HOLD_KEYS);
 
 /**
  * Rangliste aller Kombinationen aus Screening-Häufigkeit und Haltedauer für eine
@@ -570,7 +588,7 @@ export const HOLD_SHORT = {
 export async function rankCombos(data, key, opts, { onProgress = null, token = null } = {}) {
   const st = STRATEGIES[key];
   if (!st || st.kind === 'etf') return [];
-  const holds = st.never ? ['signal'] : HOLD_KEYS;
+  const holds = holdsFor(data, st);
   const jobs = [];
   for (const freq of Object.keys(FREQ_STEP)) for (const hold of holds) jobs.push({ freq, hold });
   const total = jobs.reduce((a, j) => a + FREQ_STEP[j.freq], 0);
@@ -652,6 +670,7 @@ export function atDay15(data) {
   const cut = (a) => (Array.isArray(a) ? a.slice(0, K) : a);
   const d = { ...data, points: data.mid.points, px: data.mid.px, div: data.mid.div, bench: data.mid.bench, ended: data.mid.ended, day15: true };
   for (const f of ['signal_dates', 'rank', 'cand', 'cand_z', 'rank_z', 'hold', 's2', 's2_score', 's2_world', 'phase_ma', 'phase_panic']) d[f] = cut(data[f]);
+  if (data.zall) d.zall = data.zall.map(cut);
   midCache.set(data, d);
   return d;
 }
@@ -668,7 +687,7 @@ export async function robustRank(data, key, opts, etfKey = 'sp500', { mode = 'be
   if (!st || st.kind === 'etf') return [];
   const wins = robWindows(data, etfKey);
   const etf = wins.map(([s, e]) => simulate(data, etfKey, { ...opts, startYear: s, endYear: e }).irrAfter);
-  const holds = st.never ? ['signal'] : HOLD_KEYS;
+  const holds = holdsFor(data, st);
   const combos = [];
   for (const freq of Object.keys(FREQ_STEP)) for (let shift = 0; shift < FREQ_STEP[freq]; shift++) for (const hold of holds) combos.push({ freq, shift, hold });
   const total = combos.length * wins.length;

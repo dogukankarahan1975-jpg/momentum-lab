@@ -1,5 +1,13 @@
 # Änderungen
 
+## Pipeline 0.9.23 – 08.12.2026
+- **Stage-2-Grenze für „Minimum Score“ wieder entfernt** (Wunsch des Eigentümers). „Minimum Score“ kauft wieder nur nach dem Momentum-Score (Stage 1).
+- **Neue Verkaufsregel „Bis der Momentum-Score unter X fällt“**:
+  - Simulator: neue Haltedauer mit eigener Verkaufsgrenze (Standard 3). Geprüft an **jedem Monatsende** mit dem damaligen Score, unabhängig von der Screening-Häufigkeit; verkauft am nächsten Handelstag (bzw. am 15.). Ohne gültigen Score (Datenproblem, nicht mehr im Index) am zweiten Monatsende in Folge. Auch in Rangliste und Robustheit als zusätzliche Haltedauer.
+  - Live: neue Wahl „Bis der Momentum-Score unter eine Grenze fällt“ je Position (Kauf erfassen / Position bearbeiten). Bewertet wird wie im Backtest der Score am letzten Monatsende (neues Feld `Z_me`), nicht der Tageswert.
+  - Pipeline: Momentum-Score jeder Simulator-Aktie an jedem Stichtag (`zall`), Score zum letzten Monatsende in screen.json (`Z_me`, `score_month_end`).
+- Tests: Simulator von Hand gerechnet (557,82 €; vierteljährlich 546 €; fehlender Score erst im 2. Monat; Grenze genau getroffen = halten), Live-Regel (Monatsende statt Tageswert), Pipeline-Export.
+
 ## Pipeline 0.9.22 – 03.12.2026
 - Simulator, Strategie „Minimum Score“: zusätzliches Feld **„Mindest-Score Stage 2“** (0 = aus, wie bisher). Bei mehr als 0 werden nur Kandidaten gekauft, die beide Grenzen erfüllen (Momentum-Score Stage 1 **und** Stage-2-Score, Kursteil 0–10). Kandidaten ohne Stage-2-Score (nur die Top 10 eines Monats haben einen) fallen dann heraus. Gilt für Kacheln, Steuern, Protokoll, Rangliste und Robustheit gleichermaßen (dieselbe Kaufliste).
 - Test von Hand gerechnet (230 € ohne, 240 € mit Stage 2 ab 6, 200 € wenn keiner beide Grenzen erfüllt).

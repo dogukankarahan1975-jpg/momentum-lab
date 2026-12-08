@@ -36,7 +36,7 @@ export async function render(root) {
   const holds = pf.open.map((i) => ({ i, hs: holdStatus(i.pos, i, today) })).filter((x) => x.hs);
   const due = holds.filter((x) => x.hs.state !== 'laeuft');
   if (due.length) {
-    parts.push(html`<section class="panel" style="border-left:4px solid var(--critical)"><h3 style="margin-top:0">Haltedauer vorbei</h3>
+    parts.push(html`<section class="panel" style="border-left:4px solid var(--critical)"><h3 style="margin-top:0">Deine Halteregel: jetzt handeln</h3>
       <div class="group">${due.map(({ i, hs }) => html`<a class="row" href="#/position/${encodeURIComponent(i.pos.id)}"><div class="grow"><div class="title">${i.pos.name}</div><div class="sub" style="white-space:normal">${hs.text}</div></div>
         <div class="end"><span class="badge ${hs.state === 'verkaufen' ? 'b-sell' : 'b-stop'}">${hs.state === 'verkaufen' ? 'Verkaufen' : hs.state === 'warten' ? 'Halten bis ±0' : 'Prüfen'}</span></div>${chevron}</a>`)}</div>
       <a class="btn block" href="#/rechner" style="margin-top:10px">Rechner: Erlös neu aufteilen</a></section>`);
@@ -56,7 +56,7 @@ export async function render(root) {
     const s = sigBy.get(i.pos.id);
     return html`<a class="row" href="#/position/${encodeURIComponent(i.pos.id)}">
       <div class="grow"><div class="title">${i.pos.name}</div>
-        <div class="sub">${fmtQty(i.qty)} Stk., ${i.weight != null ? `${fmtPct(i.weight, 1, false)} Anteil` : 'ohne Kurs'}${i.mark?.source === 'manuell' ? ', Kurs manuell' : ''}${(() => { const h = holdStatus(i.pos, i, todayISO()); return h ? `, Verkaufstermin ${fmtDate(h.end)}` : ''; })()}</div>
+        <div class="sub">${fmtQty(i.qty)} Stk., ${i.weight != null ? `${fmtPct(i.weight, 1, false)} Anteil` : 'ohne Kurs'}${i.mark?.source === 'manuell' ? ', Kurs manuell' : ''}${(() => { const h = holdStatus(i.pos, i, todayISO()); return !h ? '' : h.mode === 'score' ? `, ${h.label}` : `, Verkaufstermin ${fmtDate(h.end)}`; })()}</div>
         ${s ? html`<div style="margin-top:4px">${badge(s.signal)}${s.plan ? html` ${badge(s.plan.signal)}` : ''}</div>` : ''}</div>
       <div class="end"><div>${fmtEUR(i.mvEUR, 0)}</div><div class="xs ${cls(i.unreal)}">${fmtPct(i.unrealPct)}</div></div>${chevron}</a>`;
   })}</div>`);

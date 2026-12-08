@@ -507,7 +507,7 @@ def run(args) -> int:
 
     # Vormonat (für 2-stufige Verkaufsbestätigung und "neu in Top 10")
     prev_d = core.last_trading_day_of_prev_month(adj.index, asof)
-    prev_cands, hs_prev, sc_prev = [], None, None
+    prev_cands, hs_prev, sc_prev, dok_prev = [], None, None, None
     if prev_d is not None:
         q_p = core.quality_at(panel, prev_d, cur_series, fx_idx.loc[prev_d], METHODOLOGY, None, dups)
         f_p = core.features_at(panel, prev_d, light=True)
@@ -517,6 +517,20 @@ def run(args) -> int:
         sc_prev = core.scores_at(f_p, el_p, "ra")
         hs_prev = core.hold_state(sc_prev["pct"], f_p["m12"], q_p["data_ok"], sc_prev["score_valid"])
         prev_cands = core.select_candidates(f_p, sc_prev, el_p, METHODOLOGY["top_n"])
+        dok_prev = q_p["data_ok"]
+    # Momentum-Score zum letzten Monatsende (Verkaufsregel „Score unter X“ wie im Backtest, der nur Monatsenden kennt):
+    # ist der Datenstand selbst der letzte Handelstag des Monats, gilt der heutige Score, sonst der vom Vormonatsende
+    asof_is_me = (asof + pd.offsets.BDay(1)).month != asof.month
+    me_date = asof if asof_is_me else prev_d
+
+    def z_me(s):
+        if asof_is_me:
+            v, ok = sc.at[s, "Z"], bool(q.at[s, "data_ok"])
+        elif sc_prev is not None and s in sc_prev.index:
+            v, ok = sc_prev.at[s, "Z"], bool(dok_prev.get(s, False))
+        else:
+            return None
+        return r5(v) if ok and pd.notna(v) else None
 
     # 3) Status / Qualitätsgate
     n_uni = len(universe)
@@ -554,7 +568,7 @@ def run(args) -> int:
               "eligible", "data_ok", "reasons", "last_date", "last_close", "last_close_eur", "m6", "m12", "vol",
               "z6", "z12", "Z", "rank", "pct", "ret_1m", "ret_3m", "ret_6m", "ret_12m", "ret_ytd", "dd_52w",
               "maxdd_1y", "ma200", "above_ma200", "dist_ma200", "liq_eur", "history_years", "crosscheck_dev",
-              "verified", "H", "severe", "H_prev", "prev_rank", "prev_pct", "has_detail", "price_status"]
+              "verified", "H", "severe", "H_prev", "prev_rank", "prev_pct", "has_detail", "Z_me", "price_status"]
     detail_set = list(dict.fromkeys(cands + list(sc["rank"].dropna().sort_values().index[:50]) + prev_cands + watch_only))
     hist_file = archive / "candidates_history.json"
     cand_hist = json.loads(hist_file.read_text()) if hist_file.exists() else {}
@@ -596,7 +610,7 @@ def run(args) -> int:
             (bool(hs_prev.at[s, "H"]) if hs_prev is not None and s in hs_prev.index else None),
             (int(sc_prev.at[s, "rank"]) if sc_prev is not None and s in sc_prev.index and pd.notna(sc_prev.at[s, "rank"]) else None),
             (r5(sc_prev.at[s, "pct"]) if sc_prev is not None and s in sc_prev.index else None),
-            s in detail_set, price_status.get(s, ""),
+            s in detail_set, z_me(s), price_status.get(s, ""),
         ])
 
     # 5) Details (Kursreihen, Fundamentaldaten, Nachrichten)
@@ -774,7 +788,7 @@ def run(args) -> int:
     excluded["no_data"] = excluded.get("no_data", 0) + (n_uni - n_priced)
     screen = {
         "schema": 1, "demo": demo, "generated_at": now, "asof": iso(asof), "data_age_days": int(data_age),
-        "prev_month_end": iso(prev_d), "methodology_version": METHODOLOGY_VERSION, "params_hash": params_hash(),
+        "prev_month_end": iso(prev_d), "score_month_end": iso(me_date), "methodology_version": METHODOLOGY_VERSION, "params_hash": params_hash(),
         "pipeline_version": PIPELINE_VERSION, "status": overall,
         "universe": {"source": sources["universe"]["name"], "as_of": uni_as_of, "size": n_uni, "priced": n_priced,
                      "eligible": n_elig, "excluded_by_reason": excluded, "watchlist": watch_only,

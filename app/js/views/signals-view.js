@@ -40,7 +40,7 @@ export async function render(root) {
         <div style="min-width:0"><h3 style="font-size:17px">${s.name}</h3><div class="xs muted">${s.symbol}${row?.rank ? `, Rang ${row.rank} (${fmtRankPct(row.pct)})` : ''}${s.uniKey && s.uniKey !== getUniverse() ? `, bewertet im ${UNIVERSE_LABEL[s.uniKey]}` : ''}</div></div>
         <div style="text-align:right">${badge(s.signal)}<div class="xs muted" style="margin-top:4px">Dringlichkeit: ${s.urgency}</div></div>
       </div>
-      ${(() => { const h = it ? holdStatus(it.pos, it, todayISO()) : null; return h ? html`<div class="note ${h.state === 'verkaufen' ? 'error' : h.state === 'warten' ? 'warn' : 'info'}" style="margin:10px 0"><div><b>Deine Haltedauer (${h.months} Monate):</b> ${h.text}</div></div>` : ''; })()}
+      ${(() => { const h = it ? holdStatus(it.pos, it, todayISO()) : null; return h ? html`<div class="note ${h.state === 'verkaufen' ? 'error' : h.state === 'warten' ? 'warn' : 'info'}" style="margin:10px 0"><div><b>${h.mode === 'score' ? `Deine Regel (Score unter ${String(h.limit).replace('.', ',')}):` : `Deine Haltedauer (${h.months} Monate):`}</b> ${h.text}</div></div>` : ''; })()}
       ${row?.Z != null ? html`<div style="margin:10px 0 4px">${holdBand(row.pct, { holdMax: hold, prevPct: row.prev_pct })}</div>` : ''}
       <h3 style="margin-top:12px">Begründung</h3>
       <ul style="margin:0 0 8px;padding-left:18px">${s.reasons.map((r) => html`<li style="margin-bottom:4px">${r}</li>`)}</ul>

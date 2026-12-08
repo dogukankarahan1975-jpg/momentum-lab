@@ -8,7 +8,7 @@ import { validateBackup } from '../../app/js/store.js';
 import { parseStage2 } from '../../app/js/data.js';
 import { fmtSignal, stage2Usable } from '../../app/js/stage2.js';
 import { applyHiddenScreen, applyHiddenStage2 } from '../../app/js/hidden.js';
-import { holdEnd, holdStatus, buildICS, splitBuy, nextScreeningDay } from '../../app/js/holding.js';
+import { holdEnd, holdStatus, holdEvents, holdChoice, buildICS, splitBuy, nextScreeningDay } from '../../app/js/holding.js';
 import { simulate as simRun, irr as simIrr, monthList, allowance as simAllowance, screenMonths, isScreenMonth, freqText, rankCombos, robustness, robustRank, sortRobust, atDay15, FREQ_STEP } from '../../app/js/simulator.js';
 
 let passed = 0, failed = 0;
@@ -569,25 +569,52 @@ test('Kauf am 15., von Hand gerechnet', () => {
   assert.equal(atDay15(taxData([100, 100])), null);
 });
 
-test('Minimum Score mit zusätzlichem Stage-2-Score, von Hand gerechnet', () => {
-  // zwei Kandidaten (Score 5 und 5), Stage 2: B 7,0 und A 4,0 · 100 € je Monat, Kurse A 100 → 110, B 50 → 60
-  const pts = ['2023-01-02', '2023-02-01', '2023-03-01'];
-  const d = { signal_dates: pts.slice(0, 2), points: pts, syms: ['A', 'B'], names: ['Alpha', 'Beta'], sectors: ['IT', 'IT'],
-    px: [[100, 100, 110], [50, 50, 60]], rank: [[0, 1], [0, 1]], cand: [[0, 1], [0, 1]], cand_z: [[5, 5], [5, 5]],
-    s2: [[1, 0], [1, 0]], s2_score: [[7, 4], [7, 4]], hold: ['00', '00'],
-    bench: { msci_world: { name: 'W', start: pts[0], px: pts.map(() => 10) }, sp500: { name: 'S', start: pts[0], px: pts.map(() => 20) } } };
-  const o = { ...taxOpts, initial: 0, budget: 100, hold: 'signal', minScore: 3 };
-  // Stage 2 aus (0): je 50 € in A und B → A 1 Anteil × 110 + B 2 Anteile × 60 = 230 €
-  near(simRun(d, 's1min4', { ...o, minScore2: 0 }).final, 230, 1e-9);
-  // Stage 2 ab 6: nur B (7,0) → 4 Anteile × 60 = 240 €
-  const r = simRun(d, 's1min4', { ...o, minScore2: 6 });
-  near(r.final, 240, 1e-9);
-  assert.ok(r.log.filter((l) => l.type === 'Kauf').every((l) => l.sym === 'B'));
-  // Stage 2 ab 8: keiner erfüllt beide → nichts gekauft, 200 € auf dem Konto
-  near(simRun(d, 's1min4', { ...o, minScore2: 8 }).final, 200, 1e-9);
-  // Kandidat ohne Stage-2-Score fällt bei Grenze > 0 heraus
-  near(simRun({ ...d, s2: [[0], [0]], s2_score: [[9], [9]] }, 's1min4', { ...o, minScore2: 6 }).final, 220, 1e-9);
-  assert.equal(simRun(d, 's1min4', { ...o, minScore2: 6 }).short, 'Minimum Score ab 3 + Stage 2 ab 6');
+test('Verkauf, wenn der Momentum-Score an einem Monatsende unter die Grenze fällt (von Hand gerechnet)', () => {
+  // Aktie A: Kurse 100, 110, 120, 100, 130 · Score an den Monatsenden 5; 4; 2,5; 4 · Kauf ab 3, Verkauf unter 3
+  const mk = (zA, czA) => taxData([100, 110, 120, 100, 130], { cand: [[0], [0], [0], [0]], rank: [[0], [0], [0], [0]], cand_z: czA.map((z) => [z]), zall: [zA] });
+  const opt = { ...taxOpts, initial: 0, budget: 100, hold: 'score', minScore: 3, sellScore: 3 };
+  // Jan: 1 Anteil · Feb: + 100/110 · Mär: Score 2,5 → alles zu 120 verkauft (229,09 €), Budget März bleibt auf dem Konto
+  // Apr: 229,09 + 100 (März) + 100 (April) = 429,09 € zu 100 → 4,290909 Anteile × 130 = 557,82 €
+  // (Gewinn 29,09 € unter dem Pauschbetrag: keine Steuer)
+  const r = simRun(mk([5, 4, 2.5, 4], [5, 4, 2.5, 4]), 's1min4', opt);
+  near(r.final, (((1 + 100 / 110) * 120 + 200) / 100) * 130, 1e-9);
+  near(r.final, 557.8181818, 1e-6);
+  near(r.taxesPaid, 0, 1e-9);
+  const sells = r.log.filter((l) => l.type === 'Verkauf');
+  assert.equal(sells.length, 1);
+  assert.equal(sells[0].k, 2);
+  assert.ok(sells[0].why.startsWith('Momentum-Score am Monatsende 02.03.2023: 2,50 – unter 3'));
+  // vierteljährliches Screening (Jan, Apr): Verkauf trotzdem am Monatsende März, Kauf erst im April
+  // Jan 1 Anteil · Mär: 1 × 120 verkauft · Apr: 120 + 3 × 100 € Budget = 420 € zu 100 → 4,2 × 130 = 546 €
+  near(simRun(mk([5, 4, 2.5, 4], [5, 4, 2.5, 4]), 's1min4', { ...opt, freq: 'quarterly' }).final, 546, 1e-9);
+  // kein gültiger Score im Feb. und März: erst am 2. Monatsende in Folge (März) verkaufen
+  // Jan 1 Anteil · Feb/Mär nicht gekauft · Mär: 1 × 120 verkauft → 120 + 300 € zu 100 im April = 4,2 × 130 = 546 €
+  const m = simRun(mk([5, null, null, 4], [5, null, null, 4]), 's1min4', opt);
+  near(m.final, 546, 1e-9);
+  assert.equal(m.log.filter((l) => l.type === 'Verkauf')[0].k, 2);
+  // Score genau auf der Grenze (3,0) wird nicht verkauft
+  assert.equal(simRun(mk([5, 3, 3, 4], [5, 3, 3, 4]), 's1min4', opt).log.filter((l) => l.type === 'Verkauf').length, 0);
+  // ohne Score-Daten (älterer Datenstand) wird nichts nach Score verkauft
+  const noZ = mk([5, 4, 2.5, 4], [5, 4, 2.5, 4]);
+  delete noZ.zall;
+  assert.equal(simRun(noZ, 's1min4', opt).log.filter((l) => l.type === 'Verkauf').length, 0);
+});
+
+test('Live-Regel „Score unter X“: Score am Monatsende entscheidet, nicht der Tageswert', () => {
+  const pos = { id: 'p', name: 'A', holdScore: 3, holdMonths: null };
+  const item = (row) => ({ qty: 10, firstOpen: '2026-01-05', mvEUR: 1000, costOpen: 900, mark: row === undefined ? null : { row } });
+  assert.equal(holdChoice(pos), 'score');
+  assert.equal(holdChoice({ holdMonths: 6 }), '6');
+  assert.equal(holdChoice({}), '');
+  const sell = holdStatus(pos, item({ Z: 4.1, Z_me: 2.95 }), '2026-12-08');
+  assert.equal(sell.state, 'verkaufen');                 // Tageswert 4,1 egal: am Monatsende 2,95 < 3
+  assert.ok(sell.text.includes('2,95') && sell.text.includes('3,00'));
+  assert.equal(holdStatus(pos, item({ Z: 1, Z_me: 3 }), '2026-12-08').state, 'laeuft');     // genau 3: halten
+  assert.equal(holdStatus(pos, item({ Z_me: null }), '2026-12-08').state, 'pruefen');      // kein gültiger Score
+  assert.equal(holdStatus(pos, item({ Z: 2 }), '2026-12-08').state, 'pruefen');           // alter Datenstand ohne Z_me
+  assert.equal(holdStatus(pos, item(undefined), '2026-12-08').state, 'pruefen');          // nicht in der Liste
+  assert.equal(holdStatus({ ...pos, holdScore: null }, item({ Z_me: 1 }), '2026-12-08'), null);
+  assert.deepEqual(holdEvents([{ pos, ...item({ Z_me: 1 }) }]), []);                     // kein fester Kalendertermin
 });
 
 test('Robustheit: jeder Zeitraum ab 3 Jahren, Vorsprung = Strategie minus ETF (nach allem)', async () => {

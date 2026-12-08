@@ -10,6 +10,15 @@ const shiftOpts = (freq, shift) => html`${Array.from({ length: FREQ_STEP[freq] |
 
 const COLORS = { world: 'var(--s1)', sp500: 'var(--s4)', s1top5: 'var(--s2)', s1top10: 'var(--s3)', s2top5: 'var(--s5)', s1min4: 'var(--ink-2)', hold1: 'var(--teal)' };
 
+const f1 = (x) => String(x).replace('.', ',');
+/** Haltedauer als Text, bei der Score-Regel mit der eingestellten Grenze. */
+function holdText(o) {
+  return o.hold === 'score' ? `bis der Momentum-Score an einem Monatsende unter ${f1(o.sellScore)} fällt` : HOLD_LABEL[o.hold];
+}
+function holdShort(h, o) {
+  return h === 'score' ? `bis Score unter ${f1(o.sellScore)}` : HOLD_SHORT[h];
+}
+
 function redCount(data, rule) {
   const n = data.signal_dates.filter((_, k) => (rule === 'panic' ? data.phase_panic?.[k] === 1 : data.phase_ma?.[k] === 0)).length;
   return `${n} von ${data.signal_dates.length} Monaten`;
@@ -27,7 +36,8 @@ export async function renderSimulator(el, data0) {
   }
   const saved = await getSetting('simOpts', null);
   const o = { ...DEFAULTS, ...(saved || {}) };
-  if (!['signal', '1', '1be', '3', '3be', '6', '12', '6be', '12be'].includes(String(o.hold))) o.hold = DEFAULTS.hold;
+  if (!['signal', '1', '1be', '3', '3be', '6', '12', '6be', '12be', 'score'].includes(String(o.hold)) || (o.hold === 'score' && !data.zall)) o.hold = DEFAULTS.hold;
+  if (!(o.sellScore >= 0 && o.sellScore <= 10)) o.sellScore = DEFAULTS.sellScore;
   o.biasCorr = o.biasCorr === true;
   if (!['', 'sp500', 'world'].includes(o.redEtf) || !data.phase_ma) o.redEtf = '';
   if (!['ma', 'panic'].includes(o.redRule)) o.redRule = 'ma';
@@ -42,7 +52,6 @@ export async function renderSimulator(el, data0) {
   if (saved && !saved.v6) { for (const x of ['s2top5', 's1min4']) if (!o.strategies.includes(x)) o.strategies.push(x); o.v6 = true; }
   if (saved && !saved.v7) { if (!o.strategies.includes('hold1')) o.strategies.push('hold1'); o.v7 = true; }
   if (!(o.minScore >= 0 && o.minScore <= 10)) o.minScore = 4;
-  if (!(o.minScore2 >= 0 && o.minScore2 <= 10)) o.minScore2 = 0;
   // Schutz gegen versehentlich hohe Gebühren (z. B. Sparrate ins Gebührenfeld getippt)
   for (const f of ['feeBuy', 'feeSell', 'feeEtf']) if (!(o[f] >= 0) || o[f] > Math.min(Math.max(0, Math.max(o.budget, (o.initial || 0) / 12) * 0.1), 50)) o[f] = DEFAULTS[f];
   for (const f of ['spread', 'spreadEtf']) if (!(o[f] >= 0) || o[f] > 5) o[f] = DEFAULTS[f];
@@ -92,7 +101,11 @@ export async function renderSimulator(el, data0) {
       <label class="field"><span>Wie oft wird gescreent und gekauft?</span><select name="freq">${Object.entries(FREQ_NAME).map(([k, v]) => html`<option value="${k}" ${o.freq === k ? 'selected' : ''}>${v[0].toUpperCase() + v.slice(1)}</option>`)}</select></label>
       <label class="field" id="shiftf" ${o.freq === 'monthly' ? 'hidden' : ''}><span>In welchen Monaten? (testet Timing-Glück)</span><select name="shift">${shiftOpts(o.freq, o.shift)}</select></label>
       <label class="field"><span>Wie lange werden Aktien gehalten?</span><select name="hold">
-        ${['signal', '1', '1be', '3', '3be', '6', '6be', '12', '12be'].map((h) => html`<option value="${h}" ${String(o.hold) === h ? 'selected' : ''}>${{ signal: 'Bis zum Verkaufssignal der App', 1: '1 Monat, dann verkaufen', '1be': '1 Monat, im Minus warten bis ±0', 3: '3 Monate, dann verkaufen', '3be': '3 Monate, im Minus warten bis ±0', 6: '6 Monate, dann verkaufen', '6be': '6 Monate, im Minus warten bis ±0', 12: '12 Monate, dann verkaufen', '12be': '12 Monate, im Minus warten bis ±0' }[h]}</option>`)}</select></label>
+        ${['signal', '1', '1be', '3', '3be', '6', '6be', '12', '12be'].map((h) => html`<option value="${h}" ${String(o.hold) === h ? 'selected' : ''}>${{ signal: 'Bis zum Verkaufssignal der App', 1: '1 Monat, dann verkaufen', '1be': '1 Monat, im Minus warten bis ±0', 3: '3 Monate, dann verkaufen', '3be': '3 Monate, im Minus warten bis ±0', 6: '6 Monate, dann verkaufen', '6be': '6 Monate, im Minus warten bis ±0', 12: '12 Monate, dann verkaufen', '12be': '12 Monate, im Minus warten bis ±0' }[h]}</option>`)}
+        ${data.zall ? html`<option value="score" ${o.hold === 'score' ? 'selected' : ''}>Bis der Momentum-Score unter die Verkaufsgrenze fällt</option>` : ''}</select></label>
+      ${data.zall ? html`<label class="field" id="sellscoref" ${o.hold === 'score' ? '' : 'hidden'}><span>Verkaufen, wenn der Momentum-Score (Stage 1) an einem Monatsende unter … fällt</span><input name="sellScore" inputmode="decimal" value="${String(o.sellScore).replace('.', ',')}">
+        <div class="hint">Geprüft an <b>jedem Monatsende</b> mit dem Momentum-Score von damals (wie in der Top-10-Liste), unabhängig davon, wie oft gekauft wird. Verkauft wird am nächsten Handelstag (bzw. am 15., falls eingestellt). Je nach Aktie also nach 1, 2 oder vielen Monaten. Genauer als monatlich geht es nicht: Die Scores von damals gibt es nur zu den Monatsenden. Ohne gültigen Score (Datenproblem, nicht mehr im Index) erst am zweiten Monatsende in Folge. Gilt für alle Aktien-Strategien außer „Gewinner halten“.</div></label>`
+        : html`<p class="xs muted" style="margin:-4px 0 12px">„Bis der Momentum-Score unter … fällt“ gibt es ab dem nächsten Datenlauf.</p>`}
       ${data.phase_ma ? html`<label class="field"><span>In roten Phasen (testet ETF-Wechsel)</span><select name="redEtf">
           <option value="" ${!o.redEtf ? 'selected' : ''}>Normal weiter (kein Wechsel)</option>
           <option value="sp500" ${o.redEtf === 'sp500' ? 'selected' : ''}>Nicht screenen, Geld in S&P 500 ETF</option>
@@ -104,8 +117,6 @@ export async function renderSimulator(el, data0) {
         : html`<p class="xs muted" style="margin:-4px 0 12px">„In roten Phasen: Geld in ETF“ gibt es ab dem nächsten Datenlauf.</p>`}
       <label class="field"><span>Mindest-Score für „Minimum Score“ (Stage 1)</span><input name="minScore" inputmode="decimal" value="${String(o.minScore).replace('.', ',')}">
         <div class="hint">Strategie „Minimum Score“: Gekauft werden nur Stage-1-Kandidaten mit mindestens diesem Momentum-Score (wie in der Top-10-Liste, z. B. 4,52), zu gleichen Teilen. Gibt es keinen, wird nicht gehandelt und das Budget bleibt auf dem Konto.${data.cand_z ? '' : ' Diese Daten entstehen beim nächsten Datenlauf.'}</div></label>
-      <label class="field"><span>Zusätzlich Mindest-Score Stage 2 (0 = aus)</span><input name="minScore2" inputmode="decimal" value="${String(o.minScore2).replace('.', ',')}">
-        <div class="hint">Nur für „Minimum Score“: Bei mehr als 0 werden nur Aktien gekauft, die beide Grenzen erfüllen – Momentum-Score ab dem Wert oben <b>und</b> Stage-2-Score (Kursteil, 0 bis 10) ab diesem Wert. Stage 2 gibt es nur für die Top-10-Kandidaten eines Monats; andere Kandidaten fallen dann heraus.${data.s2_score ? '' : ' Diese Daten entstehen beim nächsten Datenlauf.'}</div></label>
       <p class="xs muted" style="margin:-4px 0 8px">Verkaufssignal = Aktie an zwei Monatsenden hintereinander nicht mehr im besten Fünftel (sofort bei schwerer Verschlechterung). Screening seltener als monatlich: gekauft wird nur am ersten Handelstag von Januar (jährlich), Januar und Juli (halbjährlich) bzw. Januar, April, Juli und Oktober (vierteljährlich); dazwischen sammeln sich Monatsbudget und Verkaufserlöse auf dem Konto und werden beim nächsten Screening auf die Liste verteilt. Verkaufssignale der App werden nur an diesen Terminen gelesen, feste Haltedauern dagegen pünktlich verkauft. Bei 1, 3, 6 oder 12 Monaten wird am ersten Monatsende nach Ablauf verkauft, im Plus wie im Minus; mit „warten bis ±0“ wird eine Aktie im Minus weiter gehalten und erst verkauft, wenn der Erlös nach Kosten wieder den Einstand deckt. Steht die Aktie dann noch auf der Liste, wird sie mit dem neuen Geld wieder gekauft. Top 5, Top 10 und Stage 2 Top 5 kaufen jeden Monat immer 5 bzw. 10 Aktien zu gleichen Teilen, unabhängig vom Momentum-Score: Gibt es weniger Kandidaten, wird mit den nächsten der Momentum-Rangliste aufgefüllt. Nur „Minimum Score“ kauft ausschließlich Kandidaten ab dem Mindest-Score. Stage 2 Top 5: die 5 besten der Top-10-Kandidaten nach der Fortsetzungs-Rangfolge (gleichmäßiger Anstieg, Nähe zum 52-Wochen-Hoch, Stärke gegenüber dem Markt). ETF-Sparpläne: jeden Monat wird das Monatsbudget (mit Dynamik) in den ETF gesteckt, nie verkauft; „Gebühr je ETF-Sparrate“ ist nur die Ausführungsgebühr (Trade Republic: 0 €). Bei „Nur festes Monatsbudget“ bleiben Verkaufserlöse auf dem Konto (0 % Zins) und zählen zum Vermögen.</p>
       <p class="xs muted" style="margin:0">Voreinstellung Trade Republic: 1 € je Order, ETF-Sparplan kostenlos. Der Spread ist eine Annahme: Er wird je zur Hälfte beim Kauf und beim Verkauf berechnet. Steuer: 26,375 % (Abgeltungsteuer + Soli, ohne Kirchensteuer). Aktien: Verluste nur mit Aktiengewinnen verrechnet und vorgetragen. ETF: 30 % Teilfreistellung, Vorabpauschale ab 2018 mit dem Basiszins des BMF, wird beim Verkauf angerechnet. Sparer-Pauschbetrag pro Jahr (801 € bis 2022, 1.000 € ab 2023), gemeinsam für Aktiengewinne und Vorabpauschale; ETF-Verluste dürfen mit Aktiengewinnen verrechnet werden, Aktienverluste nicht mit ETF-Gewinnen, je Strategie eigenständig gerechnet. Steuer wird wie beim Broker sofort bei jedem Verkauf einbehalten (Verluste im selben Jahr führen zu Erstattung), die Vorabpauschale Anfang Januar.</p>
     </div>
@@ -124,6 +135,8 @@ export async function renderSimulator(el, data0) {
     sf.hidden = o.freq === 'monthly';
     sf.querySelector('select').innerHTML = String(shiftOpts(o.freq, o.shift));
     f.querySelector('[name=hold]').value = String(o.hold);
+    const ssf = el.querySelector('#sellscoref');
+    if (ssf) ssf.hidden = o.hold !== 'score';
     el.querySelectorAll('#simstrat button[data-k]').forEach((b) => b.setAttribute('aria-pressed', String(o.strategies.includes(b.dataset.k))));
   };
   const run = async () => {
@@ -164,7 +177,7 @@ export async function renderSimulator(el, data0) {
     const parts = [];
     for (const n of notes) parts.push(note('info', n));
     parts.push(html`<h3>Ergebnis${data.universe ? ` (${data.universe.label})` : ''}: ${opts.initial ? `${fmtEUR(opts.initial, 0)} Startkapital${opts.budget ? ' + ' : ''}` : ''}${opts.budget || !opts.initial ? `${fmtEUR(opts.budget, 0)} pro Monat${opts.budgetMonths ? ` (nur die ersten ${opts.budgetMonths} Monate)` : ''}` : ''} ab ${fmtDate(data.points[k0])}${opts.endYear ? ` bis ${fmtDate(res[0]?.end || data.points[data.points.length - 1])}` : ''}${opts.dyn ? `, +${fmtNum(opts.dyn, 1)} % pro Jahr` : ''}</h3>
-      <p class="xs muted">Screening: ${freqText(opts.freq, opts.shift)}. Haltedauer: ${HOLD_LABEL[opts.hold]}. ${REST_LABEL.top}. Minimum Score: ab ${fmtNum(opts.minScore, 1)}${opts.minScore2 > 0 ? `, Stage 2 ab ${fmtNum(opts.minScore2, 1)}` : ''}. ${BUDGET_LABEL[opts.budgetMode]}.${data.day15 ? ' Kauf und Verkauf am 15. (erster Handelstag ab dem 15.).' : ''}${opts.redEtf ? ` Rote Phasen (${opts.redRule === 'panic' ? 'Krisenlage' : 'unter 200-Tage-Linie'}): nicht screenen, Geld in ${opts.redEtf === 'sp500' ? 'S&P 500' : 'MSCI World'} ETF.` : ''}</p>
+      <p class="xs muted">Screening: ${freqText(opts.freq, opts.shift)}. Haltedauer: ${holdText(opts)}. ${REST_LABEL.top}. Minimum Score: ab ${fmtNum(opts.minScore, 1)}. ${BUDGET_LABEL[opts.budgetMode]}.${data.day15 ? ' Kauf und Verkauf am 15. (erster Handelstag ab dem 15.).' : ''}${opts.redEtf ? ` Rote Phasen (${opts.redRule === 'panic' ? 'Krisenlage' : 'unter 200-Tage-Linie'}): nicht screenen, Geld in ${opts.redEtf === 'sp500' ? 'S&P 500' : 'MSCI World'} ETF.` : ''}</p>
       <div class="panel"><div id="simchart"></div><p class="xs muted" style="margin:6px 0 0">Depotwert in Euro vor Steuern. Graue Linie = eingezahltes Geld.</p></div>`);
     for (const r of res) {
       const isEtf = r.kind === 'etf';
@@ -203,7 +216,7 @@ export async function renderSimulator(el, data0) {
     const robEtf = (await getSetting('robEtf', 'sp500')) === 'world' ? 'world' : 'sp500';
     parts.push(html`<h3>Robustheit: Gewinnt das in jedem Zeitraum?</h3>
       <div class="panel">
-        <p class="small" style="margin-top:0">Die oben eingestellte Kombination (Screening: ${freqText(o.freq, o.shift)}, ${HOLD_LABEL[o.hold]}) für die Strategie aus „Beste Kombination finden“ in <b>allen Zeiträumen ab 3 Jahren</b> (jedes Start- und Endjahr), gegen einen ETF-Sparplan mit denselben Einzahlungen. Beide nach Verkauf, Kosten und Steuern.</p>
+        <p class="small" style="margin-top:0">Die oben eingestellte Kombination (Screening: ${freqText(o.freq, o.shift)}, ${holdText(o)}) für die Strategie aus „Beste Kombination finden“ in <b>allen Zeiträumen ab 3 Jahren</b> (jedes Start- und Endjahr), gegen einen ETF-Sparplan mit denselben Einzahlungen. Beide nach Verkauf, Kosten und Steuern.</p>
         <label class="field"><span>Vergleich mit</span><select id="robetf"><option value="sp500" ${robEtf === 'sp500' ? 'selected' : ''}>S&P 500 ETF</option><option value="world" ${robEtf === 'world' ? 'selected' : ''}>MSCI World ETF</option></select></label>
         <div id="robout"></div>
         <p class="small" style="margin:14px 0 6px"><b>Rangfolge: Welche Kombination schlägt den ETF am häufigsten?</b> Alle Kombinationen aus Screening-Häufigkeit, Monaten und Haltedauer, jeweils über alle Zeiträume.</p>
@@ -313,7 +326,7 @@ export async function renderSimulator(el, data0) {
 
     const rankOut = out.querySelector('#rankout');
     const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-    const comboName = (key, x) => `${cap(FREQ_NAME[x.freq])} screenen · ${STRATEGIES[key].never ? 'nie verkaufen' : HOLD_SHORT[x.hold]}`;
+    const comboName = (key, x) => `${cap(FREQ_NAME[x.freq])} screenen · ${STRATEGIES[key].never ? 'nie verkaufen' : holdShort(x.hold, opts)}`;
     const fin = (v) => (Number.isFinite(v) ? v : -Infinity);
     const renderRank = (key, rows0, all = false) => {
       const never = !!STRATEGIES[key].never;
@@ -433,7 +446,7 @@ export async function renderSimulator(el, data0) {
       const { strategies: _st, startYear: _a, endYear: _b, freq: _f, shift: _s, hold: _h, ...rest } = opts;
       return `${out.querySelector('#rankstrat').value}|${out.querySelector('#robetf').value}|${JSON.stringify({ ...rest, exclude: hidden })}`;
     };
-    const comboTitle = (x, never) => `${FREQ_NAME[x.freq].charAt(0).toUpperCase() + FREQ_NAME[x.freq].slice(1)}${x.freq !== 'monthly' ? ` (${monthsText(x.freq, x.shift)})` : ''} · ${never ? 'nie verkaufen' : HOLD_SHORT[x.hold]}`;
+    const comboTitle = (x, never) => `${FREQ_NAME[x.freq].charAt(0).toUpperCase() + FREQ_NAME[x.freq].slice(1)}${x.freq !== 'monthly' ? ` (${monthsText(x.freq, x.shift)})` : ''} · ${never ? 'nie verkaufen' : holdShort(x.hold, opts)}`;
     const showRR = (all = false) => {
       const key = out.querySelector('#rankstrat').value;
       const rows0 = rrCache.get(rrKey());
@@ -509,7 +522,10 @@ export async function renderSimulator(el, data0) {
       f.hidden = o.freq === 'monthly';
       f.querySelector('select').innerHTML = String(shiftOpts(o.freq, o.shift));
     } else if (t.name === 'shift') o.shift = Number(t.value) || 0;
-    else if (t.name === 'hold' || t.name === 'budgetMode' || t.name === 'redRule' || t.name === 'buyDay') o[t.name] = t.value;
+    else if (t.name === 'hold' || t.name === 'budgetMode' || t.name === 'redRule' || t.name === 'buyDay') {
+      o[t.name] = t.value;
+      if (t.name === 'hold') { const sf = el.querySelector('#sellscoref'); if (sf) sf.hidden = o.hold !== 'score'; }
+    }
     else if (t.name === 'redEtf') { o.redEtf = t.value; const rf = el.querySelector('#redrulef'); if (rf) rf.hidden = !o.redEtf; }
     else if (t.name === 'startYear') o.startYear = Number(t.value);
     else if (t.name === 'endYear') o.endYear = t.value ? Number(t.value) : null;
@@ -520,7 +536,7 @@ export async function renderSimulator(el, data0) {
       if (o[f] > Math.min(maxFee, 50)) { o[f] = DEFAULTS[f]; const inp = el.querySelector(`[name=${f}]`); if (inp) inp.value = String(o[f]).replace('.', ','); toastFee(); }
     }
     if (t.name === 'minScore' && !(o.minScore >= 0 && o.minScore <= 10)) { o.minScore = 4; t.value = '4'; }
-    if (t.name === 'minScore2' && !(o.minScore2 >= 0 && o.minScore2 <= 10)) { o.minScore2 = 0; t.value = '0'; }
+    if (t.name === 'sellScore' && !(o.sellScore >= 0 && o.sellScore <= 10)) { o.sellScore = DEFAULTS.sellScore; t.value = String(DEFAULTS.sellScore); }
     for (const f of ['spread', 'spreadEtf']) if (o[f] > 5) { o[f] = DEFAULTS[f]; el.querySelector(`[name=${f}]`).value = String(o[f]).replace('.', ','); toastFee(); }
     await setSetting('simOpts', o);
     run();
