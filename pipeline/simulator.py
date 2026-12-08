@@ -235,6 +235,7 @@ def build_sim_data(ctx, meta: pd.DataFrame, bench_eur: dict, asof: pd.Timestamp,
     px, div = _prices_divs(ctx, sym_list, points, log)
     # Rote Phasen je Stichtag für den ETF-Wechsel im Simulator (METHODIK §7b)
     states = core.market_states(ctx.market, ctx.market_ma, dates)
+    zall_k = []   # Momentum-Score (Z) jeder Aktie je Stichtag für die Verkaufsregel „Score unter X“
     for k, d in enumerate(dates):
         top, order, cand, s2_order, s2_score, world_used = raw_lists[k]
         idx = {s: syms[s] for s in top}
@@ -252,10 +253,14 @@ def build_sim_data(ctx, meta: pd.DataFrame, bench_eur: dict, asof: pd.Timestamp,
         if getattr(ctx, "membership", None):
             keys = [m for m in ctx.membership if m <= d.strftime("%Y-%m")]
             mem = ctx.membership[max(keys)] if keys else set()
+        zk = []
         for s in sym_list:
             if s not in hs.index or (mem is not None and s not in mem):
                 code.append("3")      # Datenproblem oder nicht mehr im Index
+                zk.append(None)       # dann auch kein gültiger Momentum-Score für die Verkaufsregel
                 continue
+            zv = zrow.get(s, np.nan)
+            zk.append(round(float(zv), 3) if np.isfinite(zv) and not bool(hs.at[s, "data_problem"]) else None)
             if bool(hs.at[s, "data_problem"]):
                 code.append("3")
             elif bool(hs.at[s, "severe"]):
@@ -265,6 +270,7 @@ def build_sim_data(ctx, meta: pd.DataFrame, bench_eur: dict, asof: pd.Timestamp,
             else:
                 code.append("0")
         holds.append("".join(code))
+        zall_k.append(zk)
     bench_out = bench_lines(bench_eur, points, backfill, log=log)
     px, ended = _ended(px, sym_list, points)
     # Option „am 15. kaufen“: Ausführung am ersten Handelstag ab dem 15. des Monats nach dem Signal
@@ -303,6 +309,8 @@ def build_sim_data(ctx, meta: pd.DataFrame, bench_eur: dict, asof: pd.Timestamp,
         "px": [[_round(x) for x in px[s].values] for s in sym_list],
         "div": div,
         "rank": ranks, "cand": cands, "cand_z": zs, "rank_z": zr, "hold": holds, "s2": s2, "s2_score": s2sc, "s2_version": "2.0.0",
+        # je Aktie (Reihenfolge syms) der Score an jedem Stichtag; None = kein gültiger Score (Datenproblem/nicht im Index)
+        "zall": [[zall_k[k][j] for k in range(len(dates))] for j in range(len(sym_list))],
         "phase_ma": [x["ma"] for x in states], "phase_panic": [x["panic"] for x in states],
         "s2_world": [bool(x[5]) for x in raw_lists],
         "bench": bench_out,

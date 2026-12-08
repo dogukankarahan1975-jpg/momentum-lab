@@ -7,7 +7,32 @@ export const HOLD_CHOICES = [
   ['3', '3 Monate'],
   ['6', '6 Monate'],
   ['12', '12 Monate'],
+  ['score', 'Bis der Momentum-Score unter eine Grenze fällt'],
 ];
+/** Gespeicherte Wahl einer Position für die Auswahlliste ('' / '1' … / 'score'). */
+export const holdChoice = (pos) => (pos?.holdScore != null ? 'score' : String(pos?.holdMonths ?? ''));
+const sc2 = (x) => x.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * Halteregel „Momentum-Score unter X“: geprüft wird – wie im Backtest – der Momentum-Score (Stage 1) am letzten
+ * Monatsende (Feld Z_me aus dem Datenlauf), nicht der tägliche Wert. Ohne gültigen Score: prüfen.
+ */
+export function scoreHoldStatus(pos, item) {
+  const limit = Number(pos.holdScore);
+  if (pos.holdScore == null || !Number.isFinite(limit) || !(item?.qty > 0)) return null;
+  const row = item.mark?.row || null;
+  const base = { mode: 'score', limit, z: null, title: `Deine Regel: verkaufen, wenn der Momentum-Score unter ${sc2(limit)} fällt` };
+  if (!row) return { ...base, state: 'pruefen', label: 'Score unbekannt', text: 'Diese Aktie ist nicht in der gewählten Aktienliste, deshalb gibt es keinen Momentum-Score. Bitte selbst prüfen.' };
+  if (!('Z_me' in row)) return { ...base, state: 'pruefen', label: 'Score folgt', text: 'Der Momentum-Score zum Monatsende kommt mit dem nächsten Datenlauf.' };
+  const z = row.Z_me;
+  if (z == null || !Number.isFinite(z)) {
+    return { ...base, state: 'pruefen', label: 'Kein gültiger Score', text: 'Am letzten Monatsende gab es keinen gültigen Momentum-Score (Datenproblem oder nicht mehr im Index). Bitte prüfen. Im Backtest wird nach dem zweiten Monatsende ohne gültigen Score verkauft.' };
+  }
+  if (z < limit) {
+    return { ...base, z, state: 'verkaufen', label: `VERKAUFEN: Score ${sc2(z)}`, text: `Momentum-Score am letzten Monatsende: ${sc2(z)} – unter deiner Grenze ${sc2(limit)}. Verkaufen, wie im Backtest am nächsten Handelstag nach dem Monatsende.` };
+  }
+  return { ...base, z, state: 'laeuft', label: `Halten: Score ${sc2(z)}`, text: `Momentum-Score am letzten Monatsende: ${sc2(z)} – nicht unter ${sc2(limit)}. Halten; nächste Prüfung am nächsten Monatsende.` };
+}
 export const SELL_FEE = 1;
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -43,6 +68,7 @@ export function nextScreeningDay(todayISO) {
  * item: Ergebnis von computePosition (costOpen, mvEUR, firstOpen)
  */
 export function holdStatus(pos, item, todayISO) {
+  if (pos.holdScore != null) return scoreHoldStatus(pos, item);
   const months = Number(pos.holdMonths);
   if (!(months > 0) || !item?.firstOpen || !(item.qty > 0)) return null;
   const end = holdEnd(item.firstOpen, months);
@@ -92,7 +118,7 @@ export function holdEvents(items) {
   const by = new Map();
   for (const it of items) {
     const st = holdStatus(it.pos, it, '1900-01-01');
-    if (!st) continue;
+    if (!st || !st.end) continue;   // Score-Regel: kein fester Termin (Prüfung an jedem Monatsende)
     if (!by.has(st.end)) by.set(st.end, []);
     by.get(st.end).push({ name: it.pos.name, be: !!it.pos.holdBE, months: st.months });
   }

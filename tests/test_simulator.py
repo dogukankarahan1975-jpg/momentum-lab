@@ -53,6 +53,16 @@ def test_sim_data_shapes_and_no_lookahead():
     assert d["bench"]["sp500"]["px"][0] is not None
     assert len(d["phase_ma"]) == K and len(d["phase_panic"]) == K
     assert set(d["phase_ma"]) <= {0, 1, None} and set(d["phase_panic"]) <= {0, 1, None}
+    # Score je Aktie und Stichtag (Verkaufsregel „Score unter X“): gleich dem Kandidaten-Score, fehlt bei Code 3
+    assert len(d["zall"]) == len(d["syms"]) and all(len(r) == K for r in d["zall"])
+    for k in range(K):
+        for j, i in enumerate(d["cand"][k]):
+            if d["cand_z"][k][j] is not None and d["hold"][k][i] != "3":
+                assert d["zall"][i][k] == d["cand_z"][k][j]
+        for i in range(len(d["syms"])):
+            if d["hold"][k][i] == "3":
+                assert d["zall"][i][k] is None
+    assert any(v is not None and v < 0 for r in d["zall"] for v in r)      # auch schwache Scores sind enthalten
     # Option „am 15. kaufen“: erster Handelstag ab dem 15. des Monats nach dem Signal, sonst gleiche Struktur
     mid = d["mid"]
     assert mid and 1 <= mid["k"] <= K and len(mid["points"]) in (mid["k"], mid["k"] + 1)

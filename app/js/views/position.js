@@ -9,6 +9,12 @@ import { openManualPrice, openPlanForm, openPositionEdit, openTxForm } from './f
 
 export function holdPanel(hs, pos) {
   const cls = hs.state === 'verkaufen' ? 'b-sell' : hs.state === 'warten' ? 'b-stop' : 'b-hold';
+  if (hs.mode === 'score') {
+    return html`<div class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3 style="margin:0">Deine Regel: Score unter ${String(hs.limit).replace('.', ',')}</h3><span class="badge ${cls}">${hs.state === 'laeuft' ? 'halten' : hs.state === 'verkaufen' ? 'verkaufen' : 'prüfen'}</span></div>
+    <p class="small" style="margin:8px 0">${hs.text}</p>
+    <p class="xs muted" style="margin:0 0 8px">Geprüft wird nur zum Monatsende, genau wie im Backtest. Dieser Hinweis ist getrennt vom Verkaufssignal der App.</p>
+    <div class="btn-row"><button class="btn small" id="edit-hold">Regel ändern</button></div></div>`;
+  }
   return html`<div class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3 style="margin:0">Deine Haltedauer: ${hs.months} Monate</h3><span class="badge ${cls}">${hs.state === 'laeuft' ? 'läuft' : hs.state === 'warten' ? 'bis ±0 halten' : hs.state === 'verkaufen' ? 'verkaufen' : 'prüfen'}</span></div>
     <p class="small" style="margin:8px 0">${hs.text}</p>
     <p class="xs muted" style="margin:0 0 8px">Gekauft am ${fmtDate(hs.since)}, Verkaufstermin ${fmtDate(hs.end)}${hs.breakEven ? ', im Minus warten bis ±0' : ', auch im Minus verkaufen'}. Dieser Hinweis ist getrennt vom Verkaufssignal der App.</p>
