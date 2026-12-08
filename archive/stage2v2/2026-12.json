@@ -15,7 +15,7 @@
    "name": "Laurus Labs Ltd",
    "stage1_rank": 2,
    "stage2_rank": 1,
-   "score": 8.868,
+   "score": 8.863,
    "decision": "TOP5",
    "price_only": false
   },
@@ -24,7 +24,7 @@
    "name": "Allegro Sa",
    "stage1_rank": 8,
    "stage2_rank": 2,
-   "score": 7.848,
+   "score": 7.843,
    "decision": "TOP5",
    "price_only": false
   },
@@ -33,7 +33,7 @@
    "name": "Motor Oil (Hellas) Corinth Refiner",
    "stage1_rank": 3,
    "stage2_rank": 3,
-   "score": 7.106,
+   "score": 7.027,
    "decision": "TOP5",
    "price_only": false
   },
@@ -42,7 +42,7 @@
    "name": "Recruit Holdings",
    "stage1_rank": 6,
    "stage2_rank": 4,
-   "score": 6.512,
+   "score": 6.502,
    "decision": "TOP5",
    "price_only": false
   },
@@ -51,25 +51,25 @@
    "name": "Sharkninja",
    "stage1_rank": 7,
    "stage2_rank": 5,
-   "score": 6.103,
+   "score": 6.108,
    "decision": "TOP5",
-   "price_only": false
-  },
-  {
-   "symbol": "2412.TW",
-   "name": "Chunghwa Telecom Ltd",
-   "stage1_rank": 4,
-   "stage2_rank": 6,
-   "score": 5.778,
-   "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "1303.TW",
    "name": "Nan Ya Plastics Corp",
    "stage1_rank": 1,
+   "stage2_rank": 6,
+   "score": 5.758,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "2412.TW",
+   "name": "Chunghwa Telecom Ltd",
+   "stage1_rank": 4,
    "stage2_rank": 7,
-   "score": 5.778,
+   "score": 5.575,
    "decision": "REST",
    "price_only": false
   },
@@ -78,7 +78,7 @@
    "name": "Pharmaessentia",
    "stage1_rank": 5,
    "stage2_rank": 8,
-   "score": 5.006,
+   "score": 5.026,
    "decision": "REST",
    "price_only": false
   },
@@ -87,7 +87,7 @@
    "name": "E.Sun Financial Holding",
    "stage1_rank": 9,
    "stage2_rank": 9,
-   "score": 4.678,
+   "score": 4.787,
    "decision": "REST",
    "price_only": false
   },
@@ -96,7 +96,7 @@
    "name": "Hua Nan Financial Holdings",
    "stage1_rank": 10,
    "stage2_rank": 10,
-   "score": 4.193,
+   "score": 4.233,
    "decision": "REST",
    "price_only": false
   }

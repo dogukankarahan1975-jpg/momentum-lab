@@ -60,7 +60,7 @@
    "name": "Charles River Laboratories Interna",
    "stage1_rank": 9,
    "stage2_rank": 6,
-   "score": 5.15,
+   "score": 5.117,
    "decision": "REST",
    "price_only": false
   },
@@ -78,7 +78,7 @@
    "name": "Labcorp Holdings",
    "stage1_rank": 3,
    "stage2_rank": 8,
-   "score": 4.467,
+   "score": 4.5,
    "decision": "REST",
    "price_only": false
   },
@@ -87,7 +87,7 @@
    "name": "Becton Dickinson",
    "stage1_rank": 7,
    "stage2_rank": 9,
-   "score": 3.467,
+   "score": 3.5,
    "decision": "REST",
    "price_only": false
   },
