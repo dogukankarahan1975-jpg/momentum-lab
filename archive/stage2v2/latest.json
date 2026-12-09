@@ -1,57 +1,57 @@
 {
- "asof": "2026-12-07",
+ "asof": "2026-12-08",
  "stage2_version": "2.0.0",
  "status": "ok",
  "buy": [
   "LAURUSLABS.NS",
   "ALE.WA",
-  "MOH.AT",
   "6098.T",
-  "SN"
+  "MOH.AT",
+  "2412.TW"
  ],
  "ranking": [
   {
    "symbol": "LAURUSLABS.NS",
    "name": "Laurus Labs Ltd",
-   "stage1_rank": 2,
+   "stage1_rank": 3,
    "stage2_rank": 1,
-   "score": 8.863,
+   "score": 8.948,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "ALE.WA",
    "name": "Allegro Sa",
-   "stage1_rank": 8,
+   "stage1_rank": 4,
    "stage2_rank": 2,
-   "score": 7.843,
-   "decision": "TOP5",
-   "price_only": false
-  },
-  {
-   "symbol": "MOH.AT",
-   "name": "Motor Oil (Hellas) Corinth Refiner",
-   "stage1_rank": 3,
-   "stage2_rank": 3,
-   "score": 7.027,
+   "score": 7.742,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "6098.T",
    "name": "Recruit Holdings",
-   "stage1_rank": 6,
-   "stage2_rank": 4,
-   "score": 6.502,
+   "stage1_rank": 7,
+   "stage2_rank": 3,
+   "score": 6.965,
    "decision": "TOP5",
    "price_only": false
   },
   {
-   "symbol": "SN",
-   "name": "Sharkninja",
-   "stage1_rank": 7,
+   "symbol": "MOH.AT",
+   "name": "Motor Oil (Hellas) Corinth Refiner",
+   "stage1_rank": 2,
+   "stage2_rank": 4,
+   "score": 6.904,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "2412.TW",
+   "name": "Chunghwa Telecom Ltd",
+   "stage1_rank": 6,
    "stage2_rank": 5,
-   "score": 6.108,
+   "score": 5.704,
    "decision": "TOP5",
    "price_only": false
   },
@@ -60,25 +60,34 @@
    "name": "Nan Ya Plastics Corp",
    "stage1_rank": 1,
    "stage2_rank": 6,
-   "score": 5.758,
+   "score": 5.642,
    "decision": "REST",
    "price_only": false
   },
   {
-   "symbol": "2412.TW",
-   "name": "Chunghwa Telecom Ltd",
-   "stage1_rank": 4,
+   "symbol": "SN",
+   "name": "Sharkninja",
+   "stage1_rank": 5,
    "stage2_rank": 7,
-   "score": 5.575,
+   "score": 5.347,
    "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "6446.TW",
    "name": "Pharmaessentia",
-   "stage1_rank": 5,
+   "stage1_rank": 10,
    "stage2_rank": 8,
-   "score": 5.026,
+   "score": 5.169,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "2880.TW",
+   "name": "Hua Nan Financial Holdings",
+   "stage1_rank": 8,
+   "stage2_rank": 9,
+   "score": 4.238,
    "decision": "REST",
    "price_only": false
   },
@@ -86,17 +95,8 @@
    "symbol": "2884.TW",
    "name": "E.Sun Financial Holding",
    "stage1_rank": 9,
-   "stage2_rank": 9,
-   "score": 4.787,
-   "decision": "REST",
-   "price_only": false
-  },
-  {
-   "symbol": "2880.TW",
-   "name": "Hua Nan Financial Holdings",
-   "stage1_rank": 10,
    "stage2_rank": 10,
-   "score": 4.233,
+   "score": 4.231,
    "decision": "REST",
    "price_only": false
   }
