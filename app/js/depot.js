@@ -205,3 +205,15 @@ export function estimateSaleTax(gain, settings) {
   const taxable = Math.max(0, gain - (Number(settings?.taxAllowanceLeft) || 0));
   return taxable * taxRate(settings);
 }
+
+/** Depotverlauf für Charts: Monatswerte aus den Monatskursen plus gespeicherte Bewertungen aus Screenings danach. */
+export function depotSeries(positions, txs, monthly, valuations = []) {
+  const hist = reconstructHistory(positions, txs, monthly);
+  const vals = [...valuations].sort((a, b) => a.date.localeCompare(b.date));
+  const lastM = hist.length ? hist[hist.length - 1].date : '';
+  const tail = vals.filter((v) => v.date > lastM);
+  return {
+    value: [...hist.map((h) => [h.date, h.value]), ...tail.map((v) => [v.date, v.value])],
+    invested: [...hist.map((h) => [h.date, h.invested]), ...tail.map((v) => [v.date, v.invested])],
+  };
+}

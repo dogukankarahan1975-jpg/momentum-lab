@@ -61,8 +61,7 @@ export async function renderSimulator(el, data0) {
   const benchStart = (k) => data.bench?.[k]?.start || null;
 
   const form = html`
-    <div class="panel">
-      <h3 style="margin-top:0">Was wird hier getestet?</h3>
+    <details class="more" style="margin:0 0 10px"><summary>ⓘ Was wird hier getestet? (echte Kurse, damalige Listen)</summary><div class="panel" style="margin-top:6px">
       <ul class="small" style="padding-left:18px;margin:0">
         <li><b>Echte Kurse von damals</b> (Yahoo Finance, in Euro umgerechnet mit EZB-Kursen). Keine erfundenen Zahlen${data.demo ? html` – <b>außer jetzt: DEMO-Daten</b>` : ''}.</li>
         <li>Für <b>jeden Monat seit ${fmtDate(data.signal_dates[0])}</b> wird das Screening mit den Daten von damals nachgestellt. Es entsteht genau die Liste, die die App am jeweiligen Monatsende gezeigt hätte. Ganz unten kannst du jede Monatsliste ansehen.</li>
@@ -70,7 +69,7 @@ export async function renderSimulator(el, data0) {
         <li><b>Stage 2</b> ist nur mit seinem Kursteil testbar. ${data.notes?.stage2 || ''}</li>
         <li><b>Welche Aktien:</b> ${data.notes?.survivorship || ''}${data.pit?.active ? ` Zeitraum ${data.pit.coverage_from.slice(5)}/${data.pit.coverage_from.slice(0, 4)} bis ${data.pit.coverage_to.slice(5)}/${data.pit.coverage_to.slice(0, 4)}; ${data.pit.former_members_used} ehemalige Mitglieder mit Kursen einbezogen, ${data.pit.members_without_prices} ehemalige ohne passende Kurse (fehlen).` : data.pit && !data.pit.active ? ` Die historische Zusammensetzung wird gerade aufgebaut (${data.pit.months || 0} Monate).` : ''}</li>
       </ul>
-    </div>
+    </div></details>
     <h3>Einstellungen</h3>
     <div class="panel" id="simform">
       ${data.bias?.pa > 0 ? html`<label class="check" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px"><input type="checkbox" name="biasCorr" ${o.biasCorr ? 'checked' : ''} style="width:22px;height:22px;flex:none;margin-top:2px">
@@ -117,8 +116,10 @@ export async function renderSimulator(el, data0) {
         : html`<p class="xs muted" style="margin:-4px 0 12px">„In roten Phasen: Geld in ETF“ gibt es ab dem nächsten Datenlauf.</p>`}
       <label class="field"><span>Mindest-Score für „Minimum Score“ (Stage 1)</span><input name="minScore" inputmode="decimal" value="${String(o.minScore).replace('.', ',')}">
         <div class="hint">Strategie „Minimum Score“: Gekauft werden nur Stage-1-Kandidaten mit mindestens diesem Momentum-Score (wie in der Top-10-Liste, z. B. 4,52), zu gleichen Teilen. Gibt es keinen, wird nicht gehandelt und das Budget bleibt auf dem Konto.${data.cand_z ? '' : ' Diese Daten entstehen beim nächsten Datenlauf.'}</div></label>
+      <details class="more"><summary>ⓘ So rechnet der Simulator (Regeln, Kosten, Steuern)</summary>
       <p class="xs muted" style="margin:-4px 0 8px">Verkaufssignal = Aktie an zwei Monatsenden hintereinander nicht mehr im besten Fünftel (sofort bei schwerer Verschlechterung). Screening seltener als monatlich: gekauft wird nur am ersten Handelstag von Januar (jährlich), Januar und Juli (halbjährlich) bzw. Januar, April, Juli und Oktober (vierteljährlich); dazwischen sammeln sich Monatsbudget und Verkaufserlöse auf dem Konto und werden beim nächsten Screening auf die Liste verteilt. Verkaufssignale der App werden nur an diesen Terminen gelesen, feste Haltedauern dagegen pünktlich verkauft. Bei 1, 3, 6 oder 12 Monaten wird am ersten Monatsende nach Ablauf verkauft, im Plus wie im Minus; mit „warten bis ±0“ wird eine Aktie im Minus weiter gehalten und erst verkauft, wenn der Erlös nach Kosten wieder den Einstand deckt. Steht die Aktie dann noch auf der Liste, wird sie mit dem neuen Geld wieder gekauft. Top 5, Top 10 und Stage 2 Top 5 kaufen jeden Monat immer 5 bzw. 10 Aktien zu gleichen Teilen, unabhängig vom Momentum-Score: Gibt es weniger Kandidaten, wird mit den nächsten der Momentum-Rangliste aufgefüllt. Nur „Minimum Score“ kauft ausschließlich Kandidaten ab dem Mindest-Score. Stage 2 Top 5: die 5 besten der Top-10-Kandidaten nach der Fortsetzungs-Rangfolge (gleichmäßiger Anstieg, Nähe zum 52-Wochen-Hoch, Stärke gegenüber dem Markt). ETF-Sparpläne: jeden Monat wird das Monatsbudget (mit Dynamik) in den ETF gesteckt, nie verkauft; „Gebühr je ETF-Sparrate“ ist nur die Ausführungsgebühr (Trade Republic: 0 €). Bei „Nur festes Monatsbudget“ bleiben Verkaufserlöse auf dem Konto (0 % Zins) und zählen zum Vermögen.</p>
       <p class="xs muted" style="margin:0">Voreinstellung Trade Republic: 1 € je Order, ETF-Sparplan kostenlos. Der Spread ist eine Annahme: Er wird je zur Hälfte beim Kauf und beim Verkauf berechnet. Steuer: 26,375 % (Abgeltungsteuer + Soli, ohne Kirchensteuer). Aktien: Verluste nur mit Aktiengewinnen verrechnet und vorgetragen. ETF: 30 % Teilfreistellung, Vorabpauschale ab 2018 mit dem Basiszins des BMF, wird beim Verkauf angerechnet. Sparer-Pauschbetrag pro Jahr (801 € bis 2022, 1.000 € ab 2023), gemeinsam für Aktiengewinne und Vorabpauschale; ETF-Verluste dürfen mit Aktiengewinnen verrechnet werden, Aktienverluste nicht mit ETF-Gewinnen, je Strategie eigenständig gerechnet. Steuer wird wie beim Broker sofort bei jedem Verkauf einbehalten (Verluste im selben Jahr führen zu Erstattung), die Vorabpauschale Anfang Januar.</p>
+      </details>
     </div>
     <div id="simout"></div>`;
   el.innerHTML = String(form);

@@ -615,6 +615,13 @@ def run(args) -> int:
 
     # 5) Details (Kursreihen, Fundamentaldaten, Nachrichten)
     det_stats = {}
+    # 5a) Marktdaten für die Übersicht (Chart + „Markt heute“, nur gemessene Zahlen)
+    try:
+        from .market import build_market
+        mk = build_market(bench_frames, fx, panel.adj[uni_syms], meta, asof, sources["universe"].get("name", ""))
+        (out / "market.json").write_text(json.dumps(sanitize(mk), separators=(",", ":"), ensure_ascii=False))
+    except Exception as exc:  # noqa: BLE001 – die Übersicht zeigt dann nur „nicht verfügbar“
+        log(f"Marktdaten nicht erzeugt: {exc}")
     if not args.skip_details:
         det_stats = write_details(out, detail_set, panel, meta, f, cur_series, demo, cache, asof)
         sources.update(det_stats.get("sources", {}))

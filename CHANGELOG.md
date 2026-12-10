@@ -1,5 +1,13 @@
 # Änderungen
 
+## Pipeline 0.9.24 – 10.12.2026
+- **Aufgeräumt:** vier Reiter statt fünf (Übersicht, Top 10, Depot, Signale). Screening und Backtest liegen jetzt auf der Top-10-Seite („Screening starten“, „Backtest“); der Screening-Kasten auf der Übersicht und die doppelte Top-Pick-Karte (gleich Platz 1 der Liste) sind entfernt – der Top Pick ist in der Liste markiert, mit seinen Zusatzregeln und Halteband. Die Listen-Auswahl (ACWI/S&P 500) gibt es nicht mehr doppelt auf der Screening-Seite.
+- **Neue Übersicht:** Chart mit Auswahl MSCI World, All World (MSCI ACWI in Euro), S&P 500 oder „Mein Depot“ und Zeiträumen 1M, 3M, 6M, 1J, 3J, 5J, 10J; dazu „Markt heute“ in einfachen Worten (Indexbewegung in Euro, Dollar-Effekt, wie viele Aktien stiegen, stärkste/schwächste Branche) und „Details“ mit Gewinnern, Verlierern und allen Branchen. Nur gemessene Zahlen; Gründe aus Nachrichten zeigt die App nicht.
+- **Aktienseite:** Kurschart mit denselben Zeiträumen und der Veränderung im gewählten Zeitraum.
+- **Weniger Text auf einen Blick:** lange Erklärungen (Screening, Simulator-Regeln, Kosten und Steuern, Marktphasen-Hinweise) stehen hinter „ⓘ …“ zum Aufklappen – vollständig erhalten.
+- **iPhone:** Die Seite lässt sich nicht mehr seitlich verschieben (Eingabefelder mindestens 16 px, damit Safari nicht hineinzoomt; Seite seitlich fixiert, Tabellen bleiben in sich wischbar).
+- Pipeline: `market.json` je Aktienliste (Tageskurse der Index-ETFs in Euro über 10 Jahre, „Markt heute“). Tests: Markt heute und Euro-Umrechnung von Hand gerechnet, Zeiträume.
+
 ## Pipeline 0.9.23 – 08.12.2026
 - **Stage-2-Grenze für „Minimum Score“ wieder entfernt** (Wunsch des Eigentümers). „Minimum Score“ kauft wieder nur nach dem Momentum-Score (Stage 1).
 - **Neue Verkaufsregel „Bis der Momentum-Score unter X fällt“**:

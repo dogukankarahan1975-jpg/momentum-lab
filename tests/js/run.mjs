@@ -11,6 +11,7 @@ import { applyHiddenScreen, applyHiddenStage2 } from '../../app/js/hidden.js';
 import { holdEnd, holdStatus, holdEvents, holdChoice, buildICS, splitBuy, nextScreeningDay } from '../../app/js/holding.js';
 import { simulate as simRun, irr as simIrr, monthList, allowance as simAllowance, screenMonths, isScreenMonth, freqText, rankCombos, robustness, robustRank, sortRobust, atDay15, FREQ_STEP } from '../../app/js/simulator.js';
 
+import { sliceByPeriod, changeOf } from '../../app/js/periods.js';
 let passed = 0, failed = 0;
 const pending = [];   // asynchrone Tests (z. B. Rangliste) werden am Ende abgewartet
 function test(name, fn) {
@@ -615,6 +616,19 @@ test('Live-Regel „Score unter X“: Score am Monatsende entscheidet, nicht der
   assert.equal(holdStatus(pos, item(undefined), '2026-12-08').state, 'pruefen');          // nicht in der Liste
   assert.equal(holdStatus({ ...pos, holdScore: null }, item({ Z_me: 1 }), '2026-12-08'), null);
   assert.deepEqual(holdEvents([{ pos, ...item({ Z_me: 1 }) }]), []);                     // kein fester Kalendertermin
+});
+
+test('Zeiträume: Startwert am oder vor dem Stichtag, Veränderung von Hand', () => {
+  const pts = [['2025-11-28', 100], ['2026-05-29', 110], ['2026-11-09', 120], ['2026-11-30', 132]];
+  // 1 Monat bis 30.11.: Stichtag 30.10. → Startwert ist der letzte Punkt davor (29.05.) → 132/110 − 1 = 20 %
+  const m = sliceByPeriod(pts, '1m');
+  assert.equal(m[0][0], '2026-05-29');
+  near(changeOf(m).change, 0.2, 1e-12);
+  // 1 Jahr: Stichtag 30.11.2025 → Start 28.11.2025 → 132/100 − 1 = 32 %
+  near(changeOf(sliceByPeriod(pts, '1y')).change, 0.32, 1e-12);
+  // 10 Jahre bei kürzerer Historie: alles
+  assert.equal(sliceByPeriod(pts, '10y').length, 4);
+  assert.equal(changeOf([['2026-01-01', 5]]), null);
 });
 
 test('Robustheit: jeder Zeitraum ab 3 Jahren, Vorsprung = Strategie minus ETF (nach allem)', async () => {

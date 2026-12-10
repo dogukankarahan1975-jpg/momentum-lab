@@ -1,6 +1,6 @@
 import { lineChart } from '../charts.js';
 import { loadMonthly, loadScreen } from '../data.js';
-import { computePortfolio, planOverview, reconstructHistory, INTERVALS } from '../depot.js';
+import { computePortfolio, depotSeries, planOverview, INTERVALS } from '../depot.js';
 import { cls, fmtDate, fmtEUR, fmtPct, fmtQty, todayISO } from '../fmt.js';
 import { buildICS, holdEvents, holdStatus, openICS } from '../holding.js';
 import { latestScreening, state } from '../state.js';
@@ -84,12 +84,8 @@ export async function render(root) {
   // Historie
   try {
     const monthly = await loadMonthly();
-    const hist = reconstructHistory(state.positions, state.txs, monthly);
-    const vals = (await db.all('valuations')).sort((a, b) => a.date.localeCompare(b.date));
-    const lastM = hist.length ? hist[hist.length - 1].date : '';
-    const tail = vals.filter((v) => v.date > lastM);
-    const val = [...hist.map((h) => [h.date, h.value]), ...tail.map((v) => [v.date, v.value])];
-    const inv = [...hist.map((h) => [h.date, h.invested]), ...tail.map((v) => [v.date, v.invested])];
+    const ds = depotSeries(state.positions, state.txs, monthly, await db.all('valuations'));
+    const val = ds.value, inv = ds.invested;
     if (val.length < 2) root.querySelector('#hist').innerHTML = '<p class="muted small" style="margin:0">Die Entwicklung erscheint, sobald Transaktionen aus mindestens zwei Monaten vorliegen.</p>';
     else lineChart(root.querySelector('#hist'), { height: 200, label: 'Depotentwicklung', yFmt: (v) => fmtEUR(v, 0).replace(/\s?€/, ''), tipFmt: (v) => fmtEUR(v, 0),
       series: [{ name: 'Depotwert', short: 'Wert', points: val }, { name: 'Investiert', short: 'Einstand', points: inv, color: 'var(--ink-3)', width: 1.5, dash: '4 3' }] });

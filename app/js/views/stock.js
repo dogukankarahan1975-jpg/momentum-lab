@@ -1,5 +1,6 @@
 import { fundamentals, riskFlags, whyBetter, whySelected } from '../analysis.js';
 import { lineChart } from '../charts.js';
+import { PERIOD_TEXT, changeOf, periodButtons, sliceByPeriod } from '../periods.js';
 import { freshness, loadDetail, loadScreen, loadStage2, reasonText, refreshHidden, rowWithSource, UNIVERSE_LABEL } from '../data.js';
 import { getHidden, setHidden } from '../hidden.js';
 import { stage2Usable } from '../stage2.js';
@@ -45,7 +46,7 @@ export async function render(root, symbol) {
   const e2 = s2?.bySymbol?.get(symbol);
   if (e2 && s2.schema >= 2) parts.push(stage2DetailHTML(e2, s2, stage2Usable(s2, screen, freshness(screen.asof))));
   // Kurs
-  parts.push(html`<h2>Kursentwicklung</h2><div class="panel"><div id="pchart"></div>
+  parts.push(html`<h2>Kursentwicklung</h2><div class="panel">${raw(periodButtons('1y'))}<p class="small" id="pchg" style="margin:4px 0 6px"></p><div id="pchart"></div>
     <p class="xs muted" style="margin:6px 0 0">Dividenden- und splitbereinigt, Landeswährung (${r.currency}). Gestrichelt: 200-Tage-Linie. Quelle: Yahoo Finance ${srcTag('database')}</p></div>`);
   parts.push(html`<h2>Momentum und Risiko</h2><div class="panel"><dl class="kv">
     <dt>Letzter Kurs (${fmtDate(r.last_date)})</dt><dd>${fmtPrice(r.last_close, r.currency)}${r.currency !== 'EUR' ? html`<div class="xs muted">${fmtEUR(r.last_close_eur)}</div>` : ''}</dd>
@@ -133,12 +134,23 @@ export async function render(root, symbol) {
   root.innerHTML = parts.join('');
   const pts = d?.series || [];
   if (pts.length > 2) {
-    lineChart(root.querySelector('#pchart'), {
-      height: 210, xIsYear: false, label: `Kursverlauf ${r.name}`,
-      yFmt: (v) => fmtNum(v, v >= 100 ? 0 : 2), tipFmt: (v) => fmtMoney(v, r.currency),
-      series: [{ name: 'Kurs', short: 'Kurs', points: pts, color: 'var(--s1)' },
-        ...(d.ma200_series?.length ? [{ name: '200-Tage-Linie', short: '200 T', points: d.ma200_series, color: 'var(--ink-3)', width: 1.5, dash: '4 3' }] : [])],
-    });
+    const drawP = (per) => {
+      root.querySelectorAll('[data-per]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.per === per)));
+      const sp = sliceByPeriod(pts, per);
+      const from = sp[0]?.[0] || '';
+      const ch = changeOf(sp);
+      const avail = changeOf(pts);
+      root.querySelector('#pchg').innerHTML = ch ? String(html`<b class="${ch.change >= 0 ? 'pos' : 'neg'}">${fmtPct(ch.change)}</b> in ${PERIOD_TEXT[per]} <span class="muted">(${fmtDate(ch.from[0])} bis ${fmtDate(ch.to[0])}, Kurs in ${r.currency || 'Landeswährung'}${avail && avail.from[0] > from ? ', kürzere Historie' : ''})</span>`) : '';
+      const short = per === '1m' || per === '3m';
+      lineChart(root.querySelector('#pchart'), {
+        height: 210, xIsYear: false, label: `Kursverlauf ${r.name}`, xFmt: (x) => x.toLocaleDateString('de-DE', short ? { day: '2-digit', month: '2-digit' } : { month: '2-digit', year: '2-digit' }),
+        yFmt: (v) => fmtNum(v, v >= 100 ? 0 : 2), tipFmt: (v) => fmtMoney(v, r.currency),
+        series: [{ name: 'Kurs', short: 'Kurs', points: sp, color: 'var(--s1)' },
+          ...(d.ma200_series?.length ? [{ name: '200-Tage-Linie', short: '200 T', points: d.ma200_series.filter((x) => x[0] >= from), color: 'var(--ink-3)', width: 1.5, dash: '4 3' }] : [])],
+      });
+    };
+    root.querySelectorAll('[data-per]').forEach((b) => { b.onclick = () => drawP(b.dataset.per); });
+    drawP('1y');
   } else {
     root.querySelector('#pchart').innerHTML = '<p class="muted small" style="margin:0">Kein Kursverlauf in den Detaildaten. Detaildaten gibt es nur für Kandidaten, die besten 50, frühere Kandidaten und die Beobachtungsliste.</p>';
   }
