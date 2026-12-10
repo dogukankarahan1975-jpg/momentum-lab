@@ -1,9 +1,9 @@
 {
- "asof": "2026-12-08",
+ "asof": "2026-12-09",
  "stage2_version": "2.0.0",
  "status": "ok",
  "buy": [
-  "TRV",
+  "TGT",
   "MPC",
   "VLO",
   "SN",
@@ -11,20 +11,20 @@
  ],
  "ranking": [
   {
-   "symbol": "TRV",
-   "name": "Travelers Companies",
-   "stage1_rank": 10,
+   "symbol": "TGT",
+   "name": "Target Corp",
+   "stage1_rank": 8,
    "stage2_rank": 1,
-   "score": 8.367,
+   "score": 7.636,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "MPC",
    "name": "Marathon Petroleum",
-   "stage1_rank": 8,
+   "stage1_rank": 5,
    "stage2_rank": 2,
-   "score": 6.567,
+   "score": 6.599,
    "decision": "TOP5",
    "price_only": false
   },
@@ -33,7 +33,7 @@
    "name": "Valero Energy Corp",
    "stage1_rank": 9,
    "stage2_rank": 3,
-   "score": 6.25,
+   "score": 6.327,
    "decision": "TOP5",
    "price_only": false
   },
@@ -42,34 +42,34 @@
    "name": "Sharkninja",
    "stage1_rank": 1,
    "stage2_rank": 4,
-   "score": 5.683,
+   "score": 5.799,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "KO",
    "name": "Coca-Cola",
-   "stage1_rank": 6,
+   "stage1_rank": 10,
    "stage2_rank": 5,
-   "score": 5.533,
+   "score": 5.408,
    "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "CRL",
+   "name": "Charles River Laboratories Interna",
+   "stage1_rank": 4,
+   "stage2_rank": 6,
+   "score": 5.204,
+   "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "DGX",
    "name": "Quest Diagnostics Inc",
    "stage1_rank": 2,
-   "stage2_rank": 6,
-   "score": 5.083,
-   "decision": "REST",
-   "price_only": false
-  },
-  {
-   "symbol": "CRL",
-   "name": "Charles River Laboratories Interna",
-   "stage1_rank": 7,
    "stage2_rank": 7,
-   "score": 4.983,
+   "score": 4.932,
    "decision": "REST",
    "price_only": false
   },
@@ -78,25 +78,25 @@
    "name": "Labcorp Holdings",
    "stage1_rank": 3,
    "stage2_rank": 8,
-   "score": 4.2,
-   "decision": "REST",
-   "price_only": false
-  },
-  {
-   "symbol": "BDX",
-   "name": "Becton Dickinson",
-   "stage1_rank": 4,
-   "stage2_rank": 9,
-   "score": 3.3,
+   "score": 4.439,
    "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "JNJ",
    "name": "Johnson & Johnson",
-   "stage1_rank": 5,
+   "stage1_rank": 7,
+   "stage2_rank": 9,
+   "score": 3.265,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "BDX",
+   "name": "Becton Dickinson",
+   "stage1_rank": 6,
    "stage2_rank": 10,
-   "score": 3.267,
+   "score": 2.993,
    "decision": "REST",
    "price_only": false
   }
