@@ -46,6 +46,13 @@ body {
   overscroll-behavior-y: none;
 }
 button, input, select, textarea { font: inherit; color: inherit; }
+/* iPhone: Eingabefelder unter 16 px lassen Safari beim Antippen hineinzoomen – danach lässt sich die Seite seitlich
+   verschieben. Deshalb alle Eingaben mindestens 16 px; dazu kein seitliches Verschieben der ganzen Seite
+   (Tabellen und Listen mit .table-wrap/.scroll-x bleiben in sich seitlich wischbar). */
+input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: max(16px, 1em); }
+html, body { overflow-x: hidden; max-width: 100%; }
+body { touch-action: pan-y pinch-zoom; overscroll-behavior-x: none; }
+.table-wrap, .scroll-x, .seg { touch-action: pan-x pan-y pinch-zoom; }
 a { color: var(--ice); text-decoration: none; }
 a:active { opacity: .7; }
 :focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; border-radius: 6px; }
@@ -65,7 +72,7 @@ a:active { opacity: .7; }
 main { max-width: 680px; margin: 0 auto; padding: 14px var(--gap) calc(96px + var(--safe-b)); outline: none; }
 
 .tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr);
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr);
   padding: 6px 4px calc(6px + var(--safe-b)); background: rgba(17, 25, 37, 0.96);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--line-soft);
 }
@@ -234,9 +241,6 @@ th.sticky, td.sticky { position: sticky; left: 0; background: var(--surface); z-
 .src.database { color: var(--ice); border-color: rgba(125, 183, 255, .4); }
 .src.secondary { color: var(--warn); border-color: rgba(250, 178, 25, .35); }
 .src.calc { color: var(--ink-2); }
-details.more { margin: 8px 0; }
-details.more summary { cursor: pointer; color: var(--ice); font-weight: 600; padding: 6px 0; list-style: none; }
-details.more summary::-webkit-details-marker { display: none; }
 .scroll-x { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
 .scroll-x > * { flex: none; }
 @media (min-width: 720px) { body { font-size: 16px; } }
@@ -311,3 +315,12 @@ table.calc { width: 100%; }
 table.calc td { padding: 6px 8px; vertical-align: top; }
 table.calc tr.sum td { border-top: 1px solid var(--line); font-weight: 600; }
 .simcard:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+
+/* Aufklappbare Erklärungen („ⓘ …“, „Details …“): Texte bleiben vollständig, stehen aber erst auf Wunsch da */
+details.more { margin-top: 8px; }
+details.more > summary { cursor: pointer; color: var(--ice); font-size: 14px; font-weight: 600; list-style: none; padding: 6px 0; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: ' ›'; }
+details.more[open] > summary::after { content: ' ⌄'; }
+details.more > *:not(summary) { margin-top: 4px; }
+.seg button { padding: 0 4px; }

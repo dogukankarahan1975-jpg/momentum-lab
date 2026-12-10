@@ -7,14 +7,14 @@ import { esc, note, toast } from './ui.js';
 
 const ROUTES = [
   [/^#?\/?$/, 'dashboard', 'dashboard'],
-  [/^#\/screening$/, 'screening', 'screening'],
+  [/^#\/screening$/, 'screening', 'top10'],
   [/^#\/top10$/, 'top10', 'top10'],
   [/^#\/top10\/(final|stage1)$/, 'top10', 'top10'],
   [/^#\/aktie\/(.+)$/, 'stock', 'top10'],
   [/^#\/depot$/, 'depot', 'depot'],
   [/^#\/position\/(.+)$/, 'position', 'depot'],
   [/^#\/signale$/, 'signals', 'signals'],
-  [/^#\/backtest$/, 'backtest', 'dashboard'],
+  [/^#\/backtest$/, 'backtest', 'top10'],
   [/^#\/rechner$/, 'calculator', 'depot'],
   [/^#\/einstellungen$/, 'settings', 'dashboard'],
 ];

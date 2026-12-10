@@ -27,7 +27,7 @@ export async function render(root) {
   }
   const V = new Map(bt.variants.map((v) => [v.id, v]));
   const sel = DEFAULT_SEL.filter((id) => V.has(id));
-  const parts = [html`<h1>Backtesting</h1>
+  const parts = [html`<p style="margin:4px 0"><a href="#/top10">‹ Top 10</a></p><h1>Backtesting</h1>
     <p class="lede">Was wäre aus deinem Geld geworden, wenn du die App schon früher genutzt hättest? Stell oben Budget und Regeln ein und vergleiche mit MSCI World und S&amp;P 500.</p>`];
   if (bt.demo) parts.push(html`<div class="demo-banner">DEMO-BACKTEST mit synthetischen Kursen – die Zahlen bedeuten nichts</div>`);
   parts.push(html`<h2>Simulator: Sparplan mit echten Kursen</h2><div id="sim"></div>`);

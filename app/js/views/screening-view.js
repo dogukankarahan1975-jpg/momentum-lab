@@ -2,7 +2,7 @@ import { getUniverse, loadScreen, loadStatus, reasonText, screeningOutdated, UNI
 import { fmtDate, fmtDateTime, fmtNum, fmtPct, fmtRankPct } from '../fmt.js';
 import { runScreening, STEP_DEFS, STEP_GROUPS } from '../screening.js';
 import { screenings, state } from '../state.js';
-import { badge, chevron, empty, esc, html, note, openSheet, universeSwitch } from '../ui.js';
+import { badge, chevron, empty, esc, html, note, openSheet } from '../ui.js';
 import { refreshHeader, wireUniverse } from '../main.js';
 
 const ICON = { ok: '✓', warn: '!', err: '×', run: '…', wait: '', skip: '–' };
@@ -23,9 +23,9 @@ export async function render(root) {
   const history = await screenings();
   const last = history[0] || null;
   const showLast = last?.steps?.length === STEP_DEFS.length;
-  root.innerHTML = String(html`<h1>Screening</h1>
-    ${universeSwitch(getUniverse())}
-    <p class="lede">Aktienliste: <b>${UNIVERSE_LABEL[getUniverse()]}</b>. Die Wahl gilt auch für Top 10, Depot-Signale und Signale. Lädt den neuesten geprüften Datenstand, prüft ihn auf Aktualität und Fehler, wendet die Momentum-Regeln an (Stage 1), zeigt die Fortsetzungsanalyse der Kandidaten (Stage 2) und bewertet dein Depot. Ergebnisse werden mit Datum und Methodik-Version gespeichert.</p>
+  root.innerHTML = String(html`<p style="margin:4px 0"><a href="#/top10">‹ Top 10</a></p><h1>Screening</h1>
+    <p class="lede">Aktienliste: <b>${UNIVERSE_LABEL[getUniverse()]}</b> (umstellen auf der Top-10-Seite).</p>
+    <details class="more" style="margin:-6px 0 10px"><summary>ⓘ Was das Screening macht</summary><p class="small">Es lädt den neuesten geprüften Datenstand, prüft ihn auf Aktualität und Fehler, wendet die Momentum-Regeln an (Stage 1), zeigt die Fortsetzungsanalyse der Kandidaten (Stage 2) und bewertet dein Depot. Das Ergebnis wird mit Datum und Methodik-Version gespeichert. Gibt es neuere Kurse als beim letzten Screening, startet es von selbst.</p></details>
     <button class="screen-btn" id="run">SCREENING STARTEN</button>
     <div id="result" style="margin-top:14px"></div>
     <section class="panel" id="steps-panel"><h3>Ablauf</h3><div id="steps">${stepsHTML(showLast ? last.steps : STEP_DEFS.map(([, group, label]) => ({ label, group, state: 'wait' })))}</div>

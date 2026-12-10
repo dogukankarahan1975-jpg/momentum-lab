@@ -113,6 +113,14 @@ export async function loadBacktest() {
   memo.set('bt', b);
   return b;
 }
+/** Marktdaten der Übersicht (Indexlinien + „Markt heute“) der gewählten Aktienliste; fehlt die Datei: null. */
+export async function loadMarket() {
+  if (memo.has('market')) return memo.get('market');
+  let m = null;
+  try { m = await getJSON('market.json', { timeout: 30000 }); } catch (e) { if (!(e instanceof DataError && e.kind === 'fehlt')) throw e; }
+  memo.set('market', m);
+  return m;
+}
 export async function loadMonthly() {
   if (memo.has('monthly')) return memo.get('monthly');
   const m = await getJSON('monthly.json', { timeout: 30000 });

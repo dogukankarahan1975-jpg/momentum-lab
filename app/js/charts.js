@@ -88,7 +88,8 @@ export function lineChart(el, opts) {
     for (let i = 0; i <= n; i++) {
       const xm = xmin + (i / n) * (xmax - xmin);
       const d = new Date(xm);
-      g += `<text x="${X(xm)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--ink-3)">${d.toLocaleDateString('de-DE', { month: '2-digit', year: '2-digit' })}</text>`;
+      const lab = opts.xFmt ? opts.xFmt(d) : d.toLocaleDateString('de-DE', { month: '2-digit', year: '2-digit' });
+      g += `<text x="${X(xm)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--ink-3)">${esc(lab)}</text>`;
     }
   }
   // Linien
