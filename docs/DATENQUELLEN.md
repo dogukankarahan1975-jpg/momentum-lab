@@ -40,3 +40,18 @@ Alle Dienste sind ohne Kreditkarte, Abo oder Testzugang nutzbar.
 
 ## Tiingo (optional, ab 0.9.5)
 Kostenloser Starter-Tarif nach Registrierung (tiingo.com). Wird nur genutzt, wenn das GitHub-Secret `TIINGO_API_KEY` gesetzt ist, und nur für US-Aktien aus der historischen S&P-500-Liste, die bei Yahoo keine Kurse haben. Tiingo führt Kurse delisteter Titel, solange das Kürzel nicht neu vergeben wurde. Grenzen laut tiingo.com/about/pricing (Nov. 2026): 50 Abrufe/Stunde, 1.000/Tag, 500 Symbole/Monat, nur private Nutzung („Internal Use Only“). Die Pipeline nutzt höchstens 40 Abrufe pro Lauf und 450 Symbole pro Monat.
+
+## Rechtliches und Risiken (Stand 11.12.2026, keine Rechtsberatung)
+
+| Quelle | Erlaubt? | Was die App tut | Risiko |
+|---|---|---|---|
+| Yahoo Finance (inoffizielle Schnittstelle über yfinance) | Nur private Nutzung; automatisierter Abruf und Weitergabe sind nicht ausdrücklich erlaubt (**Grauzone**) | Lädt täglich Kurse, veröffentlicht daraus Scores und Kursreihen auf der öffentlichen App-Seite | Yahoo kann die GitHub-Server drosseln oder sperren; dann behält die App den letzten gültigen Stand (keine neuen Daten, keine Empfehlungen nach 10 Tagen). Weitergabe der Kursreihen an die Öffentlichkeit ist der heikelste Punkt |
+| Tiingo (Gratis-Tarif) | Nur private Nutzung, **keine Weitergabe** | Ab 0.9.25 verschlüsselt im Repository (Passwort TIINGO_ARCHIVE_KEY); offene Dateien werden nach erfolgreicher Prüfung gelöscht | In der Git-Historie bis 0.9.24 liegen die offenen Dateien noch; vollständig entfernen geht nur mit neuer Historie bzw. Hilfe des GitHub-Supports |
+| iShares-Bestandslisten (BlackRock) | Website-Nutzungsbedingungen: private Information | Lädt Listen, speichert Zusammensetzungen im Archiv | Gering; Abruf kann sich ändern oder gesperrt werden (dann alte Liste, Hinweis) |
+| SEC EDGAR (N-PORT, N-Q) | Amtliche, frei nutzbare Daten (Fair-Access-Regeln: Kontakt im User-Agent, ≤ 10 Abrufe/s) | Hält die Regeln ein | Gering |
+| github.com/fja05680/sp500 | MIT-Lizenz | Quelle genannt | Keins |
+| Wikipedia | CC BY-SA | Quelle genannt | Gering |
+| EZB-Wechselkurse | Frei mit Quellenangabe | Quelle genannt | Keins |
+| GitHub (Actions, Pages) | Öffentliche Repositories kostenlos | Täglicher Lauf ca. 20–90 Minuten | Gering; ein privates Repository wäre nicht mehr kostenlos (Pages-Abo, Rechenzeit-Limit) |
+
+Kostenlos weiter verbessern lässt sich die Lage durch einen Zugangsschutz der App-Seite (z. B. Cloudflare Pages mit Cloudflare Access, kostenlos bis 50 Nutzer), damit Kursreihen nicht mehr öffentlich abrufbar sind. Ganz „erlaubt“ wären nur lizenzierte Kursdaten – die kosten fast immer Geld.

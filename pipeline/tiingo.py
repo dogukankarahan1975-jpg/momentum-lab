@@ -7,6 +7,12 @@ höchstens 40 Abrufe pro Lauf und 450 Symbole pro Kalendermonat. Jede Aktie wird
 Repository unter archive/tiingo/ gespeichert (Kurse delisteter Aktien ändern sich nicht mehr).
 
 Ohne Schlüssel (GitHub-Secret TIINGO_API_KEY) passiert nichts.
+
+Nutzungsbedingungen: Tiingo-Daten dürfen nicht weitergegeben werden. Weil das Repository öffentlich ist, werden die
+gespeicherten Kurse verschlüsselt abgelegt (archive/tiingo/*.csv.gz.enc), sobald das GitHub-Secret
+TIINGO_ARCHIVE_KEY (frei gewähltes, langes Passwort) hinterlegt ist. Ohne dieses Passwort sind die Dateien unlesbar.
+Fehlt es oder ist es falsch, obwohl verschlüsselte Dateien existieren, bricht das Lesen mit einer klaren Meldung ab
+(TiingoArchiveError) – der Backtest zeigt dann den letzten gültigen Stand statt stillschweigend weniger Aktien.
 """
 from __future__ import annotations
 
@@ -27,6 +33,26 @@ MAX_PER_MONTH = 450
 def api_key() -> str | None:
     k = (os.environ.get("TIINGO_API_KEY") or "").strip()
     return k or None
+
+
+class TiingoArchiveError(RuntimeError):
+    """Verschlüsseltes Archiv nicht lesbar (Passwort fehlt oder ist falsch)."""
+
+
+CHECK_TEXT = b"momentum-lab tiingo archive v1"
+
+
+def _fernet():
+    """Schlüssel aus dem Passwort TIINGO_ARCHIVE_KEY (scrypt, fester Salt je Projekt). None ohne Passwort."""
+    pw = (os.environ.get("TIINGO_ARCHIVE_KEY") or "").strip()
+    if not pw:
+        return None
+    import base64
+    import hashlib
+
+    from cryptography.fernet import Fernet
+    raw = hashlib.scrypt(pw.encode(), salt=b"momentum-lab/tiingo-archive/v1", n=2 ** 14, r=8, p=1, dklen=32)
+    return Fernet(base64.urlsafe_b64encode(raw))
 
 
 def to_tiingo(sym: str) -> str:
@@ -56,28 +82,85 @@ class TiingoArchive:
     def __init__(self, root: Path):
         self.dir = root / "tiingo"
         self.state_p = self.dir / "state.json"
+        self.check_p = self.dir / "key-check.enc"
         self.state = json.loads(self.state_p.read_text()) if self.state_p.exists() else {}
+        self.f = _fernet()
+        if self.f is not None and self.check_p.exists():
+            try:
+                ok = self.f.decrypt(self.check_p.read_bytes()) == CHECK_TEXT
+            except Exception:  # noqa: BLE001
+                ok = False
+            if not ok:
+                raise TiingoArchiveError("TIINGO_ARCHIVE_KEY passt nicht zum gespeicherten Archiv")
 
     def path(self, sym: str) -> Path:
         return self.dir / f"{sym.replace('/', '_')}.csv.gz"
 
+    def enc_path(self, sym: str) -> Path:
+        return self.dir / f"{sym.replace('/', '_')}.csv.gz.enc"
+
     def have(self) -> set[str]:
-        return {p.name[:-7] for p in self.dir.glob("*.csv.gz")} if self.dir.exists() else set()
+        if not self.dir.exists():
+            return set()
+        return ({p.name[:-7] for p in self.dir.glob("*.csv.gz")} | {p.name[:-11] for p in self.dir.glob("*.csv.gz.enc")})
+
+    def _raw(self, s: str) -> bytes | None:
+        e, p = self.enc_path(s), self.path(s)
+        if e.exists():
+            if self.f is None:
+                raise TiingoArchiveError("Verschlüsseltes Tiingo-Archiv, aber GitHub-Secret TIINGO_ARCHIVE_KEY fehlt")
+            try:
+                return self.f.decrypt(e.read_bytes())
+            except Exception as exc:  # noqa: BLE001
+                raise TiingoArchiveError(f"{s}: Archiv nicht entschlüsselbar ({type(exc).__name__})") from exc
+        return p.read_bytes() if p.exists() else None
 
     def load(self, syms) -> dict[str, pd.DataFrame]:
         out = {}
         for s in syms:
-            p = self.path(s)
-            if p.exists():
-                df = pd.read_csv(io.BytesIO(gzip.decompress(p.read_bytes())), index_col=0, parse_dates=True)
+            raw = self._raw(s)
+            if raw is not None:
+                df = pd.read_csv(io.BytesIO(gzip.decompress(raw)), index_col=0, parse_dates=True)
                 if not df.empty:
                     out[s] = df[["close", "adj", "volume"]].astype(float)
         return out
 
+    def _write(self, sym: str, gz: bytes) -> None:
+        if self.f is not None:
+            self.enc_path(sym).write_bytes(self.f.encrypt(gz))
+        else:
+            self.path(sym).write_bytes(gz)
+
     def save(self, sym: str, df: pd.DataFrame) -> None:
         self.dir.mkdir(parents=True, exist_ok=True)
         buf = df.round({"close": 6, "adj": 6}).to_csv(date_format="%Y-%m-%d").encode()
-        self.path(sym).write_bytes(gzip.compress(buf, compresslevel=9, mtime=0))
+        self._write(sym, gzip.compress(buf, compresslevel=9, mtime=0))
+
+    def encrypt_plain(self, delete_plain: bool = False, log=print) -> dict:
+        """Legt für jede offene Datei eine verschlüsselte Kopie an und prüft sie Byte für Byte. Offene Dateien werden
+        nur mit delete_plain=True gelöscht (erst nachdem ein echter Lauf mit Passwort gleiche Ergebnisse gezeigt hat)."""
+        info = {"encrypted": 0, "deleted": 0, "plain_left": 0}
+        if self.f is None or not self.dir.exists():
+            info["plain_left"] = len(list(self.dir.glob("*.csv.gz"))) if self.dir.exists() else 0
+            return info
+        if not self.check_p.exists():
+            self.check_p.write_bytes(self.f.encrypt(CHECK_TEXT))
+        for p in sorted(self.dir.glob("*.csv.gz")):
+            sym = p.name[:-7]
+            raw = p.read_bytes()
+            e = self.enc_path(sym)
+            if not e.exists():
+                e.write_bytes(self.f.encrypt(raw))
+                info["encrypted"] += 1
+            if self.f.decrypt(e.read_bytes()) != raw:      # Gegenprobe: verschlüsselte Kopie = Original
+                raise TiingoArchiveError(f"{sym}: verschlüsselte Kopie weicht ab")
+            if delete_plain:
+                p.unlink()
+                info["deleted"] += 1
+        info["plain_left"] = len(list(self.dir.glob("*.csv.gz")))
+        log(f"[tiingo] Archiv: {info['encrypted']} neu verschlüsselt, {info['deleted']} offene Dateien gelöscht, "
+            f"{info['plain_left']} noch offen")
+        return info
 
     def save_state(self) -> None:
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -88,6 +171,7 @@ def fill_missing(symbols: list[str], root: Path, today: pd.Timestamp, log=print,
                  session=None, sleep_s: float = 1.5) -> tuple[dict[str, pd.DataFrame], dict]:
     """Lädt fehlende US-Kurse von Tiingo (falls Schlüssel vorhanden) und gibt alle gespeicherten Tiingo-Kurse zurück."""
     arc = TiingoArchive(root)
+    arc.encrypt_plain(delete_plain=(os.environ.get("TIINGO_ARCHIVE_DELETE_PLAIN") or "").strip() == "1", log=log)
     st = arc.state
     month = today.strftime("%Y-%m")
     if st.get("month") != month:

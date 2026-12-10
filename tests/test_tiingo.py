@@ -1,3 +1,4 @@
+import pytest
 import pandas as pd
 
 from pipeline import tiingo
@@ -96,3 +97,45 @@ def test_etf_crosscheck(tmp_path):
     assert len(res) == 1 and res[0]["ok"] is True and abs(res[0]["diff_pa_pct"]) < 0.01
     assert res[0]["median_abs_month_diff_pct"] < 0.01
     assert abs(res[0]["cagr_ours_pct"] - (1.01 ** 12 - 1) * 100) < 0.02
+
+
+def _df():
+    idx = pd.to_datetime(["2015-01-02", "2015-01-05"])
+    return pd.DataFrame({"close": [10.0, 11.0], "adj": [9.5, 10.5], "volume": [100.0, 200.0]}, index=idx)
+
+
+def test_archive_encryption_roundtrip_and_failsafe(tmp_path, monkeypatch):
+    """Offen gespeichert → mit Passwort verschlüsselte Kopie (Gegenprobe), gleiche Kurse beim Lesen; ohne bzw. mit
+    falschem Passwort klarer Abbruch statt stillschweigend fehlender Aktien; offene Dateien nur auf Wunsch gelöscht."""
+    from pipeline import tiingo
+    monkeypatch.delenv("TIINGO_ARCHIVE_KEY", raising=False)
+    a = tiingo.TiingoArchive(tmp_path)
+    a.save("OLD", _df())                                   # ohne Passwort: offen (wie bisher)
+    assert (tmp_path / "tiingo" / "OLD.csv.gz").exists()
+    monkeypatch.setenv("TIINGO_ARCHIVE_KEY", "ein langes geheimes Passwort 123")
+    b = tiingo.TiingoArchive(tmp_path)
+    info = b.encrypt_plain()
+    assert info["encrypted"] == 1 and info["plain_left"] == 1      # offene Datei bleibt vorerst
+    (tmp_path / "tiingo" / "OLD.csv.gz").unlink()                   # nur noch verschlüsselt vorhanden
+    b.save("NEW", _df())
+    assert (tmp_path / "tiingo" / "NEW.csv.gz.enc").exists() and not (tmp_path / "tiingo" / "NEW.csv.gz").exists()
+    assert b"10.5" not in (tmp_path / "tiingo" / "NEW.csv.gz.enc").read_bytes()
+    got = tiingo.TiingoArchive(tmp_path).load(["OLD", "NEW"])
+    pd.testing.assert_frame_equal(got["OLD"], _df(), check_freq=False)
+    assert tiingo.TiingoArchive(tmp_path).have() == {"OLD", "NEW"}
+    monkeypatch.setenv("TIINGO_ARCHIVE_KEY", "falsch")
+    with pytest.raises(tiingo.TiingoArchiveError):
+        tiingo.TiingoArchive(tmp_path)
+    monkeypatch.delenv("TIINGO_ARCHIVE_KEY")
+    with pytest.raises(tiingo.TiingoArchiveError):
+        tiingo.TiingoArchive(tmp_path).load(["NEW"])
+
+
+def test_archive_delete_plain_only_on_request(tmp_path, monkeypatch):
+    from pipeline import tiingo
+    monkeypatch.delenv("TIINGO_ARCHIVE_KEY", raising=False)
+    tiingo.TiingoArchive(tmp_path).save("X", _df())
+    monkeypatch.setenv("TIINGO_ARCHIVE_KEY", "pw-pw-pw-pw-pw")
+    info = tiingo.TiingoArchive(tmp_path).encrypt_plain(delete_plain=True)
+    assert info["deleted"] == 1 and info["plain_left"] == 0
+    pd.testing.assert_frame_equal(tiingo.TiingoArchive(tmp_path).load(["X"])["X"], _df(), check_freq=False)

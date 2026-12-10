@@ -1,5 +1,11 @@
 # Änderungen
 
+## Pipeline 0.9.25 – 11.12.2026
+- **Tiingo-Archiv verschlüsselt** (Tiingo-Daten dürfen nicht weitergegeben werden, das Repository ist öffentlich): Mit dem GitHub-Secret `TIINGO_ARCHIVE_KEY` werden alle Kurse als `*.csv.gz.enc` gespeichert und Byte für Byte gegengeprüft. Offene Dateien werden erst gelöscht, wenn die Repository-Variable `TIINGO_ARCHIVE_DELETE_PLAIN` = 1 gesetzt ist (nach einem erfolgreichen Lauf). Ohne Passwort läuft alles wie bisher.
+- **Ausfallsicher:** Ist das Archiv verschlüsselt, das Passwort aber falsch oder fehlt, rechnet der S&P-500-Backtest nicht mit weniger Aktien weiter, sondern zeigt den letzten gültigen Stand mit Hinweis.
+- Geprüft: alle 230 echten Tiingo-Dateien verschlüsselt und wieder gelesen – identische Kurse. Tests für Verschlüsselung, falsches/fehlendes Passwort, Löschen nur auf Wunsch.
+- DATENQUELLEN: neue Übersicht „Rechtliches und Risiken“. Workflow-Vorlage um zwei Zeilen ergänzt (muss im echten Workflow von Hand übernommen werden).
+
 ## Pipeline 0.9.24 – 10.12.2026
 - **Aufgeräumt:** vier Reiter statt fünf (Übersicht, Top 10, Depot, Signale). Screening und Backtest liegen jetzt auf der Top-10-Seite („Screening starten“, „Backtest“); der Screening-Kasten auf der Übersicht und die doppelte Top-Pick-Karte (gleich Platz 1 der Liste) sind entfernt – der Top Pick ist in der Liste markiert, mit seinen Zusatzregeln und Halteband. Die Listen-Auswahl (ACWI/S&P 500) gibt es nicht mehr doppelt auf der Screening-Seite.
 - **Neue Übersicht:** Chart mit Auswahl MSCI World, All World (MSCI ACWI in Euro), S&P 500 oder „Mein Depot“ und Zeiträumen 1M, 3M, 6M, 1J, 3J, 5J, 10J; dazu „Markt heute“ in einfachen Worten (Indexbewegung in Euro, Dollar-Effekt, wie viele Aktien stiegen, stärkste/schwächste Branche) und „Details“ mit Gewinnern, Verlierern und allen Branchen. Nur gemessene Zahlen; Gründe aus Nachrichten zeigt die App nicht.

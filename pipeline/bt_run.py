@@ -389,8 +389,13 @@ def run_all(*, http_get, http_json, http_post_json, archive: Path, cache: Path, 
     dead_p = archive / "bt-dead.json"
     dead = json.loads(dead_p.read_text()) if dead_p.exists() else {}
     skip = {x for x, d in dead.items() if (today - pd.Timestamp(d)).days < 60}
-    tarc = tiingo.TiingoArchive(archive.parent)
-    skip |= tarc.have()          # schon von Tiingo geladen -> nicht bei Yahoo (evtl. neu vergebenes Kürzel) suchen
+    tiingo_broken = None
+    try:
+        tarc = tiingo.TiingoArchive(archive.parent)
+        skip |= tarc.have()
+    except tiingo.TiingoArchiveError as exc:
+        tiingo_broken = str(exc)
+        log(f"[tiingo] ARCHIV NICHT LESBAR: {exc} – Backtests behalten den letzten gültigen Stand")          # schon von Tiingo geladen -> nicht bei Yahoo (evtl. neu vergebenes Kürzel) suchen
     if need and price_deadline_s < 120:
         log("[bt] Zu wenig Zeit für zusätzliche Kurse in diesem Lauf – nächster Lauf holt sie nach")
         need = []
@@ -414,6 +419,9 @@ def run_all(*, http_get, http_json, http_post_json, archive: Path, cache: Path, 
                                                  deadline=min(deadline - 30 * 60, time.time() + 8 * 60))
             frames = {**frames, **tframes}
             currency = {**currency, **{x: "USD" for x in tframes}}
+        except tiingo.TiingoArchiveError as exc:
+            tiingo_broken = str(exc)
+            log(f"[tiingo] ARCHIV NICHT LESBAR: {exc} – Backtests behalten den letzten gültigen Stand")
         except Exception as exc:  # noqa: BLE001
             log(f"[tiingo] Fehler: {type(exc).__name__}: {exc}")
     close_local = {x: df["close"] for x, df in frames.items()}
@@ -506,10 +514,15 @@ def run_all(*, http_get, http_json, http_post_json, archive: Path, cache: Path, 
             key = f"{key_base}|{name}|{start}|{len(syms)}"
             cpath = cache / f"simulator-{name}.json"
             cached = json.loads(cpath.read_text()) if cpath.exists() else None
-            if (not cached or cached.get("key") != key) and left() < 15 * 60:
+            tb = tiingo_broken if name in ("sp500", "spdax") else None     # nur US-Listen nutzen Tiingo
+            if (not cached or cached.get("key") != key) and (left() < 15 * 60 or tb):
                 if cached:
-                    log(f"[bt] {name}: Zeitlimit – Ergebnis vom letzten Lauf wird weiter gezeigt")
+                    log(f"[bt] {name}: {'Tiingo-Archiv nicht lesbar' if tb else 'Zeitlimit'} – Ergebnis vom letzten Lauf wird weiter gezeigt")
                     key = cached.get("key")
+                    if tb:
+                        entry["stale_reason"] = f"Tiingo-Archiv nicht lesbar ({tb}); gezeigt wird der letzte gültige Stand."
+                elif tb:
+                    raise RuntimeError(f"Tiingo-Archiv nicht lesbar ({tb}) – kein Backtest mit unvollständigen Kursen")
                 else:
                     raise TimeoutError("Zeit hat in diesem Lauf nicht gereicht – wird im nächsten Lauf berechnet")
             if not cached or cached.get("key") != key:
