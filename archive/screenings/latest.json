@@ -2,7 +2,7 @@
  "asof": "2026-12-09",
  "methodology_version": "1.0.0",
  "params_hash": "9e9068d7afa0",
- "pipeline_version": "0.9.23",
+ "pipeline_version": "0.9.24",
  "status": "ok",
  "candidates": [
   "1303.TW",
@@ -31,7 +31,7 @@
   "vol_shock_threshold": 0.37179,
   "vol_shock": false,
   "bear_state": false,
-  "breadth_above_ma200": 0.57143
+  "breadth_above_ma200": 0.57028
  },
  "universe": {
   "source": "iShares MSCI ACWI",
@@ -55,7 +55,7 @@
   "size_index": 2118,
   "tradable": {
    "checked": true,
-   "source": "Deutsche Börse, Stand 2026-12-09",
+   "source": "Deutsche Börse, Stand 2026-12-10",
    "kept": 1919,
    "removed": 0,
    "removed_examples": [],

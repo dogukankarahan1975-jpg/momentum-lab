@@ -15,7 +15,7 @@
    "name": "Laurus Labs Ltd",
    "stage1_rank": 2,
    "stage2_rank": 1,
-   "score": 8.887,
+   "score": 8.907,
    "decision": "TOP5",
    "price_only": false
   },
@@ -24,7 +24,7 @@
    "name": "Divis Laboratories Ltd",
    "stage1_rank": 8,
    "stage2_rank": 2,
-   "score": 7.826,
+   "score": 7.845,
    "decision": "TOP5",
    "price_only": false
   },
@@ -33,7 +33,7 @@
    "name": "Allegro Sa",
    "stage1_rank": 6,
    "stage2_rank": 3,
-   "score": 7.755,
+   "score": 7.77,
    "decision": "TOP5",
    "price_only": false
   },
@@ -60,7 +60,7 @@
    "name": "Nan Ya Plastics Corp",
    "stage1_rank": 1,
    "stage2_rank": 6,
-   "score": 5.901,
+   "score": 5.916,
    "decision": "REST",
    "price_only": false
   },
@@ -96,7 +96,7 @@
    "name": "Hua Nan Financial Holdings",
    "stage1_rank": 9,
    "stage2_rank": 10,
-   "score": 4.312,
+   "score": 4.322,
    "decision": "REST",
    "price_only": false
   }
