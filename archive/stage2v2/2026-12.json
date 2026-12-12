@@ -15,7 +15,7 @@
    "name": "Laurus Labs Ltd",
    "stage1_rank": 3,
    "stage2_rank": 1,
-   "score": 9.114,
+   "score": 9.092,
    "decision": "TOP5",
    "price_only": false
   },
@@ -33,7 +33,7 @@
    "name": "Motor Oil (Hellas) Corinth Refiner",
    "stage1_rank": 2,
    "stage2_rank": 3,
-   "score": 7.063,
+   "score": 7.07,
    "decision": "TOP5",
    "price_only": false
   },
@@ -42,7 +42,7 @@
    "name": "Unimicron Technology",
    "stage1_rank": 10,
    "stage2_rank": 4,
-   "score": 6.817,
+   "score": 6.796,
    "decision": "TOP5",
    "price_only": false
   },
@@ -51,7 +51,7 @@
    "name": "Recruit Holdings",
    "stage1_rank": 5,
    "stage2_rank": 5,
-   "score": 6.678,
+   "score": 6.665,
    "decision": "TOP5",
    "price_only": false
   },
@@ -60,7 +60,7 @@
    "name": "Nan Ya Plastics Corp",
    "stage1_rank": 1,
    "stage2_rank": 6,
-   "score": 6.22,
+   "score": 6.219,
    "decision": "REST",
    "price_only": false
   },
@@ -69,7 +69,7 @@
    "name": "Sharkninja",
    "stage1_rank": 6,
    "stage2_rank": 7,
-   "score": 5.207,
+   "score": 5.213,
    "decision": "REST",
    "price_only": false
   },
@@ -78,7 +78,7 @@
    "name": "Pharmaessentia",
    "stage1_rank": 7,
    "stage2_rank": 8,
-   "score": 5.162,
+   "score": 5.158,
    "decision": "REST",
    "price_only": false
   },
@@ -87,7 +87,7 @@
    "name": "Hua Nan Financial Holdings",
    "stage1_rank": 8,
    "stage2_rank": 9,
-   "score": 4.264,
+   "score": 4.268,
    "decision": "REST",
    "price_only": false
   },
@@ -96,7 +96,7 @@
    "name": "Fubon Financial Holding",
    "stage1_rank": 9,
    "stage2_rank": 10,
-   "score": 3.242,
+   "score": 3.291,
    "decision": "REST",
    "price_only": false
   }
