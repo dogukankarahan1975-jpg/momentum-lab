@@ -1,41 +1,41 @@
 {
- "asof": "2026-12-11",
+ "asof": "2026-12-14",
  "methodology_version": "1.0.0",
  "params_hash": "9e9068d7afa0",
  "pipeline_version": "0.9.24",
  "status": "ok",
  "candidates": [
   "1303.TW",
+  "ALE.WA",
   "MOH.AT",
   "LAURUSLABS.NS",
-  "ALE.WA",
-  "6098.T",
-  "SN",
-  "6446.TW",
   "2880.TW",
-  "2881.TW",
-  "3037.TW"
+  "SN",
+  "6098.T",
+  "6446.TW",
+  "2885.TW",
+  "2884.TW"
  ],
- "top_pick": "MOH.AT",
+ "top_pick": "ALE.WA",
  "market": {
   "proxy": "URTH",
   "name": "iShares MSCI World ETF (USD)",
-  "date": "2026-12-11",
+  "date": "2026-12-14",
   "above_ma200": false,
-  "dist_ma200": -0.037691,
-  "dd_from_high": -0.091485,
-  "ret_12m": 0.038117,
-  "ret_24m": 0.21694,
-  "vol_3m": 0.19402,
-  "vol_change": 0.041745,
+  "dist_ma200": -0.048718,
+  "dd_from_high": -0.10189,
+  "ret_12m": 0.035938,
+  "ret_24m": 0.21225,
+  "vol_3m": 0.19491,
+  "vol_change": 0.046527,
   "vol_shock_threshold": 0.37179,
   "vol_shock": false,
   "bear_state": false,
-  "breadth_above_ma200": 0.52161
+  "breadth_above_ma200": 0.51297
  },
  "universe": {
   "source": "iShares MSCI ACWI",
-  "as_of": "Dec 10, 2026",
+  "as_of": "Dec 11, 2026",
   "size": 1916,
   "priced": 1861,
   "eligible": 1735,
@@ -55,14 +55,14 @@
   "size_index": 2115,
   "tradable": {
    "checked": true,
-   "source": "Deutsche Börse, Stand 2026-12-12",
+   "source": "Deutsche Börse, Stand 2026-12-14",
    "kept": 1916,
    "removed": 0,
    "removed_examples": [],
    "removed_cn_a": 199,
    "unchecked": 178,
-   "not_found": 437,
-   "note": "437 Aktien mit Heimat-ISIN nicht in der Frankfurt-Liste (oft nur als ADR/GDR handelbar) – nur Hinweis, nicht entfernt."
+   "not_found": 436,
+   "note": "436 Aktien mit Heimat-ISIN nicht in der Frankfurt-Liste (oft nur als ADR/GDR handelbar) – nur Hinweis, nicht entfernt."
   },
   "emerging": 702
  },
@@ -70,402 +70,402 @@
   [
    "0019.HK",
    "Swire Pacific Ltd A",
-   2.3403,
-   37,
-   0.73485,
-   0.28029
+   2.2245,
+   48,
+   0.66736,
+   0.29615
   ],
   [
    "1303.TW",
    "Nan Ya Plastics Corp",
-   8.0867,
+   6.912,
    1,
-   5.9429,
-   2.4373
+   4.494,
+   2.5811
   ],
   [
    "2412.TW",
    "Chunghwa Telecom Ltd",
-   2.9502,
-   16,
-   0.26692,
-   0.2342
+   3.2611,
+   12,
+   0.30334,
+   0.24646
+  ],
+  [
+   "2454.TW",
+   "Mediatek",
+   2.3368,
+   41,
+   2.4349,
+   0.21721
   ],
   [
    "2880.TW",
    "Hua Nan Financial Holdings",
-   3.2902,
-   8,
-   0.76736,
-   0.58398
+   3.7836,
+   5,
+   0.86646,
+   0.66035
   ],
   [
    "2881.TW",
    "Fubon Financial Holding",
-   3.2142,
-   9,
-   0.81222,
-   0.72683
+   3.264,
+   11,
+   0.78971,
+   0.76512
+  ],
+  [
+   "2882.TW",
+   "Cathay Financial Holding",
+   2.2521,
+   45,
+   0.79681,
+   0.54614
   ],
   [
    "2884.TW",
    "E.Sun Financial Holding",
-   3.0717,
-   14,
-   0.64565,
-   0.53611
+   3.3089,
+   10,
+   0.6782,
+   0.58072
   ],
   [
    "2885.TW",
    "Yuanta Financial Holding",
-   3.1114,
-   11,
-   1.1937,
-   0.34919
+   3.3345,
+   9,
+   1.2175,
+   0.40244
   ],
   [
    "2886.TW",
    "Mega Financial Holding Ltd",
-   2.7413,
-   20,
-   0.39678,
-   0.402
+   3.1671,
+   14,
+   0.44022,
+   0.46221
   ],
   [
    "2890.TW",
    "Sinopac Financial Holdings",
-   2.2591,
-   44,
-   0.6689,
-   0.4671
+   2.4713,
+   28,
+   0.71303,
+   0.50802
   ],
   [
    "2891.TW",
    "Ctbc Financial Holding",
-   2.4983,
-   29,
-   0.78711,
-   0.40092
-  ],
-  [
-   "2892.TW",
-   "First Financial Holding Ltd",
-   3.0588,
+   3.062,
    15,
-   0.53878,
-   0.4815
-  ],
-  [
-   "3008.TW",
-   "Largan Precision Ltd",
-   2.674,
-   23,
-   1.4788,
-   1.1114
+   0.91146,
+   0.48941
   ],
   [
    "3037.TW",
    "Unimicron Technology",
-   3.1833,
-   10,
-   4.2403,
-   0.0055391
+   2.5051,
+   27,
+   3.5866,
+   -0.10714
   ],
   [
    "3443.TW",
    "Global Unichip",
-   2.4348,
-   31,
-   3.1471,
-   0.38236
+   3.1831,
+   13,
+   3.6007,
+   0.70428
   ],
   [
    "4502.T",
    "Takeda Pharmaceutical",
-   2.585,
-   26,
-   0.63505,
-   0.31534
+   2.6247,
+   21,
+   0.61377,
+   0.34079
   ],
   [
    "5876.TW",
    "Shanghai Commercial",
-   2.4345,
-   32,
-   0.38835,
-   0.3657
+   2.6803,
+   20,
+   0.42759,
+   0.39216
   ],
   [
    "6098.T",
    "Recruit Holdings",
-   3.4961,
-   5,
-   1.1436,
-   1.3012
+   3.4419,
+   7,
+   1.173,
+   1.2589
   ],
   [
    "6446.TW",
    "Pharmaessentia",
-   3.3734,
-   7,
-   1.9949,
-   1.0998
+   3.3835,
+   8,
+   2.1893,
+   0.95967
   ],
   [
    "7832.T",
    "Bandai Namco Holdings Inc",
-   2.6871,
-   22,
-   0.53498,
-   0.87567
-  ],
-  [
-   "ABN.AS",
-   "Abn Amro Bank Nv",
-   2.3635,
-   35,
-   0.66031,
-   0.45369
+   2.5103,
+   26,
+   0.52343,
+   0.82208
   ],
   [
    "ALE.WA",
    "Allegro Sa",
-   3.5104,
-   4,
-   0.74299,
-   1.0509
+   4.1724,
+   2,
+   0.94511,
+   1.1722
   ],
   [
    "ASRNL.AS",
    "Asr Nederland",
-   2.2851,
-   42,
-   0.43422,
-   0.25716
+   2.2366,
+   47,
+   0.44338,
+   0.24539
   ],
   [
-   "BAYN.DE",
-   "Bayer Ag",
-   2.1942,
-   48,
-   1.0752,
-   0.53074
+   "BCVN.SW",
+   "Bc Vaud N",
+   2.25,
+   46,
+   0.52943,
+   0.22203
   ],
   [
    "BDX",
    "Becton Dickinson",
-   2.322,
-   39,
-   0.4797,
-   0.51803
+   2.329,
+   42,
+   0.47259,
+   0.52877
   ],
   [
    "BNS.TO",
    "Bank Of Nova Scotia",
-   2.6606,
-   24,
-   0.47846,
-   0.28308
+   2.4602,
+   29,
+   0.45023,
+   0.26453
   ],
   [
    "CSL.AX",
    "Csl",
-   2.2395,
-   47,
-   0.16178,
-   1.0278
+   2.3861,
+   37,
+   0.1452,
+   1.1135
   ],
   [
    "DB1.DE",
    "Deutsche Boerse Ag",
-   2.8384,
-   17,
-   0.57993,
-   0.34358
+   3.0487,
+   16,
+   0.63104,
+   0.35855
+  ],
+  [
+   "DGX",
+   "Quest Diagnostics Inc",
+   2.2918,
+   43,
+   0.41196,
+   0.39206
   ],
   [
    "DIVISLAB.NS",
    "Divis Laboratories Ltd",
-   3.0946,
-   13,
-   0.74537,
-   0.70001
+   3.0091,
+   18,
+   0.76444,
+   0.65993
   ],
   [
-   "DSFIR.AS",
-   "Dsm Firmenich Ag",
-   2.3232,
-   38,
-   0.51995,
-   0.63785
+   "ELE.MC",
+   "Endesa Sa",
+   2.1673,
+   49,
+   0.49522,
+   0.29411
   ],
   [
    "EMSN.SW",
    "Ems-Chemie Holding Ag",
-   2.3675,
-   34,
-   0.55335,
-   0.2933
+   2.4519,
+   31,
+   0.57262,
+   0.29891
   ],
   [
    "GMAB.CO",
    "Genmab",
-   2.7809,
-   18,
-   0.85565,
-   1.1465
+   2.4477,
+   32,
+   0.76504,
+   1.0475
   ],
   [
    "GWO.TO",
    "Great West Lifeco Inc",
-   2.767,
-   19,
-   0.62637,
-   0.27895
+   2.3484,
+   38,
+   0.55771,
+   0.23548
   ],
   [
    "KO",
    "Coca-Cola",
-   2.2512,
-   45,
-   0.39874,
-   0.25586
+   2.3411,
+   40,
+   0.43182,
+   0.24906
   ],
   [
    "LAURUSLABS.NS",
    "Laurus Labs Ltd",
-   4.0441,
-   3,
-   1.4677,
-   0.91825
+   3.809,
+   4,
+   1.4299,
+   0.84343
   ],
   [
    "LH",
    "Labcorp Holdings",
-   2.1793,
-   49,
-   0.40187,
-   0.46641
+   2.1661,
+   50,
+   0.40218,
+   0.46561
   ],
   [
    "LOTB.BR",
    "Lotus Bakeries Nv",
-   2.5285,
-   28,
-   0.86396,
-   0.36062
+   2.4215,
+   34,
+   0.87991,
+   0.31209
   ],
   [
    "MOH.AT",
    "Motor Oil (Hellas) Corinth Refiner",
-   4.0478,
-   2,
-   1.3355,
-   0.77392
+   4.0735,
+   3,
+   1.3327,
+   0.8202
   ],
   [
    "MOL.BD",
    "Mol Hungarian Oil And Gas",
-   2.6961,
-   21,
-   0.7422,
-   0.28141
+   3.0255,
+   17,
+   0.7378,
+   0.36779
   ],
   [
    "MPC",
    "Marathon Petroleum",
-   2.3593,
-   36,
-   1.0465,
-   0.60601
+   2.606,
+   22,
+   1.1081,
+   0.67741
   ],
   [
    "O39.SI",
    "Oversea-Chinese Banking",
-   2.6582,
-   25,
-   0.61851,
-   0.30011
+   2.4563,
+   30,
+   0.60482,
+   0.26179
   ],
   [
    "OKTA",
    "Okta Class A",
-   2.3212,
-   40,
-   1.1296,
-   1.231
+   2.3964,
+   36,
+   1.1786,
+   1.2563
   ],
   [
    "ORNBV.HE",
    "Orion Class B",
-   2.5518,
-   27,
-   0.76349,
-   0.54562
+   2.5314,
+   25,
+   0.75808,
+   0.54518
   ],
   [
-   "ROIV",
-   "Roivant Sciences Ltd",
-   2.1741,
-   50,
-   1.0024,
-   0.4451
+   "PSX",
+   "Phillips 66",
+   2.2899,
+   44,
+   0.91642,
+   0.56399
+  ],
+  [
+   "REP.MC",
+   "Repsol",
+   2.4204,
+   35,
+   0.91618,
+   0.41834
   ],
   [
    "RPRX",
    "Royalty Pharma Plc Class A",
-   3.1012,
-   12,
-   0.83182,
-   0.36695
-  ],
-  [
-   "RY.TO",
-   "Royal Bank Of Canada",
-   2.2676,
-   43,
-   0.4394,
-   0.18678
+   2.821,
+   19,
+   0.80039,
+   0.31341
   ],
   [
    "SN",
    "Sharkninja",
-   3.4902,
+   3.6536,
    6,
-   1.4618,
-   1.1112
+   1.5714,
+   1.1217
   ],
   [
    "SOON.SW",
    "Sonova Holding Ag",
-   2.2438,
-   46,
-   0.33518,
-   0.64621
+   2.5916,
+   24,
+   0.44656,
+   0.68033
   ],
   [
    "SWED-A.ST",
    "Swedbank",
-   2.4067,
-   33,
-   0.56349,
-   0.29694
+   2.6058,
+   23,
+   0.59089,
+   0.32593
   ],
   [
    "TD.TO",
    "Toronto Dominion",
-   2.4416,
-   30,
-   0.59511,
-   0.22567
+   2.3435,
+   39,
+   0.59353,
+   0.20341
   ],
   [
-   "TGT",
-   "Target Corp",
-   2.291,
-   41,
-   0.86155,
-   0.40715
+   "VLO",
+   "Valero Energy Corp",
+   2.4421,
+   33,
+   1.134,
+   0.56518
   ]
  ]
 }
