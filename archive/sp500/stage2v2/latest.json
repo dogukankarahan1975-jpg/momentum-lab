@@ -1,84 +1,84 @@
 {
- "asof": "2026-12-16",
+ "asof": "2026-12-17",
  "stage2_version": "2.0.0",
  "status": "ok",
  "buy": [
-  "TGT",
   "MPC",
+  "PSX",
   "VLO",
   "OKTA",
-  "DGX"
+  "SN"
  ],
  "ranking": [
-  {
-   "symbol": "TGT",
-   "name": "Target Corp",
-   "stage1_rank": 10,
-   "stage2_rank": 1,
-   "score": 6.467,
-   "decision": "TOP5",
-   "price_only": false
-  },
   {
    "symbol": "MPC",
    "name": "Marathon Petroleum",
    "stage1_rank": 5,
+   "stage2_rank": 1,
+   "score": 6.4,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "PSX",
+   "name": "Phillips 66",
+   "stage1_rank": 10,
    "stage2_rank": 2,
-   "score": 6.3,
+   "score": 6.383,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "VLO",
    "name": "Valero Energy Corp",
-   "stage1_rank": 8,
+   "stage1_rank": 9,
    "stage2_rank": 3,
-   "score": 6.267,
+   "score": 6.367,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "OKTA",
    "name": "Okta Class A",
-   "stage1_rank": 9,
+   "stage1_rank": 8,
    "stage2_rank": 4,
-   "score": 5.367,
+   "score": 5.583,
    "decision": "TOP5",
-   "price_only": false
-  },
-  {
-   "symbol": "DGX",
-   "name": "Quest Diagnostics Inc",
-   "stage1_rank": 3,
-   "stage2_rank": 5,
-   "score": 5.133,
-   "decision": "TOP5",
-   "price_only": false
-  },
-  {
-   "symbol": "KO",
-   "name": "Coca-Cola",
-   "stage1_rank": 4,
-   "stage2_rank": 6,
-   "score": 5.083,
-   "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "SN",
    "name": "Sharkninja",
    "stage1_rank": 1,
+   "stage2_rank": 5,
+   "score": 5.2,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "DGX",
+   "name": "Quest Diagnostics Inc",
+   "stage1_rank": 7,
+   "stage2_rank": 6,
+   "score": 5.0,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "KO",
+   "name": "Coca-Cola",
+   "stage1_rank": 3,
    "stage2_rank": 7,
-   "score": 4.933,
+   "score": 4.9,
    "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "LH",
    "name": "Labcorp Holdings",
-   "stage1_rank": 7,
+   "stage1_rank": 6,
    "stage2_rank": 8,
-   "score": 4.817,
+   "score": 4.717,
    "decision": "REST",
    "price_only": false
   },
@@ -87,16 +87,16 @@
    "name": "Charles River Laboratories Interna",
    "stage1_rank": 2,
    "stage2_rank": 9,
-   "score": 4.167,
+   "score": 4.017,
    "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "BDX",
    "name": "Becton Dickinson",
-   "stage1_rank": 6,
+   "stage1_rank": 4,
    "stage2_rank": 10,
-   "score": 3.6,
+   "score": 3.567,
    "decision": "REST",
    "price_only": false
   }
