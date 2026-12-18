@@ -1,48 +1,57 @@
 {
- "asof": "2026-12-17",
+ "asof": "2026-12-18",
  "stage2_version": "2.0.0",
  "status": "ok",
  "buy": [
-  "ALE.WA",
   "LAURUSLABS.NS",
+  "ALE.WA",
+  "7832.T",
   "6098.T",
-  "2412.TW",
-  "1303.TW"
+  "2412.TW"
  ],
  "ranking": [
   {
-   "symbol": "ALE.WA",
-   "name": "Allegro Sa",
-   "stage1_rank": 2,
+   "symbol": "LAURUSLABS.NS",
+   "name": "Laurus Labs Ltd",
+   "stage1_rank": 5,
    "stage2_rank": 1,
-   "score": 8.484,
+   "score": 8.706,
    "decision": "TOP5",
    "price_only": false
   },
   {
-   "symbol": "LAURUSLABS.NS",
-   "name": "Laurus Labs Ltd",
-   "stage1_rank": 7,
+   "symbol": "ALE.WA",
+   "name": "Allegro Sa",
+   "stage1_rank": 2,
    "stage2_rank": 2,
-   "score": 8.448,
+   "score": 8.615,
+   "decision": "TOP5",
+   "price_only": false
+  },
+  {
+   "symbol": "7832.T",
+   "name": "Bandai Namco Holdings Inc",
+   "stage1_rank": 8,
+   "stage2_rank": 3,
+   "score": 6.955,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "6098.T",
    "name": "Recruit Holdings",
-   "stage1_rank": 4,
-   "stage2_rank": 3,
-   "score": 7.07,
+   "stage1_rank": 9,
+   "stage2_rank": 4,
+   "score": 6.721,
    "decision": "TOP5",
    "price_only": false
   },
   {
    "symbol": "2412.TW",
    "name": "Chunghwa Telecom Ltd",
-   "stage1_rank": 8,
-   "stage2_rank": 4,
-   "score": 6.338,
+   "stage1_rank": 6,
+   "stage2_rank": 5,
+   "score": 6.272,
    "decision": "TOP5",
    "price_only": false
   },
@@ -50,53 +59,44 @@
    "symbol": "1303.TW",
    "name": "Nan Ya Plastics Corp",
    "stage1_rank": 1,
-   "stage2_rank": 5,
-   "score": 6.175,
-   "decision": "TOP5",
+   "stage2_rank": 6,
+   "score": 6.098,
+   "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "MOH.AT",
    "name": "Motor Oil (Hellas) Corinth Refiner",
-   "stage1_rank": 3,
-   "stage2_rank": 6,
-   "score": 6.104,
+   "stage1_rank": 4,
+   "stage2_rank": 7,
+   "score": 6.07,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "6446.TW",
+   "name": "Pharmaessentia",
+   "stage1_rank": 10,
+   "stage2_rank": 8,
+   "score": 5.422,
    "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "SN",
    "name": "Sharkninja",
-   "stage1_rank": 5,
-   "stage2_rank": 7,
-   "score": 4.893,
+   "stage1_rank": 3,
+   "stage2_rank": 9,
+   "score": 5.128,
    "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "2880.TW",
    "name": "Hua Nan Financial Holdings",
-   "stage1_rank": 6,
-   "stage2_rank": 8,
-   "score": 3.438,
-   "decision": "REST",
-   "price_only": false
-  },
-  {
-   "symbol": "2886.TW",
-   "name": "Mega Financial Holding Ltd",
-   "stage1_rank": 9,
-   "stage2_rank": 9,
-   "score": 3.318,
-   "decision": "REST",
-   "price_only": false
-  },
-  {
-   "symbol": "2891.TW",
-   "name": "Ctbc Financial Holding",
-   "stage1_rank": 10,
+   "stage1_rank": 7,
    "stage2_rank": 10,
-   "score": 1.636,
+   "score": 3.324,
    "decision": "REST",
    "price_only": false
   }
