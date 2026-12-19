@@ -15,7 +15,7 @@
    "name": "Target Corp",
    "stage1_rank": 5,
    "stage2_rank": 1,
-   "score": 6.817,
+   "score": 6.833,
    "decision": "TOP5",
    "price_only": false
   },
@@ -24,7 +24,7 @@
    "name": "Okta Class A",
    "stage1_rank": 3,
    "stage2_rank": 2,
-   "score": 6.535,
+   "score": 6.55,
    "decision": "TOP5",
    "price_only": false
   },
@@ -33,7 +33,7 @@
    "name": "Revvity",
    "stage1_rank": 10,
    "stage2_rank": 3,
-   "score": 6.19,
+   "score": 6.25,
    "decision": "TOP5",
    "price_only": false
   },
@@ -42,7 +42,7 @@
    "name": "Sharkninja",
    "stage1_rank": 1,
    "stage2_rank": 4,
-   "score": 5.298,
+   "score": 5.333,
    "decision": "TOP5",
    "price_only": false
   },
@@ -51,25 +51,25 @@
    "name": "Quest Diagnostics Inc",
    "stage1_rank": 6,
    "stage2_rank": 5,
-   "score": 4.916,
+   "score": 4.983,
    "decision": "TOP5",
-   "price_only": false
-  },
-  {
-   "symbol": "KO",
-   "name": "Coca-Cola",
-   "stage1_rank": 8,
-   "stage2_rank": 6,
-   "score": 4.782,
-   "decision": "REST",
    "price_only": false
   },
   {
    "symbol": "LH",
    "name": "Labcorp Holdings",
    "stage1_rank": 7,
+   "stage2_rank": 6,
+   "score": 4.8,
+   "decision": "REST",
+   "price_only": false
+  },
+  {
+   "symbol": "KO",
+   "name": "Coca-Cola",
+   "stage1_rank": 8,
    "stage2_rank": 7,
-   "score": 4.742,
+   "score": 4.767,
    "decision": "REST",
    "price_only": false
   },
@@ -78,7 +78,7 @@
    "name": "Stanley Black & Decker",
    "stage1_rank": 9,
    "stage2_rank": 8,
-   "score": 4.545,
+   "score": 4.567,
    "decision": "REST",
    "price_only": false
   },
@@ -87,7 +87,7 @@
    "name": "Charles River Laboratories Interna",
    "stage1_rank": 2,
    "stage2_rank": 9,
-   "score": 4.337,
+   "score": 4.45,
    "decision": "REST",
    "price_only": false
   },
@@ -96,7 +96,7 @@
    "name": "Becton Dickinson",
    "stage1_rank": 4,
    "stage2_rank": 10,
-   "score": 3.206,
+   "score": 3.3,
    "decision": "REST",
    "price_only": false
   }

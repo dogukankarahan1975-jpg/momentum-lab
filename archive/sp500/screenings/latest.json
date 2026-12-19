@@ -50,7 +50,7 @@
   "size_index": 505,
   "tradable": {
    "checked": true,
-   "source": "Deutsche Börse, Stand 2026-12-18",
+   "source": "Deutsche Börse, Stand 2026-12-19",
    "kept": 505,
    "removed": 0,
    "removed_examples": [],
@@ -299,13 +299,13 @@
    "Labcorp Holdings",
    2.5527,
    7,
-   0.44156,
+   0.44155,
    0.4579
   ],
   [
    "MA",
    "Mastercard Class A",
-   1.3869,
+   1.387,
    43,
    0.22731,
    0.27607
@@ -377,7 +377,7 @@
   [
    "PSX",
    "Phillips 66",
-   1.9149,
+   1.9148,
    13,
    0.81516,
    0.37593
@@ -393,7 +393,7 @@
   [
    "SN",
    "Sharkninja",
-   4.4465,
+   4.4464,
    1,
    1.7207,
    1.1623
